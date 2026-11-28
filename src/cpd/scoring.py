@@ -149,7 +149,8 @@ def aplicar_filtros_detallados(
         - zona inundable (M5) = 1.
         - Red Natura 2000 (M4) = 1.
         - CPD > umbral_potencia_subestacion_mw y distancia a subestación > dist_subestacion_max_km (M1).
-        - capacidad de acceso < potencia total (M1).
+        - capacidad de acceso < potencia total (M1), salvo que la zona tenga capacidad otorgada a nuevos consumos
+          mayor que la potencia total: entonces es una condición.
         - latencia RTT > latencia máxima del CPD (M3).
         - estrés hídrico >= umbral y refrigeración evaporativa/adiabática (M6).
     Reglas condicionales (-> "Viable con condiciones"):
@@ -219,7 +220,17 @@ def aplicar_filtros_detallados(
                 f"{um['umbral_potencia_subestacion_mw']} MW es {um['dist_subestacion_max_km']} km (M1)"
             )
     if evaluar_critico("capacidad de acceso a la red", capacidad) and capacidad < potencia_total:
-        ko.append(f"Capacidad de acceso {capacidad:.0f} MW < potencia total {potencia_total:.1f} MW (M1)")
+        otorgada = _valor(fila, "capacidad_demanda_otorgada_mw")
+        if _finito(otorgada) and otorgada >= potencia_total:
+            # La red libre no llega, pero la zona ya tiene capacidad concedida a nuevos grandes consumos (proyectos que
+            # se están construyendo): es una condición (comprar, compartir o ampliar), no una exclusión.
+            condiciones.append(
+                f"Capacidad libre {capacidad:.0f} MW < potencia total {potencia_total:.1f} MW, pero la zona ya tiene "
+                f"{otorgada:.0f} MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada "
+                "o ampliar la red"
+            )
+        else:
+            ko.append(f"Capacidad de acceso {capacidad:.0f} MW < potencia total {potencia_total:.1f} MW (M1)")
 
     # --- M3 conectividad ---
     if evaluar_critico("distancia al IXP para latencia", dist_ixp) and latencia > params.latencia_max_ms:
