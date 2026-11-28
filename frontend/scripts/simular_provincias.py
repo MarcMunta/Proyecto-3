@@ -72,6 +72,13 @@ NOMBRE_ENTRADA = {
 }
 
 
+# Provincias con grandes campus anunciados y fuente pública (contraste de hiperescala y campus de IA).
+PROYECTOS_ANUNCIADOS = {
+    "50": "AWS (El Burgo de Ebro, Villanueva de Gállego), Blackstone/QTS en Calatorao (7.500 M€), Microsoft",
+    "22": "AWS (Huesca)",
+    "06": "Nostrum Evergreen (1.900 M€)",
+}
+
 # Modelos que cada tipo de CPD tiene en cuenta (claves de tipos_cpd.tipos.<tipo>.modelos en settings.yaml).
 NOMBRE_MODELO = {
     "precio_luz": "Precio de la luz a 1 año",
@@ -446,13 +453,19 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     # Demanda (log de la población, 0-100): lo que mejor explica dónde hay CPD hoy (validación fuera de muestra).
     demanda_pob = pd.Series(normalizar_min_max(np.log(df["poblacion"].astype(float)), 1).to_numpy(), index=df["codigo_provincia"])
     cpd_reales = pd.Series(df["cpd_existentes"].to_numpy(dtype=float), index=df["codigo_provincia"]).fillna(0)
+    # Red otorgada a nuevos grandes consumos en la comunidad (REE, log, 0-100): donde los campus ya reservan la red.
+    otorgada_mw = pd.Series([red.get(ccaa_de.get(c, ""), {}).get("otorgada_mw", np.nan) for c in df["codigo_provincia"]],
+                            index=df["codigo_provincia"], dtype=float)
+    # Sin registro en REE (p. ej. Melilla) cuenta como 0 MW otorgados: no hay reservas de red conocidas.
+    otorgada_pob = pd.Series(normalizar_min_max(np.log1p(otorgada_mw.fillna(0)), 1).to_numpy(), index=otorgada_mw.index)
 
-    def idoneidad(tabla: pd.DataFrame, peso: float) -> pd.Series:
-        """Idoneidad 0-100 = peso × demanda + (1 − peso) × viabilidad técnica del tipo."""
+    def idoneidad(tabla: pd.DataFrame, peso: float, peso_ot: float = 0.0) -> pd.Series:
+        """Idoneidad 0-100 = peso × demanda + peso_ot × red otorgada + resto × viabilidad técnica del tipo."""
         tecnica = pd.to_numeric(tabla["score_global"], errors="coerce")
-        return peso * demanda_pob.reindex(tabla.index) + (1 - peso) * tecnica
+        return (peso * demanda_pob.reindex(tabla.index) + peso_ot * otorgada_pob.reindex(tabla.index)
+                + (1 - peso - peso_ot) * tecnica)
 
-    def contraste(params_x, ajustes_x, pesos_x, peso: float) -> dict[str, float | None]:
+    def contraste(params_x, ajustes_x, pesos_x, peso: float, peso_ot: float = 0.0) -> dict[str, float | None]:
         """Correlación de Spearman con los CPD existentes, sin el indicador de CPD existentes en el score."""
         sin = evaluar(df.drop(columns=["cpd_existentes"]), params_x, ajustes_x, pesos_x).set_index("codigo_provincia")
         reales = cpd_reales.reindex(sin.index)
@@ -460,12 +473,12 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         def rho(serie: pd.Series) -> float | None:
             return None if serie.isna().all() else round(float(serie.corr(reales, method="spearman")), 3)
 
-        return {"spearman_idoneidad": rho(idoneidad(sin, peso)),
+        return {"spearman_idoneidad": rho(idoneidad(sin, peso, peso_ot)),
                 "spearman_solo_tecnica": rho(pd.to_numeric(sin["score_global"], errors="coerce"))}
 
     obreros_base = _num((tipos_def.get(tipo_def or "") or {}).get("trabajadores_obra_pico"))
     peso_base = float((tipos_def.get(tipo_def or "") or {}).get("peso_demanda") or 0.0)
-    idon_base = idoneidad(r, peso_base)
+    idon_base = idoneidad(r, peso_base, float((tipos_def.get(tipo_def or "") or {}).get("peso_red_otorgada") or 0.0))
     obra_base = obra_suficiente(r, obreros_base)
     red_base = red_suficiente(r, params.potencia_ti_mw)
     clase = dict(zip(orden, clases_idoneidad([_num(idon_base.get(c)) for c in orden], [_num(v) for v in r["van_eur"]],
@@ -478,6 +491,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     trabajo = mano_obra(curado)
     perfiles: dict[str, dict[str, dict[str, Any]]] = {}
     validacion: dict[str, dict[str, float | None]] = {}
+    anunciados: dict[str, list[dict[str, Any]]] = {}
     for clave_tipo, ficha in tipos.items():
         campos = {k: ficha[k] for k in ("potencia_ti_mw", "inversion_eur", "personal", "latencia_max_ms") if k in ficha}
         params_t = replace(params, **campos)
@@ -490,8 +504,14 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         red_t = red_suficiente(r_t, params_t.potencia_ti_mw)
         obra_t = obra_suficiente(r_t, _num(ficha.get("trabajadores_obra_pico")))
         peso_t = float(ficha.get("peso_demanda") or 0.0)
-        idon_t = idoneidad(r_t, peso_t)
-        validacion[clave_tipo] = contraste(params_t, ajustes_t, pesos_t, peso_t)
+        peso_ot_t = float(ficha.get("peso_red_otorgada") or 0.0)
+        idon_t = idoneidad(r_t, peso_t, peso_ot_t)
+        validacion[clave_tipo] = contraste(params_t, ajustes_t, pesos_t, peso_t, peso_ot_t)
+        puestos = idon_t.rank(ascending=False, method="min")
+        anunciados[clave_tipo] = [
+            {"codigo": c, "provincia": r_t.loc[c, "provincia"], "proyectos": texto, "puesto": int(puestos.get(c, 0))}
+            for c, texto in PROYECTOS_ANUNCIADOS.items() if c in r_t.index
+        ]
         clase_t = dict(zip(list(r_t.index), clases_idoneidad(
             [_num(idon_t.get(c)) for c in r_t.index], [_num(v) for v in r_t["van_eur"]], list(r_t["estado"]),
             [red_t[c] for c in r_t.index], [obra_t[c] for c in r_t.index])))
@@ -635,6 +655,11 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "modelos": [{"id": m, "nombre": NOMBRE_MODELO.get(m, m)} for m in ficha.get("modelos", [])],
                 "peso_demanda": float(ficha.get("peso_demanda") or 0.0),
                 "validacion": validacion.get(clave_tipo, {}),
+                "peso_red_otorgada": float(ficha.get("peso_red_otorgada") or 0.0),
+                "proyectos_anunciados": [
+                    {**x, "clase": perfiles.get(x["codigo"], {}).get(clave_tipo, {}).get("rentabilidad_clase")}
+                    for x in anunciados.get(clave_tipo, [])
+                ],
                 "cpd_existentes_total": int(cpd_reales.sum()),
             }
             for clave_tipo, ficha in tipos.items()

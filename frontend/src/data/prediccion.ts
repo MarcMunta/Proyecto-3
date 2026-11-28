@@ -120,6 +120,10 @@ export interface TipoCpd {
   /** Correlación de Spearman con los CPD existentes (PeeringDB), con y sin la demanda. */
   validacion?: { spearman_idoneidad: number | null; spearman_solo_tecnica: number | null };
   cpd_existentes_total?: number;
+  /** Parte de la idoneidad que viene de la red ya otorgada a grandes consumos en la comunidad. */
+  peso_red_otorgada?: number;
+  /** Puesto (1 = mejor de 52) y clase de las provincias con grandes campus anunciados. */
+  proyectos_anunciados?: { provincia: string; proyectos: string; puesto: number; clase: string | null }[];
 }
 
 export interface ResumenModelos {
@@ -367,6 +371,17 @@ function leerTipos(v: unknown): TipoCpd[] | undefined {
           }
         : undefined,
       cpd_existentes_total: numero(t.cpd_existentes_total) ?? undefined,
+      peso_red_otorgada: numero(t.peso_red_otorgada) ?? 0,
+      proyectos_anunciados: Array.isArray(t.proyectos_anunciados)
+        ? t.proyectos_anunciados.flatMap((x) => {
+            const r = x as Record<string, unknown> | null;
+            const provincia = r ? texto(r.provincia) : null;
+            const puesto = r ? numero(r.puesto) : null;
+            return provincia && puesto != null
+              ? [{ provincia, proyectos: texto(r!.proyectos) ?? "", puesto, clase: texto(r!.clase) }]
+              : [];
+          })
+        : undefined,
       pesos,
       modelos: Array.isArray(t.modelos)
         ? t.modelos.flatMap((m) => {

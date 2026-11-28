@@ -80,6 +80,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       latencia_max_ms: 5
       trabajadores_obra_pico: 150      # obreros en el pico de la obra (a calibrar)
       peso_demanda: 0.7               # demanda (población) en la idoneidad, calibrado con los CPD existentes
+      peso_red_otorgada: 0.0          # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.10, agua_refrigeracion: 0.05, conectividad: 0.30, riesgos_naturales: 0.10, suelo_regulatorio: 0.05, costes: 0.15, mercado_talento: 0.20, impacto: 0.05}
       modelos: [demanda, prob_cpd, precio_luz]
     colocation:
@@ -91,6 +92,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       latencia_max_ms: 10
       trabajadores_obra_pico: 600
       peso_demanda: 0.7               # demanda (población) en la idoneidad, calibrado con los CPD existentes
+      peso_red_otorgada: 0.0          # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.25, agua_refrigeracion: 0.15, conectividad: 0.15, riesgos_naturales: 0.10, suelo_regulatorio: 0.10, costes: 0.15, mercado_talento: 0.05, impacto: 0.05}
       modelos: [precio_luz, demanda, prob_cpd, temperatura, reservas, renovables]
     hiperescala:
@@ -102,6 +104,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       latencia_max_ms: 30
       trabajadores_obra_pico: 1500
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía
+      peso_red_otorgada: 0.1           # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.35, agua_refrigeracion: 0.20, conectividad: 0.05, riesgos_naturales: 0.10, suelo_regulatorio: 0.15, costes: 0.10, mercado_talento: 0.03, impacto: 0.02}
       modelos: [precio_luz, demanda, prob_cpd, temperatura, reservas, renovables, gas, red]
     ia:
@@ -113,5 +116,6 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       latencia_max_ms: 50
       trabajadores_obra_pico: 3000
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía
+      peso_red_otorgada: 0.1           # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.40, agua_refrigeracion: 0.20, conectividad: 0.03, riesgos_naturales: 0.10, suelo_regulatorio: 0.15, costes: 0.05, mercado_talento: 0.05, impacto: 0.02}
       modelos: [precio_luz, gas, demanda, renovables, red, temperatura, reservas, prob_cpd]
