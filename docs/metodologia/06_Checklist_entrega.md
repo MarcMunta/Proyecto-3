@@ -102,7 +102,7 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 | D23 | Costes operativos esperados | ✅ | `simulator.opex_eur` | | — |
 | D24 | Vida útil prevista | ✅ | `CPDParams.vida_util_anos` | | — |
 | D25 | Personal necesario | ✅ | `CPDParams.personal` | | — |
-| D26 | Tipo de CPD (escala): edge, colocation, hiperescala | ✅ | `config/settings.yaml` (`tipos_cpd`: potencia, inversión, personal, latencia, obreros de la obra, pesos y modelos activos de cada tipo; supuestos a calibrar), `frontend/scripts/simular_provincias.py` (perfiles por provincia), selector «Tipo de CPD» del mapa (`frontend/src/components/TipoCpd.tsx`, `conTipo`); colocation = CPD de referencia; `frontend/src/data/tipos.test.ts`, `frontend/scripts/test_simular_provincias.py` | | Calibrar inversión y alquiler por tipo con fuentes del sector |
+| D26 | Tipo de CPD (escala): edge, colocation, hiperescala y campus de IA (tipo Colossus, 300 MW) | ✅ | Clase de idoneidad con topes por red (nudos de REE) y mano de obra (`clases_idoneidad`); `config/settings.yaml` (`tipos_cpd`: potencia, inversión, personal, latencia, obreros de la obra, pesos y modelos activos de cada tipo; supuestos a calibrar), `frontend/scripts/simular_provincias.py` (perfiles por provincia), selector «Tipo de CPD» del mapa (`frontend/src/components/TipoCpd.tsx`, `conTipo`); colocation = CPD de referencia; `frontend/src/data/tipos.test.ts`, `frontend/scripts/test_simular_provincias.py` | | Calibrar inversión y alquiler por tipo con fuentes del sector |
 
 
 ## E. Variables del entorno territorial (enunciado, p. 4-6)

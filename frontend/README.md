@@ -39,8 +39,10 @@ Se abre en http://localhost:5173. No hace falta ninguna clave de API.
   Dentro se ven sus municipios reales; pasar el ratón muestra el nombre y la superficie.
 - **Volver:** botón *Toda España* o tecla `Esc`. Cada vista tiene su enlace (`#/provincia/28`).
 - **Teclado:** la lista es navegable con `Tab` y tiene buscador; el mapa admite flechas y `+`/`−`.
-- **Tipo de CPD:** el selector de la lista (y de la ficha) cambia entre Edge (5 MW), Colocation (50 MW) e Hiperescala
-  (150 MW): el mapa, la lista y la ficha pasan a las cifras de ese tipo, y «Qué tiene en cuenta» enseña sus supuestos,
+- **Color = idoneidad:** tercios de la viabilidad del tipo elegido; «Descartada» si no es viable o VAN ≤ 0; como mucho
+  «baja» si la red de la comunidad (mejor nudo de REE) o los parados de construcción e industria no llegan.
+- **Tipo de CPD:** el selector de la lista (y de la ficha) cambia entre Edge (5 MW), Colocation (50 MW), Hiperescala
+  (150 MW) y Campus de IA (300 MW, tipo Colossus): el mapa, la lista y la ficha pasan a las cifras de ese tipo, y «Qué tiene en cuenta» enseña sus supuestos,
   el peso de cada bloque y los modelos activos. La ficha añade la **mano de obra** de la provincia (parados de
   construcción e industria frente a los obreros de la obra, y estudios superiores). Se recuerda en el navegador.
 - **Modo daltónico:** botón de la cabecera; colores de un solo tono azul (claro = alta, oscuro = no rentable).
