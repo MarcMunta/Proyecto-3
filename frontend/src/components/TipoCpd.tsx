@@ -59,7 +59,9 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
         <p className="dato-linea">
           {tipo.peso_demanda
             ? <>Idoneidad = <strong>{num(tipo.peso_demanda * 100)} %</strong> demanda (población de la provincia) + <strong>{num((1 - tipo.peso_demanda) * 100)} %</strong> viabilidad técnica. La demanda es lo que mejor explica dónde hay centros de datos hoy.</>
-            : <>Idoneidad = viabilidad técnica (red, energía, agua, suelo y riesgos). Un campus de este tamaño no busca clientes cerca: busca red y energía.</>}
+            : tipo.peso_red_otorgada
+              ? <>Idoneidad = <strong>{num(tipo.peso_red_otorgada * 100)} %</strong> red ya otorgada a grandes consumos en la comunidad (donde los campus están reservando la red) + <strong>{num((1 - tipo.peso_red_otorgada) * 100)} %</strong> viabilidad técnica (red libre, energía, agua, suelo y riesgos).</>
+              : <>Idoneidad = viabilidad técnica (red, energía, agua, suelo y riesgos). Un campus de este tamaño no busca clientes cerca: busca red y energía.</>}
           {" "}Descartada si no es viable o pierde dinero; como mucho «baja» si no llega la red o la mano de obra.
         </p>
         {tipo.validacion?.spearman_idoneidad != null && (
@@ -70,6 +72,18 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
             {" "}1 sería coincidir del todo; 0, no tener relación.
             {!tipo.peso_demanda && " Los CPD de hoy son casi todos colocation en ciudades; un campus de este tamaño va donde hay red, energía y suelo, así que esta cifra no mide su acierto: la referencia son los grandes proyectos anunciados (Aragón, Badajoz)."}
           </p>
+        )}
+        {tipo.proyectos_anunciados && tipo.proyectos_anunciados.length > 0 && !tipo.peso_demanda && (
+          <>
+            <h4 className="datos-h4">Contraste con grandes campus anunciados</h4>
+            <ul className="tipo-modelos">
+              {tipo.proyectos_anunciados.map((p) => (
+                <li key={p.provincia}>
+                  <strong>{p.provincia}</strong>: puesto {num(p.puesto)} de 52{p.clase ? ` (${p.clase === "no_rentable" ? "descartada" : p.clase})` : ""} · {p.proyectos}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         <h4 className="datos-h4">Peso de cada bloque en la viabilidad técnica</h4>
         <Comparativa items={pesos.map(([bloque, peso]) => ({ etiqueta: NOMBRE_BLOQUE[bloque] ?? bloque, valor: peso * 100 }))}

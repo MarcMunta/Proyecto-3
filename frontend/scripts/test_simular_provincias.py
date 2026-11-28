@@ -105,6 +105,15 @@ def test_colocation_y_edge_se_parecen_a_la_realidad(datos):
         assert por_nombre[nombre]["perfiles"]["colocation"]["rentabilidad_clase"] != "no_rentable"
 
 
+def test_campus_anunciados_en_la_mitad_alta_para_hiperescala_e_ia(datos):
+    """Zaragoza, Huesca (AWS, Blackstone, Microsoft) y Badajoz (Nostrum Evergreen) no pueden quedar en la mitad baja."""
+    tipos = {t["id"]: t for t in datos["tipos_cpd"]}
+    for clave in ("hiperescala", "ia"):
+        proyectos = tipos[clave]["proyectos_anunciados"]
+        assert {p["provincia"] for p in proyectos} >= {"Zaragoza", "Huesca", "Badajoz"}
+        assert all(p["puesto"] <= 26 for p in proyectos)
+
+
 def test_clases_idoneidad_por_viabilidad_con_topes_de_red_y_mano_de_obra():
     score = [90.0, 80.0, 70.0, 60.0, 50.0, 40.0, 95.0, 85.0]
     van = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0, 1.0]

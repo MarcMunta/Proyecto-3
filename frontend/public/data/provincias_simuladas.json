@@ -1,6 +1,6 @@
 {
  "tipo": "simulacion",
- "generado": "2026-11-28T23:05:13+01:00",
+ "generado": "2026-11-28T23:18:38+01:00",
  "actualizado": "2026-11-13T21:15:00",
  "mes_referencia": "2026-10",
  "precio_luz_usado_eur_mwh": 80.46,
@@ -85,6 +85,30 @@
     "spearman_idoneidad": 0.574,
     "spearman_solo_tecnica": -0.177
    },
+   "peso_red_otorgada": 0.0,
+   "proyectos_anunciados": [
+    {
+     "codigo": "50",
+     "provincia": "Zaragoza",
+     "proyectos": "AWS (El Burgo de Ebro, Villanueva de Gállego), Blackstone/QTS en Calatorao (7.500 M€), Microsoft",
+     "puesto": 10,
+     "clase": "no_rentable"
+    },
+    {
+     "codigo": "22",
+     "provincia": "Huesca",
+     "proyectos": "AWS (Huesca)",
+     "puesto": 43,
+     "clase": "no_rentable"
+    },
+    {
+     "codigo": "06",
+     "provincia": "Badajoz",
+     "proyectos": "Nostrum Evergreen (1.900 M€)",
+     "puesto": 26,
+     "clase": "no_rentable"
+    }
+   ],
    "cpd_existentes_total": 70
   },
   {
@@ -138,6 +162,30 @@
     "spearman_idoneidad": 0.558,
     "spearman_solo_tecnica": -0.482
    },
+   "peso_red_otorgada": 0.0,
+   "proyectos_anunciados": [
+    {
+     "codigo": "50",
+     "provincia": "Zaragoza",
+     "proyectos": "AWS (El Burgo de Ebro, Villanueva de Gállego), Blackstone/QTS en Calatorao (7.500 M€), Microsoft",
+     "puesto": 13,
+     "clase": "alta"
+    },
+    {
+     "codigo": "22",
+     "provincia": "Huesca",
+     "proyectos": "AWS (Huesca)",
+     "puesto": 43,
+     "clase": "baja"
+    },
+    {
+     "codigo": "06",
+     "provincia": "Badajoz",
+     "proyectos": "Nostrum Evergreen (1.900 M€)",
+     "puesto": 23,
+     "clase": "media"
+    }
+   ],
    "cpd_existentes_total": 70
   },
   {
@@ -196,9 +244,33 @@
    ],
    "peso_demanda": 0.0,
    "validacion": {
-    "spearman_idoneidad": -0.533,
+    "spearman_idoneidad": -0.508,
     "spearman_solo_tecnica": -0.533
    },
+   "peso_red_otorgada": 0.1,
+   "proyectos_anunciados": [
+    {
+     "codigo": "50",
+     "provincia": "Zaragoza",
+     "proyectos": "AWS (El Burgo de Ebro, Villanueva de Gállego), Blackstone/QTS en Calatorao (7.500 M€), Microsoft",
+     "puesto": 23,
+     "clase": "media"
+    },
+    {
+     "codigo": "22",
+     "provincia": "Huesca",
+     "proyectos": "AWS (Huesca)",
+     "puesto": 22,
+     "clase": "baja"
+    },
+    {
+     "codigo": "06",
+     "provincia": "Badajoz",
+     "proyectos": "Nostrum Evergreen (1.900 M€)",
+     "puesto": 18,
+     "clase": "media"
+    }
+   ],
    "cpd_existentes_total": 70
   },
   {
@@ -257,9 +329,33 @@
    ],
    "peso_demanda": 0.0,
    "validacion": {
-    "spearman_idoneidad": -0.53,
+    "spearman_idoneidad": -0.505,
     "spearman_solo_tecnica": -0.53
    },
+   "peso_red_otorgada": 0.1,
+   "proyectos_anunciados": [
+    {
+     "codigo": "50",
+     "provincia": "Zaragoza",
+     "proyectos": "AWS (El Burgo de Ebro, Villanueva de Gállego), Blackstone/QTS en Calatorao (7.500 M€), Microsoft",
+     "puesto": 25,
+     "clase": "media"
+    },
+    {
+     "codigo": "22",
+     "provincia": "Huesca",
+     "proyectos": "AWS (Huesca)",
+     "puesto": 22,
+     "clase": "baja"
+    },
+    {
+     "codigo": "06",
+     "provincia": "Badajoz",
+     "proyectos": "Nostrum Evergreen (1.900 M€)",
+     "puesto": 18,
+     "clase": "media"
+    }
+   ],
    "cpd_existentes_total": 70
   }
  ],
@@ -407,7 +503,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.4,
-     "score_idoneidad": 59.4,
+     "score_idoneidad": 62.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -441,7 +537,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 56.3,
-     "score_idoneidad": 56.3,
+     "score_idoneidad": 59.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -621,7 +717,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 64.7,
-     "score_idoneidad": 64.7,
+     "score_idoneidad": 67.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -656,7 +752,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 62.8,
-     "score_idoneidad": 62.8,
+     "score_idoneidad": 65.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -833,7 +929,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 46.4,
-     "score_idoneidad": 46.4,
+     "score_idoneidad": 49.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -867,7 +963,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 44.0,
-     "score_idoneidad": 44.0,
+     "score_idoneidad": 47.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1053,7 +1149,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 60.4,
-     "score_idoneidad": 60.4,
+     "score_idoneidad": 63.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1090,7 +1186,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.3,
-     "score_idoneidad": 59.3,
+     "score_idoneidad": 62.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1280,7 +1376,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.8,
-     "score_idoneidad": 77.8,
+     "score_idoneidad": 78.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1318,7 +1414,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 75.7,
-     "score_idoneidad": 75.7,
+     "score_idoneidad": 76.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1495,7 +1591,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 66.0,
-     "score_idoneidad": 66.0,
+     "score_idoneidad": 67.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1526,9 +1622,9 @@
      ]
     },
     "ia": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 65.5,
-     "score_idoneidad": 65.5,
+     "score_idoneidad": 67.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1708,7 +1804,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 24.2,
-     "score_idoneidad": 24.2,
+     "score_idoneidad": 26.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1744,7 +1840,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 20.6,
-     "score_idoneidad": 20.6,
+     "score_idoneidad": 23.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1925,7 +2021,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 51.8,
-     "score_idoneidad": 51.8,
+     "score_idoneidad": 55.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1960,7 +2056,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 49.6,
-     "score_idoneidad": 49.6,
+     "score_idoneidad": 53.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2140,7 +2236,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 79.4,
-     "score_idoneidad": 79.4,
+     "score_idoneidad": 80.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2175,7 +2271,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.8,
-     "score_idoneidad": 77.8,
+     "score_idoneidad": 78.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2350,7 +2446,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 67.1,
-     "score_idoneidad": 67.1,
+     "score_idoneidad": 68.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2383,7 +2479,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 66.4,
-     "score_idoneidad": 66.4,
+     "score_idoneidad": 68.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2569,7 +2665,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 54.8,
-     "score_idoneidad": 54.8,
+     "score_idoneidad": 58.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2604,9 +2700,9 @@
      ]
     },
     "ia": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 54.3,
-     "score_idoneidad": 54.3,
+     "score_idoneidad": 57.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2788,7 +2884,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 54.4,
-     "score_idoneidad": 54.4,
+     "score_idoneidad": 56.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2823,7 +2919,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 51.9,
-     "score_idoneidad": 51.9,
+     "score_idoneidad": 54.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3003,7 +3099,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 62.9,
-     "score_idoneidad": 62.9,
+     "score_idoneidad": 65.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3038,7 +3134,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 61.3,
-     "score_idoneidad": 61.3,
+     "score_idoneidad": 64.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3221,7 +3317,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.5,
-     "score_idoneidad": 58.5,
+     "score_idoneidad": 61.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3257,7 +3353,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 57.6,
-     "score_idoneidad": 57.6,
+     "score_idoneidad": 60.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3439,7 +3535,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 73.1,
-     "score_idoneidad": 73.1,
+     "score_idoneidad": 74.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3474,7 +3570,7 @@
     "ia": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 72.2,
-     "score_idoneidad": 72.2,
+     "score_idoneidad": 73.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3654,7 +3750,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 70.2,
-     "score_idoneidad": 70.2,
+     "score_idoneidad": 72.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3690,7 +3786,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 67.7,
-     "score_idoneidad": 67.7,
+     "score_idoneidad": 70.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3871,7 +3967,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.9,
-     "score_idoneidad": 50.9,
+     "score_idoneidad": 54.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3906,7 +4002,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 48.4,
-     "score_idoneidad": 48.4,
+     "score_idoneidad": 52.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4093,7 +4189,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.9,
-     "score_idoneidad": 59.9,
+     "score_idoneidad": 62.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4130,7 +4226,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.9,
-     "score_idoneidad": 58.9,
+     "score_idoneidad": 61.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4315,7 +4411,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 67.4,
-     "score_idoneidad": 67.4,
+     "score_idoneidad": 70.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4351,7 +4447,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 65.4,
-     "score_idoneidad": 65.4,
+     "score_idoneidad": 68.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4531,7 +4627,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.9,
-     "score_idoneidad": 58.9,
+     "score_idoneidad": 61.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4565,7 +4661,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 56.6,
-     "score_idoneidad": 56.6,
+     "score_idoneidad": 59.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4748,7 +4844,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 57.1,
-     "score_idoneidad": 57.1,
+     "score_idoneidad": 60.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4784,7 +4880,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 56.6,
-     "score_idoneidad": 56.6,
+     "score_idoneidad": 59.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4962,7 +5058,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 61.7,
-     "score_idoneidad": 61.7,
+     "score_idoneidad": 65.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4998,7 +5094,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 59.6,
-     "score_idoneidad": 59.6,
+     "score_idoneidad": 63.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5185,7 +5281,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 60.5,
-     "score_idoneidad": 60.5,
+     "score_idoneidad": 63.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5222,7 +5318,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.5,
-     "score_idoneidad": 59.5,
+     "score_idoneidad": 62.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5407,7 +5503,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 80.1,
-     "score_idoneidad": 80.1,
+     "score_idoneidad": 80.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5443,7 +5539,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 78.5,
-     "score_idoneidad": 78.5,
+     "score_idoneidad": 79.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5625,7 +5721,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 52.0,
-     "score_idoneidad": 52.0,
+     "score_idoneidad": 55.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5660,7 +5756,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 49.1,
-     "score_idoneidad": 49.1,
+     "score_idoneidad": 53.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5836,9 +5932,9 @@
      ]
     },
     "hiperescala": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 62.9,
-     "score_idoneidad": 62.9,
+     "score_idoneidad": 57.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5872,7 +5968,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 59.8,
-     "score_idoneidad": 59.8,
+     "score_idoneidad": 55.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6054,7 +6150,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 75.6,
-     "score_idoneidad": 75.6,
+     "score_idoneidad": 76.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6090,7 +6186,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 74.2,
-     "score_idoneidad": 74.2,
+     "score_idoneidad": 75.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6280,7 +6376,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 45.0,
-     "score_idoneidad": 45.0,
+     "score_idoneidad": 49.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6318,7 +6414,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 42.6,
-     "score_idoneidad": 42.6,
+     "score_idoneidad": 47.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6505,7 +6601,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 51.0,
-     "score_idoneidad": 51.0,
+     "score_idoneidad": 54.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6541,7 +6637,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.5,
-     "score_idoneidad": 50.5,
+     "score_idoneidad": 54.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6725,7 +6821,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 48.6,
-     "score_idoneidad": 48.6,
+     "score_idoneidad": 50.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6761,7 +6857,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 46.7,
-     "score_idoneidad": 46.7,
+     "score_idoneidad": 48.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6942,7 +7038,7 @@
     "hiperescala": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 59.4,
-     "score_idoneidad": 59.4,
+     "score_idoneidad": 59.3,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6978,7 +7074,7 @@
     "ia": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 56.0,
-     "score_idoneidad": 56.0,
+     "score_idoneidad": 56.3,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7157,7 +7253,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 75.3,
-     "score_idoneidad": 75.3,
+     "score_idoneidad": 76.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7191,7 +7287,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 73.8,
-     "score_idoneidad": 73.8,
+     "score_idoneidad": 75.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7369,7 +7465,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 61.3,
-     "score_idoneidad": 61.3,
+     "score_idoneidad": 63.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7403,7 +7499,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.6,
-     "score_idoneidad": 58.6,
+     "score_idoneidad": 60.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7582,7 +7678,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 78.9,
-     "score_idoneidad": 78.9,
+     "score_idoneidad": 79.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7618,7 +7714,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.5,
-     "score_idoneidad": 77.5,
+     "score_idoneidad": 78.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7804,7 +7900,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 28.3,
-     "score_idoneidad": 28.3,
+     "score_idoneidad": 30.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7840,7 +7936,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 26.4,
-     "score_idoneidad": 26.4,
+     "score_idoneidad": 29.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8019,7 +8115,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 71.5,
-     "score_idoneidad": 71.5,
+     "score_idoneidad": 73.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8053,7 +8149,7 @@
     "ia": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 70.5,
-     "score_idoneidad": 70.5,
+     "score_idoneidad": 72.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8232,7 +8328,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 78.1,
-     "score_idoneidad": 78.1,
+     "score_idoneidad": 78.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8268,7 +8364,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.0,
-     "score_idoneidad": 77.0,
+     "score_idoneidad": 77.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8454,7 +8550,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 31.0,
-     "score_idoneidad": 31.0,
+     "score_idoneidad": 33.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8490,7 +8586,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 29.0,
-     "score_idoneidad": 29.0,
+     "score_idoneidad": 31.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8666,7 +8762,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 60.4,
-     "score_idoneidad": 60.4,
+     "score_idoneidad": 61.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8699,7 +8795,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 57.6,
-     "score_idoneidad": 57.6,
+     "score_idoneidad": 58.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8878,7 +8974,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 79.0,
-     "score_idoneidad": 79.0,
+     "score_idoneidad": 79.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8914,7 +9010,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.6,
-     "score_idoneidad": 77.6,
+     "score_idoneidad": 78.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9094,9 +9190,9 @@
      ]
     },
     "hiperescala": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 55.6,
-     "score_idoneidad": 55.6,
+     "score_idoneidad": 58.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9131,7 +9227,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 55.2,
-     "score_idoneidad": 55.2,
+     "score_idoneidad": 58.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9312,7 +9408,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 81.5,
-     "score_idoneidad": 81.5,
+     "score_idoneidad": 82.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9348,7 +9444,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 79.6,
-     "score_idoneidad": 79.6,
+     "score_idoneidad": 80.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9529,7 +9625,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 53.0,
-     "score_idoneidad": 53.0,
+     "score_idoneidad": 56.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9564,7 +9660,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.5,
-     "score_idoneidad": 50.5,
+     "score_idoneidad": 54.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9745,7 +9841,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 69.8,
-     "score_idoneidad": 69.8,
+     "score_idoneidad": 72.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9782,7 +9878,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 66.7,
-     "score_idoneidad": 66.7,
+     "score_idoneidad": 70.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9964,7 +10060,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 63.6,
-     "score_idoneidad": 63.6,
+     "score_idoneidad": 66.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9999,7 +10095,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 61.8,
-     "score_idoneidad": 61.8,
+     "score_idoneidad": 64.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10182,7 +10278,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.5,
-     "score_idoneidad": 50.5,
+     "score_idoneidad": 53.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10218,7 +10314,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 48.2,
-     "score_idoneidad": 48.2,
+     "score_idoneidad": 51.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10399,7 +10495,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 75.2,
-     "score_idoneidad": 75.2,
+     "score_idoneidad": 76.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10434,7 +10530,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 74.1,
-     "score_idoneidad": 74.1,
+     "score_idoneidad": 75.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10612,7 +10708,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 55.9,
-     "score_idoneidad": 55.9,
+     "score_idoneidad": 58.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10646,7 +10742,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 53.6,
-     "score_idoneidad": 53.6,
+     "score_idoneidad": 56.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10825,7 +10921,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.4,
-     "score_idoneidad": 77.4,
+     "score_idoneidad": 78.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10861,7 +10957,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 76.1,
-     "score_idoneidad": 76.1,
+     "score_idoneidad": 77.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -11039,7 +11135,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.6,
-     "score_idoneidad": 59.6,
+     "score_idoneidad": 63.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -11074,7 +11170,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 57.9,
-     "score_idoneidad": 57.9,
+     "score_idoneidad": 62.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -11264,7 +11360,7 @@
     "hiperescala": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 29.1,
-     "score_idoneidad": 29.1,
+     "score_idoneidad": 26.2,
      "estado": "No viable",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 3,
@@ -11302,7 +11398,7 @@
     "ia": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 24.0,
-     "score_idoneidad": 24.0,
+     "score_idoneidad": 21.6,
      "estado": "No viable",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 3,
@@ -11490,7 +11586,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 27.9,
-     "score_idoneidad": 27.9,
+     "score_idoneidad": 25.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 2,
@@ -11526,7 +11622,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 23.2,
-     "score_idoneidad": 23.2,
+     "score_idoneidad": 20.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 2,
