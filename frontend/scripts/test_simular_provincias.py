@@ -72,12 +72,12 @@ def test_las_cuatro_clases_aparecen(datos):
 
 def test_tipos_de_cpd_y_colocation_igual_a_la_base(datos):
     tipos = {t["id"]: t for t in datos["tipos_cpd"]}
-    assert set(tipos) == {"edge", "colocation", "hiperescala"}
+    assert set(tipos) == {"edge", "colocation", "hiperescala", "ia"}
     assert datos["tipo_cpd_por_defecto"] == "colocation"
     for tipo in tipos.values():
         assert sum(tipo["pesos"].values()) == pytest.approx(1.0)
         assert tipo["modelos"] and all(m["nombre"] for m in tipo["modelos"])
-    assert tipos["edge"]["potencia_ti_mw"] < tipos["colocation"]["potencia_ti_mw"] < tipos["hiperescala"]["potencia_ti_mw"]
+    assert tipos["edge"]["potencia_ti_mw"] < tipos["colocation"]["potencia_ti_mw"] < tipos["hiperescala"]["potencia_ti_mw"] < tipos["ia"]["potencia_ti_mw"]
     for p in datos["provincias"]:
         base = p["perfiles"]["colocation"]
         assert (base["van_eur"], base["rentabilidad_clase"], base["estado"]) == (p["van_eur"], p["rentabilidad_clase"], p["estado"])
@@ -92,3 +92,16 @@ def test_mano_obra_por_provincia_y_cobertura_de_la_obra(datos):
         perfil = p["perfiles"]["hiperescala"]
         disponibles = p["mano_obra"]["paro_construccion"] + p["mano_obra"]["paro_industria"]
         assert perfil["cobertura_mano_obra_obra"] == pytest.approx(round(disponibles / perfil["trabajadores_obra_pico"], 1))
+
+
+def test_clases_idoneidad_por_viabilidad_con_topes_de_red_y_mano_de_obra():
+    score = [90.0, 80.0, 70.0, 60.0, 50.0, 40.0, 95.0, 85.0]
+    van = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0, 1.0]
+    estado = ["Viable"] * 7 + ["No viable"]
+    red = [True, False, True, True, True, True, True, True]
+    obra = [True, True, False, True, True, True, True, True]
+    clases = sp.clases_idoneidad(score, van, estado, red, obra)
+    assert clases[6] == "no_rentable" and clases[7] == "no_rentable"  # VAN <= 0 y no viable: descartadas
+    assert clases[0] == "alta"                                         # la mejor viabilidad
+    assert clases[1] == "baja" and clases[2] == "baja"                # red o mano de obra insuficientes: como mucho baja
+    assert clases[5] == "baja"

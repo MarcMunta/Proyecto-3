@@ -202,6 +202,50 @@ def entradas(actual: pd.DataFrame, panel: pd.DataFrame, curado: Path = CURADO) -
     return df.reset_index(drop=True), meta
 
 
+def clases_idoneidad(score: list[float | None], van: list[float | None], estado: list[str | None],
+                     red_ok: list[bool], obra_ok: list[bool] | None = None) -> list[str]:
+    """Clase de idoneidad (color del mapa).
+
+    «No viable» o VAN ≤ 0 → no_rentable (descartada); el resto, tercios del score de viabilidad, que combina red,
+    agua, conectividad, mano de obra, riesgos y costes con los pesos del tipo de CPD. El VAN apenas cambia entre
+    provincias (los ingresos son los mismos), así que no sirve para ordenar. Si ningún nudo de la red de transporte de
+    la comunidad tiene la potencia que pide el CPD, o si la provincia no tiene parados de construcción e industria
+    suficientes para el pico de la obra, queda como mucho en «baja».
+    """
+    obra_ok = obra_ok or [True] * len(score)
+    salida = ["no_rentable"] * len(score)
+    resto = [i for i in range(len(score))
+             if estado[i] != "No viable" and van[i] is not None and van[i] > 0 and score[i] is not None]
+    resto.sort(key=lambda i: score[i], reverse=True)
+    n = len(resto)
+    for pos, i in enumerate(resto):
+        clase = "alta" if pos < n / 3 else "media" if pos < 2 * n / 3 else "baja"
+        salida[i] = clase if red_ok[i] and obra_ok[i] else "baja"
+    return salida
+
+
+def capacidad_red_ccaa() -> dict[str, dict[str, float]]:
+    """Por comunidad: nudo de la red de transporte con más capacidad libre para demanda y capacidad ya otorgada (MW).
+
+    Lee el CSV de capacidad de acceso de REE más reciente de la capa Bronze. Sin fichero, vacío (no se inventa).
+    """
+    from cpd.config import RUTA_RAW
+    from cpd.fuentes import territorio
+
+    candidatos = sorted(RUTA_RAW.rglob("*GRT_demanda.csv"), key=lambda r: r.name)
+    if not candidatos:
+        return {}
+    nudos = territorio.leer_nudos_ree_por_ccaa(candidatos[-1])
+    salida: dict[str, dict[str, float]] = {}
+    for codigo, grupo in nudos.groupby("codigo_ccaa"):
+        salida[str(codigo).zfill(2)] = {
+            "max_libre_mw": float(grupo["capacidad_demanda_rdt_disponible_mw"].max(skipna=True) or 0),
+            "otorgada_mw": float(grupo["capacidad_demanda_rdt_otorgada_mw"].sum(skipna=True) or 0),
+            "nudos": int(len(grupo)),
+        }
+    return salida
+
+
 def clases_rentabilidad(van: list[float | None]) -> list[str]:
     """Clase financiera: VAN ≤ 0 → no_rentable; el resto, tercios de VAN (alta, media, baja)."""
     salida = ["no_rentable"] * len(van)
@@ -352,7 +396,57 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
             van_con_precio[clave] = evaluar(df, params, escenario).set_index("codigo_provincia")["van_eur"]
 
     orden = list(r.index)
-    clase = dict(zip(orden, clases_rentabilidad([_num(v) for v in r["van_eur"]])))
+    red = capacidad_red_ccaa()
+
+    def red_suficiente(tabla: pd.DataFrame, potencia_ti: float) -> dict[str, bool]:
+        """¿Hay en la comunidad algún nudo con capacidad libre para la potencia total del CPD (TI × PUE)?"""
+        salida = {}
+        for codigo in tabla.index:
+            info = red.get(ccaa_de.get(codigo, ""), None)
+            pue = _num(tabla.loc[codigo, "pue_aplicado"]) or 1.0
+            salida[codigo] = info is None or info["max_libre_mw"] >= potencia_ti * pue
+        return salida
+
+    def motivo_red(codigo: str, tabla: pd.DataFrame, potencia_ti: float) -> list[str]:
+        info = red.get(ccaa_de.get(codigo, ""), None)
+        if info is None:
+            return []
+        pue = _num(tabla.loc[codigo, "pue_aplicado"]) or 1.0
+        pide = potencia_ti * pue
+        comunidad = tabla.loc[codigo, "ccaa"]
+        motivos = []
+        if info["max_libre_mw"] < pide:
+            motivos.append(
+                f"Red insuficiente: el nudo con más capacidad libre de {comunidad} tiene {info['max_libre_mw']:.0f} MW y "
+                f"este CPD pide {pide:.0f} MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+            )
+        if info["otorgada_mw"] >= 1000:
+            motivos.append(
+                f"{comunidad} ya tiene {info['otorgada_mw']:.0f} MW de red otorgados a nuevos grandes consumos: allí se "
+                f"concentran los proyectos de CPD que ya han reservado la red"
+            )
+        return motivos
+
+    trabajo_base = mano_obra(curado)
+
+    def obra_suficiente(tabla: pd.DataFrame, obreros: float | None) -> dict[str, bool]:
+        """¿Tiene la provincia al menos tantos parados de construcción e industria como obreros pide la obra en su pico?"""
+        salida = {}
+        for codigo in tabla.index:
+            if not obreros or codigo not in trabajo_base.index:
+                salida[codigo] = True
+                continue
+            disponibles = sum(_num(trabajo_base.loc[codigo, c]) or 0 for c in ("paro_construccion", "paro_industria"))
+            salida[codigo] = disponibles >= obreros
+        return salida
+
+    tipo_def, tipos_def = tipos_cpd(settings)
+    obreros_base = _num((tipos_def.get(tipo_def or "") or {}).get("trabajadores_obra_pico"))
+    obra_base = obra_suficiente(r, obreros_base)
+    red_base = red_suficiente(r, params.potencia_ti_mw)
+    clase = dict(zip(orden, clases_idoneidad([_num(v) for v in r["score_global"]], [_num(v) for v in r["van_eur"]],
+                                             list(r["estado"]), [red_base[c] for c in orden],
+                                             [obra_base[c] for c in orden])))
 
     # Tipos de CPD (escala): misma simulación con la potencia, la inversión, el personal, la latencia y los pesos de
     # cada tipo. El tipo por defecto coincide con cpd_por_defecto, así que sus cifras son las de arriba.
@@ -368,7 +462,11 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         if venta is not None:  # el alquiler por kW depende del tipo (minorista, mayorista): supuesto a calibrar
             ajustes_t["precios"]["precio_venta_eur_kw_mes"] = venta
         r_t = evaluar(df, params_t, ajustes_t, pesos_t).set_index("codigo_provincia", drop=False)
-        clase_t = dict(zip(list(r_t.index), clases_rentabilidad([_num(v) for v in r_t["van_eur"]])))
+        red_t = red_suficiente(r_t, params_t.potencia_ti_mw)
+        obra_t = obra_suficiente(r_t, _num(ficha.get("trabajadores_obra_pico")))
+        clase_t = dict(zip(list(r_t.index), clases_idoneidad(
+            [_num(v) for v in r_t["score_global"]], [_num(v) for v in r_t["van_eur"]], list(r_t["estado"]),
+            [red_t[c] for c in r_t.index], [obra_t[c] for c in r_t.index])))
         van_t: dict[str, pd.Series] = {}
         if precio_luz:
             for clave, precio in escenarios:
@@ -383,7 +481,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 disponibles = sum(_num(trabajo.loc[codigo, c]) or 0 for c in ("paro_construccion", "paro_industria"))
             cobertura_obra = round(disponibles / obreros, 1) if disponibles is not None and obreros else None
             faltan_t = [n for col, n in NOMBRE_ENTRADA.items() if _num(fila_t.get(col)) is None]
-            motivos_t = _motivos(fila_t, a.loc[codigo], faltan_t)
+            motivos_t = _motivos(fila_t, a.loc[codigo], faltan_t) + motivo_red(codigo, r_t, params_t.potencia_ti_mw)
             if cobertura_obra is not None and cobertura_obra < 1:
                 motivos_t.append(
                     f"Mano de obra local corta para la obra: {disponibles:.0f} parados en construcción e industria para "
@@ -409,6 +507,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "trabajadores_obra_pico": obreros,
                 "parados_construccion_industria": disponibles,
                 "cobertura_mano_obra_obra": cobertura_obra,
+                "red_suficiente": red_t[codigo],
                 "motivos": motivos_t,
             }
 
@@ -466,7 +565,10 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "latencia_hubs_rtt_ms": _redondeo(fila.get("latencia_hubs_rtt_ms"), 1),
                 "pue": _redondeo(fila["pue_aplicado"], 3),
                 "latencia_rtt_ms": _redondeo(fila["latencia_rtt_ms"], 2),
-                "motivos": _motivos(fila, extra, faltan),
+                "motivos": _motivos(fila, extra, faltan) + motivo_red(codigo, r, params.potencia_ti_mw),
+                "red_suficiente": red_base[codigo],
+                "red_nudo_max_libre_mw": red.get(ccaa_de.get(codigo, ""), {}).get("max_libre_mw"),
+                "red_ccaa_otorgada_mw": red.get(ccaa_de.get(codigo, ""), {}).get("otorgada_mw"),
                 "faltan": faltan,
                 "generado_en": meta["actualizado"],
                 "mano_obra": (
@@ -486,7 +588,8 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         "precio_luz_usado_eur_mwh": round(meta["precio_12m"], 2),
         "metodo": (
             "Simulación determinista con cpd.scoring.evaluar() sobre datos reales por provincia; "
-            "precio de la luz = media spot de 12 meses; clase financiera relativa (tercios del VAN)."
+            "precio de la luz = media spot de 12 meses; clase de idoneidad (tercios del score de viabilidad entre las provincias sin descarte y con VAN > 0; "
+            "red insuficiente: como mucho baja)."
         ),
         "granularidad_geografica": "provincia",
         "no_evaluado_a_escala_provincial": NO_PROVINCIALES,

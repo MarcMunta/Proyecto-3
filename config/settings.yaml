@@ -101,3 +101,13 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       trabajadores_obra_pico: 1500
       pesos: {energia: 0.35, agua_refrigeracion: 0.20, conectividad: 0.05, riesgos_naturales: 0.10, suelo_regulatorio: 0.15, costes: 0.10, mercado_talento: 0.03, impacto: 0.02}
       modelos: [precio_luz, demanda, prob_cpd, temperatura, reservas, renovables, gas, red]
+    ia:
+      nombre: Campus de IA
+      descripcion: "Campus de entrenamiento de IA tipo Colossus (xAI, Memphis: 200.000 GPU y unos 300 MW; su fase 1 costó hasta 4.000 M$ con las GPU). Aquí solo se calcula la infraestructura (edificio, red y refrigeración líquida); las GPU las pone el cliente. Mandan la red eléctrica, la energía y el agua."
+      potencia_ti_mw: 300
+      inversion_eur: 2400000000        # 8 M€/MW, como el resto de tipos; sin las GPU, que pone el cliente (a calibrar)
+      personal: 200
+      latencia_max_ms: 50
+      trabajadores_obra_pico: 3000
+      pesos: {energia: 0.40, agua_refrigeracion: 0.20, conectividad: 0.03, riesgos_naturales: 0.10, suelo_regulatorio: 0.15, costes: 0.05, mercado_talento: 0.05, impacto: 0.02}
+      modelos: [precio_luz, gas, demanda, renovables, red, temperatura, reservas, prob_cpd]
