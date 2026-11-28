@@ -65,3 +65,39 @@ impacto_socioeconomico:        # modelo input-output (cpd.modelos.socioeconomico
 latencia:
   ms_rtt_por_km: 0.01          # ~5 µs/km por sentido en fibra => ~0.01 ms de RTT por km
   factor_ruta: 1.5             # factor de ruta sobre la distancia en línea recta
+
+tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (escala). Supuestos a calibrar (R-16).
+  # Mismo coste por MW y mismo alquiler por kW que el CPD de referencia: no se inventan economías de escala.
+  # Cambian la potencia, la latencia exigida, el personal, los obreros de la obra, los pesos y los modelos activos.
+  por_defecto: colocation      # debe coincidir con cpd_por_defecto (mismas cifras que el mapa sin elegir tipo)
+  tipos:
+    edge:
+      nombre: Edge
+      descripcion: CPD pequeño cerca de los usuarios; manda la latencia y la población cercana.
+      potencia_ti_mw: 5
+      inversion_eur: 40000000          # 8 M€/MW, como el CPD de referencia (sin dato abierto de economías de escala; a calibrar)
+      personal: 15
+      latencia_max_ms: 5
+      trabajadores_obra_pico: 150      # obreros en el pico de la obra (a calibrar)
+      pesos: {energia: 0.10, agua_refrigeracion: 0.05, conectividad: 0.30, riesgos_naturales: 0.10, suelo_regulatorio: 0.05, costes: 0.15, mercado_talento: 0.20, impacto: 0.05}
+      modelos: [demanda, prob_cpd, precio_luz]
+    colocation:
+      nombre: Colocation
+      descripcion: CPD de referencia del proyecto (50 MW de TI) que alquila espacio y energía a varios clientes.
+      potencia_ti_mw: 50
+      inversion_eur: 400000000
+      personal: 60
+      latencia_max_ms: 10
+      trabajadores_obra_pico: 600
+      pesos: {energia: 0.25, agua_refrigeracion: 0.15, conectividad: 0.15, riesgos_naturales: 0.10, suelo_regulatorio: 0.10, costes: 0.15, mercado_talento: 0.05, impacto: 0.05}
+      modelos: [precio_luz, demanda, prob_cpd, temperatura, reservas, renovables]
+    hiperescala:
+      nombre: Hiperescala
+      descripcion: Campus de gran potencia (150 MW de TI) para nube e IA; mandan la red eléctrica, el agua y el suelo.
+      potencia_ti_mw: 150
+      inversion_eur: 1200000000        # 8 M€/MW, como el CPD de referencia (sin dato abierto de economías de escala; a calibrar)
+      personal: 120
+      latencia_max_ms: 30
+      trabajadores_obra_pico: 1500
+      pesos: {energia: 0.35, agua_refrigeracion: 0.20, conectividad: 0.05, riesgos_naturales: 0.10, suelo_regulatorio: 0.15, costes: 0.10, mercado_talento: 0.03, impacto: 0.02}
+      modelos: [precio_luz, demanda, prob_cpd, temperatura, reservas, renovables, gas, red]

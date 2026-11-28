@@ -68,3 +68,27 @@ def test_usa_el_precio_de_12_meses_y_dice_la_fecha(datos):
 def test_las_cuatro_clases_aparecen(datos):
     clases = {p["rentabilidad_clase"] for p in datos["provincias"]}
     assert {"alta", "media", "baja"} <= clases
+
+
+def test_tipos_de_cpd_y_colocation_igual_a_la_base(datos):
+    tipos = {t["id"]: t for t in datos["tipos_cpd"]}
+    assert set(tipos) == {"edge", "colocation", "hiperescala"}
+    assert datos["tipo_cpd_por_defecto"] == "colocation"
+    for tipo in tipos.values():
+        assert sum(tipo["pesos"].values()) == pytest.approx(1.0)
+        assert tipo["modelos"] and all(m["nombre"] for m in tipo["modelos"])
+    assert tipos["edge"]["potencia_ti_mw"] < tipos["colocation"]["potencia_ti_mw"] < tipos["hiperescala"]["potencia_ti_mw"]
+    for p in datos["provincias"]:
+        base = p["perfiles"]["colocation"]
+        assert (base["van_eur"], base["rentabilidad_clase"], base["estado"]) == (p["van_eur"], p["rentabilidad_clase"], p["estado"])
+
+
+def test_mano_obra_por_provincia_y_cobertura_de_la_obra(datos):
+    con_dato = [p for p in datos["provincias"] if p["mano_obra"]]
+    if not con_dato:
+        pytest.skip("falta data/curated/tablas/mano_obra.csv")
+    assert len(con_dato) == 52
+    for p in con_dato:
+        perfil = p["perfiles"]["hiperescala"]
+        disponibles = p["mano_obra"]["paro_construccion"] + p["mano_obra"]["paro_industria"]
+        assert perfil["cobertura_mano_obra_obra"] == pytest.approx(round(disponibles / perfil["trabajadores_obra_pico"], 1))

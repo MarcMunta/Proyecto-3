@@ -26,7 +26,7 @@ import copy
 import json
 import math
 import sys
-from dataclasses import fields
+from dataclasses import fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -38,7 +38,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from cpd.config import cargar_settings  # noqa: E402
-from cpd.scoring import evaluar  # noqa: E402
+from cpd.scoring import evaluar, pesos_normalizados  # noqa: E402
 from cpd.simulator import CPDParams, latencia_rtt_ms  # noqa: E402
 
 CURADO = RAIZ / "data" / "curated"
@@ -70,6 +70,37 @@ NOMBRE_ENTRADA = {
     "reserva_hidrica_pct": "reservas de los embalses",
     "horas_free_cooling_anual": "horas de free cooling",
 }
+
+
+# Modelos que cada tipo de CPD tiene en cuenta (claves de tipos_cpd.tipos.<tipo>.modelos en settings.yaml).
+NOMBRE_MODELO = {
+    "precio_luz": "Precio de la luz a 1 año",
+    "demanda": "Demanda eléctrica por comunidad",
+    "prob_cpd": "Probabilidad de que la provincia tenga CPD",
+    "temperatura": "Temperatura (PUE y free cooling)",
+    "reservas": "Reservas de agua de los embalses",
+    "renovables": "Generación renovable por comunidad",
+    "gas": "Precio del gas (entrada del precio de la luz)",
+    "red": "Capacidad de red y escenarios de demanda",
+}
+MANO_OBRA = ("paro_construccion", "paro_industria", "paro_servicios", "poblacion_15_mas", "estudios_superiores_15_mas",
+             "pct_estudios_superiores_15_mas", "paro_desde", "paro_hasta", "anio_estudios")
+
+
+def mano_obra(curado: Path = CURADO) -> pd.DataFrame:
+    """Tabla data/curated/tablas/mano_obra.csv (cpd.fuentes.mano_obra) indexada por provincia; vacía si no existe."""
+    ruta = curado / "tablas" / "mano_obra.csv"
+    if not ruta.exists():
+        return pd.DataFrame(columns=list(MANO_OBRA)).rename_axis("codigo_provincia")
+    tabla = pd.read_csv(ruta, dtype={"codigo_provincia": str})
+    tabla["codigo_provincia"] = tabla["codigo_provincia"].str.zfill(2)
+    return tabla.set_index("codigo_provincia")
+
+
+def tipos_cpd(settings: dict[str, Any]) -> tuple[str | None, dict[str, dict[str, Any]]]:
+    """Tipos de CPD configurados (escala): (tipo por defecto, {id: ficha}). Sin sección, (None, {})."""
+    bloque = settings.get("tipos_cpd") or {}
+    return bloque.get("por_defecto"), dict(bloque.get("tipos") or {})
 
 
 def _leer(nombre: str, curado: Path) -> pd.DataFrame:
@@ -130,6 +161,7 @@ def entradas(actual: pd.DataFrame, panel: pd.DataFrame, curado: Path = CURADO) -
 
     a = actual.set_index("codigo_provincia")
     cobertura = cobertura_renovable(curado)
+    trabajo = mano_obra(curado)
     tension = np.where(a["subestaciones_400kv"] > 0, 400.0, np.where(a["subestaciones_220_400kv"] > 0, 220.0, np.nan))
     df = pd.DataFrame(
         {
@@ -155,6 +187,10 @@ def entradas(actual: pd.DataFrame, panel: pd.DataFrame, curado: Path = CURADO) -
             "estres_hidrico_idx": a["estres_hidrico_wri_0_1"].values,
             "dist_ixp_km": a["distancia_ixp_km"].values,
             "reserva_hidrica_pct": a["reserva_hidrica_pct"].values,
+            # Formación superior de la población de 15 años o más (INE, Censo): talento para operar el CPD.
+            "pct_estudios_superiores": [
+                _num(trabajo.loc[c, "pct_estudios_superiores_15_mas"]) if c in trabajo.index else np.nan for c in a.index
+            ],
         }
     ).merge(anual, left_on="codigo_provincia", right_index=True, how="left")
     observado = pd.to_datetime(actual["momento_observacion"], errors="coerce").max()
@@ -318,6 +354,64 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     orden = list(r.index)
     clase = dict(zip(orden, clases_rentabilidad([_num(v) for v in r["van_eur"]])))
 
+    # Tipos de CPD (escala): misma simulación con la potencia, la inversión, el personal, la latencia y los pesos de
+    # cada tipo. El tipo por defecto coincide con cpd_por_defecto, así que sus cifras son las de arriba.
+    tipo_defecto, tipos = tipos_cpd(settings)
+    trabajo = mano_obra(curado)
+    perfiles: dict[str, dict[str, dict[str, Any]]] = {}
+    for clave_tipo, ficha in tipos.items():
+        campos = {k: ficha[k] for k in ("potencia_ti_mw", "inversion_eur", "personal", "latencia_max_ms") if k in ficha}
+        params_t = replace(params, **campos)
+        pesos_t = ficha.get("pesos")
+        venta = ficha.get("precio_venta_eur_kw_mes")
+        ajustes_t = copy.deepcopy(ajustes)
+        if venta is not None:  # el alquiler por kW depende del tipo (minorista, mayorista): supuesto a calibrar
+            ajustes_t["precios"]["precio_venta_eur_kw_mes"] = venta
+        r_t = evaluar(df, params_t, ajustes_t, pesos_t).set_index("codigo_provincia", drop=False)
+        clase_t = dict(zip(list(r_t.index), clases_rentabilidad([_num(v) for v in r_t["van_eur"]])))
+        van_t: dict[str, pd.Series] = {}
+        if precio_luz:
+            for clave, precio in escenarios:
+                escenario = copy.deepcopy(ajustes_t)
+                escenario["precios"]["precio_electricidad_eur_mwh"] = precio
+                van_t[clave] = evaluar(df, params_t, escenario, pesos_t).set_index("codigo_provincia")["van_eur"]
+        obreros = _num(ficha.get("trabajadores_obra_pico"))
+        for codigo in r_t.index:
+            fila_t = r_t.loc[codigo]
+            disponibles = None
+            if codigo in trabajo.index:
+                disponibles = sum(_num(trabajo.loc[codigo, c]) or 0 for c in ("paro_construccion", "paro_industria"))
+            cobertura_obra = round(disponibles / obreros, 1) if disponibles is not None and obreros else None
+            faltan_t = [n for col, n in NOMBRE_ENTRADA.items() if _num(fila_t.get(col)) is None]
+            motivos_t = _motivos(fila_t, a.loc[codigo], faltan_t)
+            if cobertura_obra is not None and cobertura_obra < 1:
+                motivos_t.append(
+                    f"Mano de obra local corta para la obra: {disponibles:.0f} parados en construcción e industria para "
+                    f"{obreros:.0f} trabajadores en el pico (habrá que traer personal de fuera)"
+                )
+            perfiles.setdefault(codigo, {})[clave_tipo] = {
+                "rentabilidad_clase": clase_t[codigo],
+                "score_viabilidad": _redondeo(fila_t["score_global"], 1),
+                "estado": fila_t["estado"],
+                "cobertura_score_pct": _redondeo(fila_t["cobertura_score_pct"], 1),
+                "filtros_evaluados": int(fila_t["filtros_evaluados"]),
+                "filtros_totales": int(fila_t["filtros_totales"]),
+                "cobertura_filtros_pct": _redondeo(fila_t["cobertura_filtros_pct"], 1),
+                "filtros_pendientes": list(fila_t["filtros_pendientes"]),
+                "van_eur": _redondeo(fila_t["van_eur"], 0),
+                "roi": _redondeo(fila_t["roi"], 4),
+                "payback_anos": _redondeo(fila_t["payback_anos"], 2),
+                "precio_equilibrio_electricidad_eur_mwh": _redondeo(fila_t["precio_equilibrio_electricidad_eur_mwh"], 2),
+                "capex_eur": _redondeo(fila_t["capex_total_eur"], 0),
+                "opex_eur_anual": _redondeo(fila_t["opex_eur"], 0),
+                "pue": _redondeo(fila_t["pue_aplicado"], 3),
+                **{f"van_eur_precio_{clave}": _redondeo(serie.get(codigo), 0) for clave, serie in van_t.items()},
+                "trabajadores_obra_pico": obreros,
+                "parados_construccion_industria": disponibles,
+                "cobertura_mano_obra_obra": cobertura_obra,
+                "motivos": motivos_t,
+            }
+
     provincias = []
     for codigo in sorted(r.index):
         fila = r.loc[codigo]
@@ -375,6 +469,12 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "motivos": _motivos(fila, extra, faltan),
                 "faltan": faltan,
                 "generado_en": meta["actualizado"],
+                "mano_obra": (
+                    {c: (str(trabajo.loc[codigo, c]) if c in ("paro_desde", "paro_hasta") else _num(trabajo.loc[codigo, c]))
+                     for c in MANO_OBRA}
+                    if codigo in trabajo.index else None
+                ),
+                "perfiles": perfiles.get(codigo, {}),
             }
         )
 
@@ -391,6 +491,19 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         "granularidad_geografica": "provincia",
         "no_evaluado_a_escala_provincial": NO_PROVINCIALES,
         "modelos": resumen_modelos,
+        "tipo_cpd_por_defecto": tipo_defecto,
+        "tipos_cpd": [
+            {
+                "id": clave_tipo,
+                "nombre": ficha.get("nombre", clave_tipo),
+                "descripcion": ficha.get("descripcion", ""),
+                **{k: ficha.get(k) for k in ("potencia_ti_mw", "inversion_eur", "personal", "latencia_max_ms",
+                                             "trabajadores_obra_pico", "precio_venta_eur_kw_mes")},
+                "pesos": {k: round(v, 4) for k, v in pesos_normalizados(ficha.get("pesos"), settings).items()},
+                "modelos": [{"id": m, "nombre": NOMBRE_MODELO.get(m, m)} for m in ficha.get("modelos", [])],
+            }
+            for clave_tipo, ficha in tipos.items()
+        ],
         "provincias": provincias,
     }
 
