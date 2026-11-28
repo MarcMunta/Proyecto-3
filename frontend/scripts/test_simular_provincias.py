@@ -94,6 +94,17 @@ def test_mano_obra_por_provincia_y_cobertura_de_la_obra(datos):
         assert perfil["cobertura_mano_obra_obra"] == pytest.approx(round(disponibles / perfil["trabajadores_obra_pico"], 1))
 
 
+def test_colocation_y_edge_se_parecen_a_la_realidad(datos):
+    """Contraste externo: la idoneidad de los tipos que siguen al mercado correlaciona con los CPD que existen hoy."""
+    tipos = {t["id"]: t for t in datos["tipos_cpd"]}
+    for clave in ("colocation", "edge"):
+        assert tipos[clave]["validacion"]["spearman_idoneidad"] > 0.4
+        assert tipos[clave]["validacion"]["spearman_idoneidad"] > tipos[clave]["validacion"]["spearman_solo_tecnica"]
+    por_nombre = {p["provincia"]: p for p in datos["provincias"]}
+    for nombre in ("Madrid", "Barcelona"):  # los dos grandes mercados reales no pueden salir descartados
+        assert por_nombre[nombre]["perfiles"]["colocation"]["rentabilidad_clase"] != "no_rentable"
+
+
 def test_clases_idoneidad_por_viabilidad_con_topes_de_red_y_mano_de_obra():
     score = [90.0, 80.0, 70.0, 60.0, 50.0, 40.0, 95.0, 85.0]
     van = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0, 1.0]

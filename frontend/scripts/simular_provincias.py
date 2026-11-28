@@ -38,7 +38,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from cpd.config import cargar_settings  # noqa: E402
-from cpd.scoring import evaluar, pesos_normalizados  # noqa: E402
+from cpd.scoring import evaluar, normalizar_min_max, pesos_normalizados  # noqa: E402
 from cpd.simulator import CPDParams, latencia_rtt_ms  # noqa: E402
 
 CURADO = RAIZ / "data" / "curated"
@@ -404,7 +404,9 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         for codigo in tabla.index:
             info = red.get(ccaa_de.get(codigo, ""), None)
             pue = _num(tabla.loc[codigo, "pue_aplicado"]) or 1.0
-            salida[codigo] = info is None or info["max_libre_mw"] >= potencia_ti * pue
+            pide = potencia_ti * pue
+            # Vale la red libre o, como condición, la capacidad ya otorgada en la comunidad (misma regla que scoring M1).
+            salida[codigo] = info is None or info["max_libre_mw"] >= pide or info["otorgada_mw"] >= pide
         return salida
 
     def motivo_red(codigo: str, tabla: pd.DataFrame, potencia_ti: float) -> list[str]:
@@ -415,7 +417,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         pide = potencia_ti * pue
         comunidad = tabla.loc[codigo, "ccaa"]
         motivos = []
-        if info["max_libre_mw"] < pide:
+        if info["max_libre_mw"] < pide and info["otorgada_mw"] < pide:
             motivos.append(
                 f"Red insuficiente: el nudo con más capacidad libre de {comunidad} tiene {info['max_libre_mw']:.0f} MW y "
                 f"este CPD pide {pide:.0f} MW (habría que ampliar la red o comprar capacidad ya otorgada)"
@@ -441,10 +443,32 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         return salida
 
     tipo_def, tipos_def = tipos_cpd(settings)
+    # Demanda (log de la población, 0-100): lo que mejor explica dónde hay CPD hoy (validación fuera de muestra).
+    demanda_pob = pd.Series(normalizar_min_max(np.log(df["poblacion"].astype(float)), 1).to_numpy(), index=df["codigo_provincia"])
+    cpd_reales = pd.Series(df["cpd_existentes"].to_numpy(dtype=float), index=df["codigo_provincia"]).fillna(0)
+
+    def idoneidad(tabla: pd.DataFrame, peso: float) -> pd.Series:
+        """Idoneidad 0-100 = peso × demanda + (1 − peso) × viabilidad técnica del tipo."""
+        tecnica = pd.to_numeric(tabla["score_global"], errors="coerce")
+        return peso * demanda_pob.reindex(tabla.index) + (1 - peso) * tecnica
+
+    def contraste(params_x, ajustes_x, pesos_x, peso: float) -> dict[str, float | None]:
+        """Correlación de Spearman con los CPD existentes, sin el indicador de CPD existentes en el score."""
+        sin = evaluar(df.drop(columns=["cpd_existentes"]), params_x, ajustes_x, pesos_x).set_index("codigo_provincia")
+        reales = cpd_reales.reindex(sin.index)
+
+        def rho(serie: pd.Series) -> float | None:
+            return None if serie.isna().all() else round(float(serie.corr(reales, method="spearman")), 3)
+
+        return {"spearman_idoneidad": rho(idoneidad(sin, peso)),
+                "spearman_solo_tecnica": rho(pd.to_numeric(sin["score_global"], errors="coerce"))}
+
     obreros_base = _num((tipos_def.get(tipo_def or "") or {}).get("trabajadores_obra_pico"))
+    peso_base = float((tipos_def.get(tipo_def or "") or {}).get("peso_demanda") or 0.0)
+    idon_base = idoneidad(r, peso_base)
     obra_base = obra_suficiente(r, obreros_base)
     red_base = red_suficiente(r, params.potencia_ti_mw)
-    clase = dict(zip(orden, clases_idoneidad([_num(v) for v in r["score_global"]], [_num(v) for v in r["van_eur"]],
+    clase = dict(zip(orden, clases_idoneidad([_num(idon_base.get(c)) for c in orden], [_num(v) for v in r["van_eur"]],
                                              list(r["estado"]), [red_base[c] for c in orden],
                                              [obra_base[c] for c in orden])))
 
@@ -453,6 +477,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     tipo_defecto, tipos = tipos_cpd(settings)
     trabajo = mano_obra(curado)
     perfiles: dict[str, dict[str, dict[str, Any]]] = {}
+    validacion: dict[str, dict[str, float | None]] = {}
     for clave_tipo, ficha in tipos.items():
         campos = {k: ficha[k] for k in ("potencia_ti_mw", "inversion_eur", "personal", "latencia_max_ms") if k in ficha}
         params_t = replace(params, **campos)
@@ -464,8 +489,11 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         r_t = evaluar(df, params_t, ajustes_t, pesos_t).set_index("codigo_provincia", drop=False)
         red_t = red_suficiente(r_t, params_t.potencia_ti_mw)
         obra_t = obra_suficiente(r_t, _num(ficha.get("trabajadores_obra_pico")))
+        peso_t = float(ficha.get("peso_demanda") or 0.0)
+        idon_t = idoneidad(r_t, peso_t)
+        validacion[clave_tipo] = contraste(params_t, ajustes_t, pesos_t, peso_t)
         clase_t = dict(zip(list(r_t.index), clases_idoneidad(
-            [_num(v) for v in r_t["score_global"]], [_num(v) for v in r_t["van_eur"]], list(r_t["estado"]),
+            [_num(idon_t.get(c)) for c in r_t.index], [_num(v) for v in r_t["van_eur"]], list(r_t["estado"]),
             [red_t[c] for c in r_t.index], [obra_t[c] for c in r_t.index])))
         van_t: dict[str, pd.Series] = {}
         if precio_luz:
@@ -490,6 +518,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
             perfiles.setdefault(codigo, {})[clave_tipo] = {
                 "rentabilidad_clase": clase_t[codigo],
                 "score_viabilidad": _redondeo(fila_t["score_global"], 1),
+                "score_idoneidad": _redondeo(idon_t.get(codigo), 1),
                 "estado": fila_t["estado"],
                 "cobertura_score_pct": _redondeo(fila_t["cobertura_score_pct"], 1),
                 "filtros_evaluados": int(fila_t["filtros_evaluados"]),
@@ -604,6 +633,9 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                                              "trabajadores_obra_pico", "precio_venta_eur_kw_mes")},
                 "pesos": {k: round(v, 4) for k, v in pesos_normalizados(ficha.get("pesos"), settings).items()},
                 "modelos": [{"id": m, "nombre": NOMBRE_MODELO.get(m, m)} for m in ficha.get("modelos", [])],
+                "peso_demanda": float(ficha.get("peso_demanda") or 0.0),
+                "validacion": validacion.get(clave_tipo, {}),
+                "cpd_existentes_total": int(cpd_reales.sum()),
             }
             for clave_tipo, ficha in tipos.items()
         ],

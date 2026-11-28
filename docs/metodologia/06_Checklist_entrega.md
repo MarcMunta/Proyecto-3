@@ -30,8 +30,8 @@ Las filas marcadas con `C1`…`C5` son técnicas de las clases (ver [[Clase_2026
 | F. Entregables y evidencias | 1 | 8 | 0 | 9 |
 | G. Rúbrica (nivel 6) | 0 | 2 | 1 | 3 |
 | H. Resultados de aprendizaje (RA) | 0 | 2 | 7 | 9 |
-| I. Técnicas de clase y de calidad de datos | 64 | 13 | 13 | 90 |
-| **Total** | **104** | **61** | **41** | **206** |
+| I. Técnicas de clase y de calidad de datos | 65 | 13 | 13 | 91 |
+| **Total** | **105** | **61** | **41** | **207** |
 
 Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (con un script). Si se añaden filas, recalcular.
 
@@ -363,6 +363,7 @@ necesarias y que no vienen de clase aparecen marcadas como **(recomendación)**.
 | I87 | Watermarks y carga incremental (C5 p.36) | ✅ | `capas.watermarks` y `guardar_historial` (`data/almacen/historial_watermarks.csv`), `gold.watermark`; `tests/test_capas.py` | | Usar el watermark para decidir qué pedir en `actualizar` |
 | I88 | At least once frente a exactly once (C5 p.36) | ✅ | Escrituras atómicas e idempotentes: `.part` en `http.descargar_archivo` y `capas.tablas_a_parquet`, `.tmp.duckdb` en `almacen.construir`; repetir no duplica | | — |
 | I89 | Dashboard sobre DuckDB que solo lee (C5 p.36) | ✅ | Panel «Datos» del mapa (`#/datos`, `frontend/src/components/CatalogoDatos.tsx`): fuentes y APIs con su origen, descargas, base de datos por esquema, capas, frescura, Bronze y CSV frente a Parquet; lee `datos.json` (`cpd.capas.exportar_web`, en modo lectura) de la versión publicada; `frontend/src/data/datosApis.test.ts`, `tests/test_publicar.py` | | Informe de cuadro de mandos (F) |
+| I91 | Validación externa del mapa contra la realidad (recomendación) | ✅ | `frontend/scripts/simular_provincias.py` (`contraste`: Spearman de la idoneidad con los 70 CPD de PeeringDB sin ese indicador en el score; colocation +0,56, edge +0,57); mezcla demanda/viabilidad elegida por validación (`peso_demanda` en `settings.yaml`); red otorgada como condición en M1; explicado en «Qué tiene en cuenta» del mapa; `frontend/scripts/test_simular_provincias.py` | | Contrastar hiperescala con los proyectos anunciados |
 
 ---
 

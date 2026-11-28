@@ -115,6 +115,11 @@ export interface TipoCpd {
   /** Peso de cada bloque del score (suman 1). */
   pesos: Record<string, number>;
   modelos: { id: string; nombre: string }[];
+  /** Parte de la idoneidad que viene de la demanda (población); el resto es la viabilidad técnica. */
+  peso_demanda?: number;
+  /** Correlación de Spearman con los CPD existentes (PeeringDB), con y sin la demanda. */
+  validacion?: { spearman_idoneidad: number | null; spearman_solo_tecnica: number | null };
+  cpd_existentes_total?: number;
 }
 
 export interface ResumenModelos {
@@ -354,6 +359,14 @@ function leerTipos(v: unknown): TipoCpd[] | undefined {
       personal: numero(t.personal),
       latencia_max_ms: numero(t.latencia_max_ms),
       trabajadores_obra_pico: numero(t.trabajadores_obra_pico),
+      peso_demanda: numero(t.peso_demanda) ?? 0,
+      validacion: t.validacion && typeof t.validacion === "object"
+        ? {
+            spearman_idoneidad: numero((t.validacion as Record<string, unknown>).spearman_idoneidad),
+            spearman_solo_tecnica: numero((t.validacion as Record<string, unknown>).spearman_solo_tecnica),
+          }
+        : undefined,
+      cpd_existentes_total: numero(t.cpd_existentes_total) ?? undefined,
       pesos,
       modelos: Array.isArray(t.modelos)
         ? t.modelos.flatMap((m) => {
