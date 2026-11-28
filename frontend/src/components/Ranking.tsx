@@ -4,12 +4,15 @@ import { rangoVanClasificadas, type ClaseRentabilidad, type Prediccion, type Pro
 import { diaHora, millones, normalizar } from "../format";
 import { COLOR_CLASE, nombreClaseDe, ORDEN_CLASE } from "../model/colores";
 import { IconoClase } from "./IconoClase";
+import { InfoTipo, SelectorTipo } from "./TipoCpd";
 
 interface Props {
   meta: ProvinciaMeta[];
   prediccion: Prediccion;
   onProvincia: (codigo: string) => void;
   onResaltar: (codigo: string | null) => void;
+  /** Cambia el tipo de CPD (escala); sin él, no se enseña el selector. */
+  onTipo?: (tipo: string) => void;
 }
 
 interface Fila {
@@ -23,7 +26,8 @@ const porValor = (a: Fila, b: Fila) =>
   a.meta.nombre.localeCompare(b.meta.nombre, "es");
 
 /** Vista nacional: reparto por clase (una barra) y las provincias agrupadas por rentabilidad. */
-export function Ranking({ meta, prediccion, onProvincia, onResaltar }: Props) {
+export function Ranking({ meta, prediccion, onProvincia, onResaltar, onTipo }: Props) {
+  const tipoInfo = prediccion.tipos?.find((t) => t.id === prediccion.tipoActivo);
   const [busca, setBusca] = useState("");
   const filas = useMemo(() => meta.map((m) => ({ meta: m, d: prediccion.provincias.get(m.codigo) })), [meta, prediccion]);
   const q = normalizar(busca.trim());
@@ -48,7 +52,7 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar }: Props) {
         onMouseLeave={() => onResaltar(null)}
         onFocus={() => onResaltar(f.meta.codigo)}
         onBlur={() => onResaltar(null)}
-        aria-label={`${f.meta.nombre}: rentabilidad ${f.d?.clase ? nombreClase(f.d.clase).toLowerCase() : "sin datos"}${f.d?.van_eur != null ? `, VAN ${millones(f.d.van_eur)}` : ""}${f.d?.estado ? ", " + f.d.estado.toLowerCase() : ""}`}
+        aria-label={`${f.meta.nombre}: idoneidad ${f.d?.clase ? nombreClase(f.d.clase).toLowerCase() : "sin datos"}${f.d?.van_eur != null ? `, VAN ${millones(f.d.van_eur)}` : ""}${f.d?.estado ? ", " + f.d.estado.toLowerCase() : ""}`}
       >
         <span className="fila-nombre">{f.meta.nombre}</span>
         {f.d?.van_eur != null && <span className="fila-valor">{millones(f.d.van_eur)}</span>}
@@ -59,7 +63,7 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar }: Props) {
   return (
     <section className="ranking" aria-labelledby="r-titulo">
       <header className="ranking-cab">
-        <h2 id="r-titulo">Rentabilidad de un CPD por provincia</h2>
+        <h2 id="r-titulo">Idoneidad de un CPD por provincia</h2>
         <p className="sub">
           {prediccion.tipo === "real"
             ? `Predicción del modelo${prediccion.generado ? ` · ${diaHora(Date.parse(prediccion.generado))}` : ""}`
@@ -67,6 +71,10 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar }: Props) {
               ? `Simulación con datos reales${prediccion.actualizado ? ` · actualizados el ${diaHora(Date.parse(prediccion.actualizado))}` : ""}`
               : `Demostración con datos sintéticos · ${prediccion.provincias.size} de ${total} provincias`}
         </p>
+        {prediccion.tipos && onTipo && (
+          <SelectorTipo tipos={prediccion.tipos} activo={prediccion.tipoActivo} onTipo={onTipo} />
+        )}
+        {tipoInfo && <InfoTipo tipo={tipoInfo} prediccion={prediccion} />}
         <div className="reparto" role="img" aria-label={`${grupos.map((g) => `${g.filas.length} ${nombreClase(g.clase).toLowerCase()}`).join(", ")}, ${sinDatos.length} sin datos`}>
           {grupos.map((g) =>
             g.filas.length ? <span key={g.clase} style={{ flexGrow: g.filas.length, background: COLOR_CLASE[g.clase] }} /> : null,
@@ -89,9 +97,10 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar }: Props) {
         </ul>
         {prediccion.tipo !== "real" && (
           <p className="nota-clase">
-            Las clases son los tercios del VAN simulado
-            {rango ? `, que entre las clasificadas va de ${millones(rango.min)} a ${millones(rango.max)} (una diferencia pequeña cambia el color)` : ""}.
-            {legado ? " El rojo agrupa descartes de esta copia y casos con VAN ≤ 0." : " El rojo indica VAN ≤ 0."}
+            {legado
+              ? "Las clases son los tercios del VAN simulado. La última clase agrupa descartes de esta copia y casos con VAN ≤ 0."
+              : "Las clases son los tercios de la viabilidad del tipo de CPD elegido (red, agua, conectividad, mano de obra, riesgos y costes). Si la red de la comunidad o los trabajadores de la provincia no llegan, como mucho «baja». «Descartada»: no viable o VAN ≤ 0."}
+            {rango ? ` VAN de las clasificadas: de ${millones(rango.min)} a ${millones(rango.max)}.` : ""}
           </p>
         )}
         {(pendientes > 0 || descartes > 0) && (

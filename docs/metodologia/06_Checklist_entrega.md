@@ -1,7 +1,7 @@
 ---
 tags: [metodologia, checklist, entrega, p3]
 estado: borrador
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 ---
 
 # 06 · Checklist de entrega
@@ -25,15 +25,15 @@ Las filas marcadas con `C1`…`C5` son técnicas de las clases (ver [[Clase_2026
 | A. Objetivo general | 1 | 2 | 0 | 3 |
 | B. Objetivos específicos (1-10) | 3 | 7 | 0 | 10 |
 | C. Preguntas funcionales (P1-P8) | 5 | 3 | 0 | 8 |
-| D. Variables del CPD (enunciado) | 13 | 3 | 9 | 25 |
-| E. Variables del entorno territorial (enunciado) | 14 | 22 | 11 | 47 |
+| D. Variables del CPD (enunciado) | 14 | 3 | 9 | 26 |
+| E. Variables del entorno territorial (enunciado) | 16 | 21 | 11 | 48 |
 | F. Entregables y evidencias | 1 | 8 | 0 | 9 |
 | G. Rúbrica (nivel 6) | 0 | 2 | 1 | 3 |
 | H. Resultados de aprendizaje (RA) | 0 | 2 | 7 | 9 |
-| I. Técnicas de clase y de calidad de datos | 63 | 13 | 13 | 89 |
-| **Total** | **100** | **62** | **41** | **203** |
+| I. Técnicas de clase y de calidad de datos | 64 | 13 | 13 | 90 |
+| **Total** | **104** | **61** | **41** | **206** |
 
-Conteos verificados el 27/11/2026 contando las celdas de estado de cada fila (con un script). Si se añaden filas, recalcular.
+Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (con un script). Si se añaden filas, recalcular.
 
 ---
 
@@ -57,7 +57,7 @@ Conteos verificados el 27/11/2026 contando las celdas de estado de cada fila (co
 | B6 | Detectar correlaciones entre variables territoriales y la viabilidad | ✅ | `docs/analisis/eda_panel.md`, `src/cpd/modelos/eda.py` §5: Pearson y Spearman frente a nº de CPD, score y VAN simulados | | — |
 | B7 | Construir modelos predictivos mediante Machine Learning | ✅ | `docs/modelos/demanda_ccaa.md`, `src/cpd/modelos/demanda.py`; `docs/modelos/prob_cpd.md`, `src/cpd/modelos/prob_cpd.py`; `docs/analisis/metricas.md` ; 18/11/2026: PIB provincial y población + renta probados y descartados (bajan el acierto con umbral a 84,6 %); la población con **target encoding de la comunidad** mejora todo (log-loss 0,316, ROC-AUC 0,925, acierto 92,3 %) y es el nuevo elegido | | Validación geográfica de presencia de CPD y diagnóstico por horizonte en src/cpd/modelos/. |
 | B8 | Diseñar un simulador capaz de evaluar distintos escenarios | 🟡 | `src/cpd/simulator.py`, `scoring.preparar_escenario`, `app/streamlit_app.py` | | Estado técnico pendiente, auditoría de filtros y punto de equilibrio. Queda ampliar escenarios reales con datos de emplazamiento. |
-| B9 | Crear dashboards interactivos para la toma de decisiones | 🟡 | `app/streamlit_app.py` (6 pestañas), `frontend/` (mapa) | | Panel derecho con dictamen, finanzas y modelos de la zona. Catálogo de 25 evaluaciones en el mismo panel. Queda validar con un usuario. |
+| B9 | Crear dashboards interactivos para la toma de decisiones | 🟡 | `app/streamlit_app.py` (6 pestañas), `frontend/` (mapa, con selector de tipo de CPD, mano de obra en la ficha y modo daltónico) | | Panel derecho con dictamen, finanzas y modelos de la zona. Catálogo de 25 evaluaciones en el mismo panel. Queda validar con un usuario. |
 | B10 | Elaborar predicciones de evolución futura mediante series temporales | ✅ | `docs/analisis/previsiones_1_anio.md`, `src/cpd/modelos/anual.py` (previsión a 1 año de la demanda, el precio, las reservas de agua, la temperatura por provincia y el % renovable por comunidad, backtesting con 24 orígenes, ETS, ML y combinación); `docs/modelos/demanda_ccaa.md`, `docs/modelos/precio_luz.md`; control de acierto D8 (`data/curated/modelos/control_acierto.csv`) | | Cada serie muestra su alcance territorial junto a la salida de la zona. Al desplegar se ven la validación, prueba y fórmulas generales. La fila del precio muestra los dos aciertos retrospectivos. |
 
 ## C. Preguntas funcionales (enunciado, p. 3; ver [[01_Objetivo_y_alcance]])
@@ -81,7 +81,7 @@ Conteos verificados el 27/11/2026 contando las celdas de estado de cada fila (co
 | D2 | Número de salas técnicas | ❌ | — | | Añadir a `CPDParams` |
 | D3 | Número de racks | ❌ | — | | Añadir a `CPDParams` |
 | D4 | Número de servidores | ❌ | — | | Añadir a `CPDParams` |
-| D5 | Potencia TI instalada (MW) | ✅ | `simulator.CPDParams.potencia_ti_mw` | | — |
+| D5 | Potencia TI instalada (MW) | ✅ | `simulator.CPDParams.potencia_ti_mw`; tipos de CPD con 5, 50 y 150 MW (D26) | | — |
 | D6 | Capacidad de almacenamiento (PB) | ❌ | — | | Añadir a `CPDParams` |
 | D7 | Capacidad de proceso (TFLOPS) | ❌ | — | | Añadir a `CPDParams` |
 | D8 | Nivel de redundancia (Tier I-IV) | 🟡 | `CPDParams.tier` (solo informativo) | | Usar el tier en un cálculo o en un filtro |
@@ -102,6 +102,7 @@ Conteos verificados el 27/11/2026 contando las celdas de estado de cada fila (co
 | D23 | Costes operativos esperados | ✅ | `simulator.opex_eur` | | — |
 | D24 | Vida útil prevista | ✅ | `CPDParams.vida_util_anos` | | — |
 | D25 | Personal necesario | ✅ | `CPDParams.personal` | | — |
+| D26 | Tipo de CPD (escala): edge, colocation, hiperescala y campus de IA (tipo Colossus, 300 MW) | ✅ | Clase de idoneidad con topes por red (nudos de REE) y mano de obra (`clases_idoneidad`); `config/settings.yaml` (`tipos_cpd`: potencia, inversión, personal, latencia, obreros de la obra, pesos y modelos activos de cada tipo; supuestos a calibrar), `frontend/scripts/simular_provincias.py` (perfiles por provincia), selector «Tipo de CPD» del mapa (`frontend/src/components/TipoCpd.tsx`, `conTipo`); colocation = CPD de referencia; `frontend/src/data/tipos.test.ts`, `frontend/scripts/test_simular_provincias.py` | | Calibrar inversión y alquiler por tipo con fuentes del sector |
 
 
 ## E. Variables del entorno territorial (enunciado, p. 4-6)
@@ -114,8 +115,9 @@ Conteos verificados el 27/11/2026 contando las celdas de estado de cada fila (co
 | E2 | Densidad de población | 🟡 | Municipal en `data/raw/municipios/` (GISCO); no en el panel | | Añadir densidad provincial |
 | E3 | Evolución demográfica | 🟡 | Serie de `poblacion` en el panel | | Calcular tasa de variación anual |
 | E4 | Tasa de envejecimiento | 🟡 | `data/raw/demografia/ine_adrh_demograficos_30832.csv` (sin integrar) | | Integrar en el panel |
-| E5 | Tasa de desempleo | 🟡 | `paro_registrado`, `paro_por_1000_hab` (no es tasa de paro sobre activos) | | Documentar la diferencia o calcular la tasa |
-| E6 | Nivel educativo | 🟡 | `data/raw/demografia/ine_censo2021_estudios_*.csv` (municipal, sin integrar) | | Integrar a nivel provincial |
+| E5 | Tasa de desempleo | 🟡 | `paro_registrado`, `paro_por_1000_hab`; paro por sector (construcción, industria, servicios; media de 12 meses) en `cpd.fuentes.mano_obra` y `data/curated/tablas/mano_obra.csv` (no es tasa de paro sobre activos) | | Documentar la diferencia o calcular la tasa |
+| E6 | Nivel educativo | ✅ | `cpd.fuentes.mano_obra.estudios_superiores`: población de 15 años o más con educación superior por provincia (INE, Censo, último año 2024; tablas 66620 y 66623) en `mano_obra.csv`; entra en el bloque de talento del score (`pct_estudios_superiores`) y en la ficha del mapa; `tests/test_mano_obra.py` | | — |
+| E48 | Mano de obra disponible para construir y operar (recomendación) | ✅ | `cpd.fuentes.mano_obra` (SEPE: paro en construcción, industria y servicios por provincia; INE: estudios superiores), paso `mano_obra` de `actualizar`; cobertura de la obra = parados de construcción e industria / obreros en el pico de cada tipo, con aviso en los motivos si es < 1 (p. ej. Soria con hiperescala: 417 frente a 1.500); bloque «Mano de obra» de la ficha | | Calibrar los obreros por tipo de CPD |
 
 ### E.2 Energía (fuentes: Red Eléctrica, MITECO)
 
@@ -277,6 +279,7 @@ necesarias y que no vienen de clase aparecen marcadas como **(recomendación)**.
 | I24 | Correlación no implica causalidad (C2 p.18-21) | ✅ | `docs/analisis/eda_panel.md`, `src/cpd/modelos/eda.py` §5 y §8 | | — |
 | I25 | Ejercicio de examen (Q1 a Q4) (C2 p.4) | ❌ | Ejercicio de clase, no entregable de P3 (sin hacer) | | Repasar preguntas 3 y 4 para el informe de modelado |
 | I26 | Practicar con datasets de ejemplo (penguins, tips, breast cancer, student dropout) (C2 p.25) | ❌ | — | | Practicar EDA con uno antes de usar datos propios (recomendación) |
+| I90 | Accesibilidad del color: modo daltónico del mapa (recomendación; complementa C2) | ✅ | Botón «Modo daltónico» de la cabecera (`frontend/src/components/Franja.tsx`, `model/colores.ts`, `aplicarPaleta`): rampa de un solo tono azul de claro (alta) a oscuro (no rentable), validada con el validador de paletas (ordinal sobre #111214: claridad monótona, saltos ≥ 0,06, tono 6°); se recuerda en el navegador; iconos y nombres siguen junto al color; `frontend/src/data/tipos.test.ts` | | — |
 
 ### I.3 Clase 23/10 · Forecasting y métricas
 

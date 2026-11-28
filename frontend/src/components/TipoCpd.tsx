@@ -1,0 +1,114 @@
+import type { Prediccion, ProvinciaPrediccion, TipoCpd } from "../data/prediccion";
+import { millones, num } from "../format";
+import { Comparativa } from "./Piezas";
+
+/** Nombre legible de cada bloque del score (claves de pesos en settings.yaml). */
+export const NOMBRE_BLOQUE: Record<string, string> = {
+  energia: "Energía",
+  agua_refrigeracion: "Agua y refrigeración",
+  conectividad: "Conectividad",
+  riesgos_naturales: "Riesgos naturales",
+  suelo_regulatorio: "Suelo y regulación",
+  costes: "Costes",
+  mercado_talento: "Mercado y mano de obra",
+  impacto: "Impacto",
+};
+
+/** Botones para elegir el tipo de CPD (escala). Cambian el mapa, la lista y la ficha. */
+export function SelectorTipo({ tipos, activo, onTipo, compacto = false }: {
+  tipos: TipoCpd[]; activo: string | null | undefined; onTipo: (tipo: string) => void; compacto?: boolean;
+}) {
+  return (
+    <div className={`tipo-cpd${compacto ? " tipo-cpd-compacto" : ""}`} role="radiogroup" aria-label="Tipo de CPD">
+      <span className="tipo-cpd-et">Tipo de CPD</span>
+      <div className="tipo-cpd-botones">
+        {tipos.map((t) => (
+          <button key={t.id} type="button" role="radio" aria-checked={t.id === activo}
+            className={t.id === activo ? "activo" : undefined} onClick={() => onTipo(t.id)}>
+            {t.nombre}
+            {t.potencia_ti_mw != null && <small>{num(t.potencia_ti_mw)} MW</small>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Qué supone el tipo elegido y qué tiene en cuenta: supuestos, peso de cada bloque y modelos activos. */
+export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Prediccion }) {
+  const filas = [...prediccion.provincias.values()];
+  const rentables = filas.filter((d) => d.clase && d.clase !== "no_rentable").length;
+  const descartes = filas.filter((d) => d.estado === "No viable").length;
+  const pesos = Object.entries(tipo.pesos).sort((a, b) => b[1] - a[1]);
+  return (
+    <details className="tipo-info">
+      <summary>
+        <span>Qué tiene en cuenta un CPD <strong>{tipo.nombre}</strong></span>
+        <small>{rentables} de {filas.length} provincias aptas · {descartes} descartes técnicos</small>
+      </summary>
+      <div className="tipo-info-cuerpo">
+        <p className="sub">{tipo.descripcion}</p>
+        <dl className="pares">
+          {tipo.potencia_ti_mw != null && <div><dt>Potencia de TI</dt><dd>{num(tipo.potencia_ti_mw)} MW</dd></div>}
+          {tipo.inversion_eur != null && <div><dt>Inversión</dt><dd>{millones(tipo.inversion_eur)}</dd></div>}
+          {tipo.personal != null && <div><dt>Personal fijo</dt><dd>{num(tipo.personal)} personas</dd></div>}
+          {tipo.trabajadores_obra_pico != null && <div><dt>Obra (pico)</dt><dd>{num(tipo.trabajadores_obra_pico)} trabajadores</dd></div>}
+          {tipo.latencia_max_ms != null && <div><dt>Latencia máxima</dt><dd>{num(tipo.latencia_max_ms)} ms</dd></div>}
+        </dl>
+        <h4 className="datos-h4">Peso de cada bloque en la viabilidad</h4>
+        <Comparativa items={pesos.map(([bloque, peso]) => ({ etiqueta: NOMBRE_BLOQUE[bloque] ?? bloque, valor: peso * 100 }))}
+          unidad="%" />
+        <h4 className="datos-h4">Modelos activos</h4>
+        <ul className="tipo-modelos">
+          {tipo.modelos.map((m) => <li key={m.id}>{m.nombre}</li>)}
+        </ul>
+        <p className="dato-linea">
+          Mismo coste por MW y mismo alquiler por kW que el CPD de referencia: cambian la escala, la latencia exigida, el
+          personal, la obra y los pesos. Son supuestos a calibrar.
+        </p>
+      </div>
+    </details>
+  );
+}
+
+/** Mano de obra de la provincia para el tipo elegido: obra (construcción e industria) y operación (estudios superiores). */
+export function BloqueManoObra({ d, tipo }: { d: ProvinciaPrediccion; tipo: TipoCpd | undefined }) {
+  const m = d.mano_obra;
+  if (!m) return null;
+  const necesarios = d.trabajadores_obra_pico ?? tipo?.trabajadores_obra_pico ?? null;
+  const disponibles = d.parados_construccion_industria
+    ?? (m.paro_construccion != null || m.paro_industria != null ? (m.paro_construccion ?? 0) + (m.paro_industria ?? 0) : null);
+  const cobertura = d.cobertura_mano_obra_obra ?? (necesarios && disponibles != null ? disponibles / necesarios : null);
+  const corta = cobertura != null && cobertura < 1;
+  return (
+    <section className="bloque" aria-labelledby="b-mano-obra">
+      <h3 id="b-mano-obra">
+        Mano de obra <span className="h-nota">paro {m.paro_desde ?? "—"} a {m.paro_hasta ?? "—"} · estudios {m.anio_estudios ?? "—"}</span>
+      </h3>
+      {necesarios != null && disponibles != null && (
+        <>
+          <Comparativa items={[
+            { etiqueta: `Obra de un CPD ${tipo?.nombre ?? ""} (pico)`.trim(), valor: necesarios },
+            { etiqueta: "Parados en construcción e industria", valor: disponibles },
+          ]} unidad="personas" />
+          <p className={corta ? "aviso-verificacion" : "dato-linea"}>
+            {corta
+              ? <>Solo hay <strong>{num(disponibles)}</strong> parados para <strong>{num(necesarios)}</strong> puestos en el pico de la obra: habrá que traer trabajadores de fuera.</>
+              : <>La provincia tiene <strong>{num(cobertura, 1)}</strong> veces los trabajadores que pide la obra en su pico.</>}
+          </p>
+        </>
+      )}
+      <dl className="pares">
+        {m.pct_estudios_superiores_15_mas != null && (
+          <div><dt>Con estudios superiores</dt><dd>{num(m.pct_estudios_superiores_15_mas, 1)} % ({num(m.estudios_superiores_15_mas)} personas)</dd></div>
+        )}
+        {tipo?.personal != null && <div><dt>Personal fijo que necesita</dt><dd>{num(tipo.personal)} personas</dd></div>}
+        {m.paro_servicios != null && <div><dt>Parados en servicios</dt><dd>{num(m.paro_servicios)}</dd></div>}
+      </dl>
+      <p className="dato-linea">
+        Fuentes: SEPE (paro registrado por sector, media de 12 meses; «&lt;5» cuenta como 0) e INE (población de 15 años o más
+        por nivel de estudios). Los trabajadores de la obra son un supuesto a calibrar.
+      </p>
+    </section>
+  );
+}

@@ -101,6 +101,8 @@ interface Props {
   sitio: string | null;
   resaltado: string | null;
   reducirMovimiento: boolean;
+  /** Paleta de clases activa ("normal" o "daltonico"): al cambiar, se vuelve a pintar el mapa. */
+  paleta?: string;
   onProvincia: (codigo: string | null) => void;
   onSitio: (ine: string) => void;
 }
@@ -131,7 +133,7 @@ function rayado() {
 }
 
 export function MapaEspana(props: Props) {
-  const { geo, contexto, prediccion, sitios, seleccion, sitio, resaltado, reducirMovimiento } = props;
+  const { geo, contexto, prediccion, sitios, seleccion, sitio, resaltado, reducirMovimiento, paleta } = props;
   const contenedor = useRef<HTMLDivElement>(null);
   const mapaRef = useRef<MapaML | null>(null);
   const [listo, setListo] = useState(false);
@@ -270,7 +272,7 @@ export function MapaEspana(props: Props) {
           y: e.point.y,
           titulo: String(prov.properties.nombre),
           linea: d?.clase
-            ? `Rentabilidad ${NOMBRE_CLASE[d.clase].toLowerCase()}${d.van_eur != null ? ` · VAN ${millones(d.van_eur)}` : ""}`
+            ? `Idoneidad ${NOMBRE_CLASE[d.clase].toLowerCase()}${d.van_eur != null ? ` · VAN ${millones(d.van_eur)}` : ""}`
             : "Sin datos todavía",
           clase: d?.clase ?? null,
           icono: true,
@@ -329,7 +331,7 @@ export function MapaEspana(props: Props) {
     const opacidad = (seleccion ? ["case", ["==", ["get", "codigo"], seleccion], 1, 0.16] : 1) as ExpressionSpecification;
     mapa.setPaintProperty("prov-fill", "fill-opacity", opacidad);
     mapa.setPaintProperty("prov-rayado", "fill-opacity", opacidad);
-  }, [listo, prediccion, seleccion]);
+  }, [listo, prediccion, seleccion, paleta]);
 
   // ---------- Puntos de los municipios analizados (solo en la demostración) ----------
   useEffect(() => {
@@ -344,7 +346,7 @@ export function MapaEspana(props: Props) {
       el.type = "button";
       el.className = "sitio";
       el.dataset.provincia = m.provincia_codigo;
-      el.setAttribute("aria-label", `${m.municipio}: rentabilidad ${clase ? NOMBRE_CLASE[clase].toLowerCase() : "sin datos"}`);
+      el.setAttribute("aria-label", `${m.municipio}: idoneidad ${clase ? NOMBRE_CLASE[clase].toLowerCase() : "sin datos"}`);
       const punto = document.createElement("span");
       punto.className = "sitio-punto";
       punto.style.background = colorClase(clase);
@@ -359,7 +361,7 @@ export function MapaEspana(props: Props) {
       const marcador = new maplibregl.Marker({ element: el, anchor: "left", offset: [-6, 0] }).setLngLat([m.lon, m.lat]).addTo(mapa);
       marcadores.current.set(m.codigo_ine, { m: marcador, el });
     }
-  }, [listo, sitios, prediccion]);
+  }, [listo, sitios, prediccion, paleta]);
 
   // ---------- Resaltado desde la lista ----------
   useEffect(() => {

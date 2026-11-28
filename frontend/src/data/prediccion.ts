@@ -72,6 +72,49 @@ export interface ProvinciaPrediccion {
   faltan?: string[];
   /** Solo en la demostración: municipios analizados de la provincia (el mejor primero). */
   municipios?: string[];
+  /** Mano de obra de la provincia (SEPE y Censo del INE); igual para todos los tipos de CPD. */
+  mano_obra?: ManoObra | null;
+  /** Cifras de cada tipo de CPD (escala): sustituyen a las de arriba al elegir el tipo (conTipo). */
+  perfiles?: Record<string, PerfilProvincia>;
+  /** Del tipo elegido: obreros en el pico de la obra, parados de construcción e industria y su cociente. */
+  trabajadores_obra_pico?: number | null;
+  parados_construccion_industria?: number | null;
+  cobertura_mano_obra_obra?: number | null;
+}
+
+export interface ManoObra {
+  paro_construccion: number | null;
+  paro_industria: number | null;
+  paro_servicios: number | null;
+  poblacion_15_mas: number | null;
+  estudios_superiores_15_mas: number | null;
+  pct_estudios_superiores_15_mas: number | null;
+  paro_desde: string | null;
+  paro_hasta: string | null;
+  anio_estudios: number | null;
+}
+
+/** Lo que cambia en una provincia según el tipo de CPD. */
+export type PerfilProvincia = Pick<ProvinciaPrediccion,
+  "clase" | "score" | "estado" | "van_eur" | "roi" | "payback_anos" | "capex_eur" | "opex_eur_anual" | "motivos"> &
+  Partial<Pick<ProvinciaPrediccion, "precio_equilibrio_electricidad_eur_mwh" | "filtros_evaluados" | "filtros_totales" |
+    "cobertura_filtros_pct" | "cobertura_score_pct" | "filtros_pendientes" | "pue" | "van_eur_precio_previsto" |
+    "van_eur_precio_inferior" | "van_eur_precio_superior" | "van_eur_precio_ultimo_mes" | "trabajadores_obra_pico" |
+    "parados_construccion_industria" | "cobertura_mano_obra_obra">>;
+
+/** Un tipo de CPD (escala) que se puede elegir en el mapa: qué supone y qué modelos y bloques tiene en cuenta. */
+export interface TipoCpd {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  potencia_ti_mw: number | null;
+  inversion_eur: number | null;
+  personal: number | null;
+  latencia_max_ms: number | null;
+  trabajadores_obra_pico: number | null;
+  /** Peso de cada bloque del score (suman 1). */
+  pesos: Record<string, number>;
+  modelos: { id: string; nombre: string }[];
 }
 
 export interface ResumenModelos {
@@ -110,6 +153,11 @@ export interface Prediccion {
   provincias: Map<string, ProvinciaPrediccion>;
   /** Solo en la demostración: clase de cada municipio analizado. */
   clasesMunicipio: Map<string, ClaseRentabilidad>;
+  /** Tipos de CPD que se pueden elegir (escala) y el que coincide con las cifras base. */
+  tipos?: TipoCpd[];
+  tipoPorDefecto?: string | null;
+  /** Tipo cuyas cifras lleva esta predicción (lo fija conTipo). */
+  tipoActivo?: string | null;
 }
 
 const numero = (v: unknown): number | null => {
@@ -206,6 +254,8 @@ export function normalizarReal(
       van_eur_precio_superior: numero(fila.van_eur_precio_superior),
       van_eur_precio_ultimo_mes: numero(fila.van_eur_precio_ultimo_mes),
       faltan: Array.isArray(fila.faltan) ? fila.faltan.filter((m): m is string => typeof m === "string") : [],
+      mano_obra: leerManoObra(fila.mano_obra),
+      perfiles: leerPerfiles(fila.perfiles),
     });
   }
   if (!provincias.size || (versionada && provincias.size !== nombres.size)) return null;
@@ -221,7 +271,114 @@ export function normalizarReal(
     modelos: leerModelos(cabecera?.modelos),
     provincias,
     clasesMunicipio: new Map(),
+    tipos: leerTipos(cabecera?.tipos_cpd),
+    tipoPorDefecto: texto(cabecera?.tipo_cpd_por_defecto),
+    tipoActivo: texto(cabecera?.tipo_cpd_por_defecto),
   };
+}
+
+const textos = (v: unknown): string[] => (Array.isArray(v) ? v.filter((m): m is string => typeof m === "string") : []);
+
+function leerManoObra(v: unknown): ManoObra | null {
+  if (!v || typeof v !== "object") return null;
+  const m = v as Record<string, unknown>;
+  return {
+    paro_construccion: numero(m.paro_construccion),
+    paro_industria: numero(m.paro_industria),
+    paro_servicios: numero(m.paro_servicios),
+    poblacion_15_mas: numero(m.poblacion_15_mas),
+    estudios_superiores_15_mas: numero(m.estudios_superiores_15_mas),
+    pct_estudios_superiores_15_mas: numero(m.pct_estudios_superiores_15_mas),
+    paro_desde: texto(m.paro_desde),
+    paro_hasta: texto(m.paro_hasta),
+    anio_estudios: numero(m.anio_estudios),
+  };
+}
+
+function leerPerfiles(v: unknown): Record<string, PerfilProvincia> | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const salida: Record<string, PerfilProvincia> = {};
+  for (const [tipo, crudo] of Object.entries(v as Record<string, unknown>)) {
+    if (!crudo || typeof crudo !== "object") continue;
+    const f = crudo as Record<string, unknown>;
+    salida[tipo] = {
+      clase: CLASES.includes(f.rentabilidad_clase as ClaseRentabilidad) ? (f.rentabilidad_clase as ClaseRentabilidad) : null,
+      score: numero(f.score_viabilidad),
+      estado: ESTADOS.includes(f.estado as Estado) ? (f.estado as Estado) : null,
+      van_eur: numero(f.van_eur),
+      roi: numero(f.roi),
+      payback_anos: numero(f.payback_anos),
+      capex_eur: numero(f.capex_eur),
+      opex_eur_anual: numero(f.opex_eur_anual),
+      motivos: textos(f.motivos),
+      precio_equilibrio_electricidad_eur_mwh: numero(f.precio_equilibrio_electricidad_eur_mwh),
+      filtros_evaluados: numero(f.filtros_evaluados),
+      filtros_totales: numero(f.filtros_totales),
+      cobertura_filtros_pct: numero(f.cobertura_filtros_pct),
+      cobertura_score_pct: numero(f.cobertura_score_pct),
+      filtros_pendientes: textos(f.filtros_pendientes),
+      pue: numero(f.pue),
+      van_eur_precio_previsto: numero(f.van_eur_precio_previsto),
+      van_eur_precio_inferior: numero(f.van_eur_precio_inferior),
+      van_eur_precio_superior: numero(f.van_eur_precio_superior),
+      van_eur_precio_ultimo_mes: numero(f.van_eur_precio_ultimo_mes),
+      trabajadores_obra_pico: numero(f.trabajadores_obra_pico),
+      parados_construccion_industria: numero(f.parados_construccion_industria),
+      cobertura_mano_obra_obra: numero(f.cobertura_mano_obra_obra),
+    };
+  }
+  return Object.keys(salida).length ? salida : undefined;
+}
+
+function leerTipos(v: unknown): TipoCpd[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const tipos: TipoCpd[] = [];
+  for (const crudo of v) {
+    if (!crudo || typeof crudo !== "object") continue;
+    const t = crudo as Record<string, unknown>;
+    const id = texto(t.id);
+    if (!id) continue;
+    const pesos: Record<string, number> = {};
+    if (t.pesos && typeof t.pesos === "object") {
+      for (const [bloque, peso] of Object.entries(t.pesos as Record<string, unknown>)) {
+        const n = numero(peso);
+        if (n != null) pesos[bloque] = n;
+      }
+    }
+    tipos.push({
+      id,
+      nombre: texto(t.nombre) ?? id,
+      descripcion: texto(t.descripcion) ?? "",
+      potencia_ti_mw: numero(t.potencia_ti_mw),
+      inversion_eur: numero(t.inversion_eur),
+      personal: numero(t.personal),
+      latencia_max_ms: numero(t.latencia_max_ms),
+      trabajadores_obra_pico: numero(t.trabajadores_obra_pico),
+      pesos,
+      modelos: Array.isArray(t.modelos)
+        ? t.modelos.flatMap((m) => {
+            const r = m as Record<string, unknown> | null;
+            const mid = r ? texto(r.id) : null;
+            return mid ? [{ id: mid, nombre: texto(r!.nombre) ?? mid }] : [];
+          })
+        : [],
+    });
+  }
+  return tipos.length ? tipos : undefined;
+}
+
+/**
+ * Predicción con las cifras del tipo de CPD elegido: cada provincia toma su perfil (clase, VAN, estado, motivos…).
+ * Si el tipo no existe o la provincia no tiene perfil, se quedan las cifras base (las del tipo por defecto).
+ */
+export function conTipo(p: Prediccion, tipo: string | null | undefined): Prediccion {
+  if (!tipo || !p.tipos?.some((t) => t.id === tipo)) return { ...p, tipoActivo: p.tipoPorDefecto ?? null };
+  const provincias = new Map<string, ProvinciaPrediccion>();
+  for (const [codigo, d] of p.provincias) {
+    const perfil = d.perfiles?.[tipo];
+    provincias.set(codigo, perfil ? { ...d, ...perfil } : d);
+  }
+  return { ...p, provincias, tipoActivo: tipo };
 }
 
 /** Valida el bloque `modelos` de la cabecera (lo que falte queda sin definir o en null). */

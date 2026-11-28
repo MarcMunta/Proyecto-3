@@ -1,12 +1,24 @@
 ---
 tags: [metodologia, estado, auditoria, plan, p3]
 estado: borrador
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 ---
 
 # 07 · Estado actual (auditoría y plan)
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
+
+## Novedades del 28/11/2026 (rama `feature/escala-mano-obra-daltonismo`): escala, mano de obra y daltonismo
+
+- **Revisión tras la crítica de Marc (el mapa salía verde en casi todo y Soria arriba):** el color pasaba a ser la clase financiera (tercios del VAN), pero el VAN apenas cambia entre provincias (20-25,7 M€, mismos ingresos), así que lo decidía el clima. Ahora el color es la **idoneidad**: tercios del score de viabilidad con los pesos del tipo; «Descartada» = no viable o VAN ≤ 0; y como mucho «baja» si **ningún nudo de la red de transporte de la comunidad** tiene la potencia que pide el CPD (REE, 937 nudos) o si la provincia **no tiene parados de construcción e industria** para el pico de la obra (SEPE). El VAN sigue a la vista.
+- **Campus de IA (tipo Colossus, 300 MW, 2.400 M€ de infraestructura sin GPU):** referencia real de xAI (Memphis: 200.000 GPU, ~150 MW en la fase 1 y ~300 MW en la fase 2; la fase 1 costó hasta 4.000 M$ con las GPU). Más aptas: A Coruña, Pontevedra y Badajoz (nudos de más de 800 MW libres y mano de obra).
+- **Aragón:** ya tiene **3.938 MW de red otorgados** a nuevos grandes consumos (la mayor cifra de España: los campus anunciados de AWS, Microsoft, Blackstone…; ~70.000 M€ anunciados según la Fundación Basilio Paraíso) y solo **87 MW libres** en su mejor nudo. Por eso se invierte allí y, a la vez, un proyecto **nuevo** de hiperescala o de IA no cabe hoy sin ampliar la red: el mapa lo descarta y la ficha lo explica. **Soria** queda en «baja»: 417 parados de construcción e industria frente a 600 (colocation) o 3.000 (IA) en el pico de la obra.
+
+- **Tipos de CPD (escala, D26):** el mapa tiene un selector «Tipo de CPD» con **Edge** (5 MW), **Colocation** (50 MW, el CPD de referencia de siempre) e **Hiperescala** (150 MW). Cada tipo cambia la potencia, la inversión, el personal, la latencia exigida, los obreros de la obra, el peso de cada bloque y los **modelos activos** (bloque «Qué tiene en cuenta»). Mismo coste por MW (8 M€) y mismo alquiler (120 €/kW·mes) en los tres: no se inventan economías de escala (supuestos a calibrar, `config/settings.yaml`). Resultado con los datos actuales: hiperescala y colocation rentables en las 52 provincias (6 y 5 descartes técnicos por red); **edge no rentable en ninguna** (VAN ≈ −2 M€: su personal pesa mucho por MW; necesitaría alquilar más caro) y 19 descartes por la latencia de 5 ms.
+- **Mano de obra (E6 ✅, E48):** fuente nueva `cpd.fuentes.mano_obra` con la capa Bronze: paro del SEPE por sector (construcción, industria, servicios; media de 12 meses, nov-2025 a oct-2026) y estudios superiores del Censo del INE (2024). El nivel educativo entra en el bloque de talento del score (cambia la viabilidad de 41 provincias; la clase de rentabilidad no cambia porque sale del VAN). La ficha dice si hay trabajadores para la obra: Madrid tiene 53,8 veces los que pide un colocation; Soria 0,7 (y 0,3 con hiperescala: 417 parados para 1.500 puestos), con aviso en los motivos.
+- **Modo daltónico (I90):** botón en la cabecera. Cambia los colores del mapa, la lista y la ficha a una rampa de un solo tono azul (de claro = alta a oscuro = no rentable), validada para daltonismo; se recuerda en el navegador.
+- **Aviso:** al regenerar `provincias_simuladas.json` con el código del 24/11, las provincias «No viable» ya no se pintan de rojo: la clase es solo financiera y el descarte técnico se muestra aparte (así lo diseñó la versión del 24/11; la copia anterior era del 18/11).
+- **Checklist:** 104 ✅, 61 🟡, 41 ❌ de 206.
 
 ## Novedades del 27/11/2026 (rama `feature/ingenieria-datos`): clase de Data Engineering
 

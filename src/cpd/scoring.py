@@ -73,7 +73,8 @@ INDICADORES_POR_BLOQUE: dict[str, list[tuple[str, int]]] = {
     ],
     "mercado_talento": [
         ("poblacion", +1),                 # mercado laboral y de clientes
-        ("tasa_paro", -1),                 # más paro => más talento disponible
+        ("tasa_paro", -1),                 # menos paro => mercado y economía más sanos (los trabajadores
+                                           # disponibles para la obra se miden aparte: cpd.fuentes.mano_obra)
         ("pct_estudios_superiores", +1),   # más formación superior
         ("dist_aeropuerto_km", -1),        # logística y desplazamientos
         # Ecosistema: los CPD se agrupan donde ya hay red, fibra y proveedores. Datos reales y actualizables: CPD que
