@@ -7,6 +7,7 @@ import type { TiempoActual } from "../live/openmeteo";
 import { diaHora, mesLegible, millones, num, pct } from "../format";
 import { COLOR_CLASE, nombreClaseDe } from "../model/colores";
 import { UMBRAL_FREE_COOLING_C, recalcularConPrecio } from "../model/finanzas";
+import { BloqueManoObra, SelectorTipo } from "./TipoCpd";
 import { Flap } from "./Flap";
 import { IconoClase } from "./IconoClase";
 import { Barra, Comparativa, Flecha, GraficoPrecio, Vivo, type ItemComparativa } from "./Piezas";
@@ -29,6 +30,8 @@ interface Props {
   demanda: EnVivo<Demanda>;
   mix: EnVivo<Mix>;
   tiempo: EnVivo<Record<string, TiempoActual>>;
+  /** Cambia el tipo de CPD (escala) desde la ficha. */
+  onTipo?: (tipo: string) => void;
 }
 
 /** En la demostración, las cifras de otro municipio analizado de la misma provincia. */
@@ -79,6 +82,8 @@ export function Ficha(p: Props) {
   const medio = p.previsiones?.medioPlazo.get(meta.codigo);
   const impacto = p.previsiones?.impacto.get(meta.codigo);
   const modelos = { previsiones: p.previsiones, prediccion };
+  const tipoInfo = prediccion.tipos?.find((t) => t.id === prediccion.tipoActivo);
+  const otroTipo = Boolean(prediccion.tipoActivo && prediccion.tipoPorDefecto && prediccion.tipoActivo !== prediccion.tipoPorDefecto);
 
   return (
     <article className="ficha" aria-labelledby="ficha-titulo">
@@ -95,6 +100,15 @@ export function Ficha(p: Props) {
             .join(" · ")}
         </p>
       </header>
+      {prediccion.tipos && p.onTipo && (
+        <SelectorTipo tipos={prediccion.tipos} activo={prediccion.tipoActivo} onTipo={p.onTipo} compacto />
+      )}
+      {otroTipo && (
+        <p className="dato-linea">
+          Rentabilidad, viabilidad, inversión y mano de obra son de un CPD <span className="tipo-nombre">{tipoInfo?.nombre}</span>. Las previsiones
+          de operación e impacto se calculan para el CPD de referencia ({prediccion.tipos?.find((t) => t.id === prediccion.tipoPorDefecto)?.nombre}).
+        </p>
+      )}
 
       {d?.estado && (
         <p className={d.estado === "Viable" ? "dato-linea" : "aviso-verificacion"} role="status">
@@ -401,6 +415,8 @@ export function Ficha(p: Props) {
 
           </section>
 
+          <BloqueManoObra d={d} tipo={tipoInfo} />
+
           {(d.motivos.length > 0 || d.score != null || d.filtros_totales != null || d.filtros_evaluados != null ||
             d.cobertura_score_pct != null || (d.filtros_pendientes?.length ?? 0) > 0) && (
             <section className="bloque" aria-labelledby="b-motivos">
@@ -437,7 +453,7 @@ export function Ficha(p: Props) {
       <p className="fuente">
         {demo ? (
           <>
-            <strong>Demostración:</strong> indicadores sintéticos; clase relativa (tercios del VAN; en rojo, no pasa un filtro
+            <strong>Demostración:</strong> indicadores sintéticos; clase relativa (tercios del VAN; en la última clase, no pasa un filtro
             eliminatorio o VAN ≤ 0).
           </>
         ) : prediccion.tipo === "simulacion" ? (
@@ -445,7 +461,7 @@ export function Ficha(p: Props) {
             <strong>Simulación</strong> con el modelo del proyecto y datos reales de la provincia
             {prediccion.actualizado ? `, actualizados el ${diaHora(Date.parse(prediccion.actualizado))}` : ""}
             {prediccion.mesReferencia ? ` (clima, agua y precio medio hasta ${mesLegible(prediccion.mesReferencia)})` : ""}. Clase relativa
-            (tercios del VAN; en rojo, no pasa un filtro eliminatorio o VAN ≤ 0).
+            (tercios del VAN; en la última clase, no pasa un filtro eliminatorio o VAN ≤ 0).
             {prediccion.noEvaluado?.length ? ` A escala provincial no se evalúan: ${prediccion.noEvaluado.join(", ")}.` : ""}
           </>
         ) : (

@@ -7,9 +7,12 @@ import { Flap } from "./Flap";
 import { Vivo } from "./Piezas";
 
 /** Cabecera mínima: título, precio de la luz en directo y, solo con datos de demostración, su sello. */
-export function Franja({ precios, demo, publicacion, enlaces }: {
+export function Franja({ precios, demo, publicacion, enlaces, paleta = "normal", onPaleta }: {
   precios: EnVivo<Precios>; demo: boolean; publicacion: EstadoPublicacion | null;
   enlaces: { href: string; etiqueta: string }[];
+  /** Paleta del mapa y botón para el modo daltónico (un solo tono azul que solo cambia de claridad). */
+  paleta?: "normal" | "daltonico";
+  onPaleta?: () => void;
 }) {
   const ahora = precios.datos?.spotAhora;
   return (
@@ -22,6 +25,13 @@ export function Franja({ precios, demo, publicacion, enlaces }: {
       </div>
       <nav aria-label="Secciones" className="cabecera-nav">
         {enlaces.map((e) => <a key={e.etiqueta} href={e.href}>{e.etiqueta}</a>)}
+        {onPaleta && (
+          <button type="button" className="boton-paleta" aria-pressed={paleta === "daltonico"} onClick={onPaleta}
+            title="Colores del mapa aptos para daltonismo: un solo tono que solo cambia de claridad">
+            <span className="boton-paleta-muestra" aria-hidden="true" />
+            Modo daltónico
+          </button>
+        )}
       </nav>
       <div className="cabecera-luz" aria-label="Precio de la luz en directo (mercado nacional)">
         <span className="cabecera-et">Luz nacional ahora</span>

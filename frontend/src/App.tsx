@@ -3,6 +3,8 @@ import metaJson from "./data/provincias.json";
 import type { ProvinciaMeta } from "./data/types";
 import { useDatos, usePrevisiones } from "./data/useDatos";
 import { useDatosApis } from "./data/datosApis";
+import { conTipo } from "./data/prediccion";
+import { aplicarPaleta, paletaActiva, type Paleta } from "./model/colores";
 import { demanda as pedirDemanda, mix as pedirMix, precios as pedirPrecios } from "./live/redata";
 import { tiempoCapitales } from "./live/openmeteo";
 import { usePolling } from "./live/usePolling";
@@ -17,6 +19,14 @@ const CatalogoModelos = lazy(() => import("./components/CatalogoModelos").then((
 const CatalogoDatos = lazy(() => import("./components/CatalogoDatos").then((m) => ({ default: m.CatalogoDatos })));
 
 const META = metaJson as ProvinciaMeta[];
+
+/** Preferencias que se recuerdan en este navegador (si el almacenamiento falla, se usan los valores por defecto). */
+function leerPreferencia(clave: string): string | null {
+  try { return window.localStorage.getItem(clave); } catch { return null; }
+}
+function guardarPreferencia(clave: string, valor: string): void {
+  try { window.localStorage.setItem(clave, valor); } catch { /* sin almacenamiento: no se recuerda */ }
+}
 const META_POR_CODIGO = new Map(META.map((m) => [m.codigo, m]));
 const CINCO_MIN = 5 * 60_000;
 
@@ -59,6 +69,18 @@ function useRuta(): [Ruta, (r: Ruta) => void] {
 
 export function App() {
   const { datos, error } = useDatos();
+  const [tipoCpd, setTipoCpd] = useState<string | null>(() => leerPreferencia("cpd-tipo"));
+  const [paleta, setPaleta] = useState<Paleta>(() => (leerPreferencia("cpd-paleta") === "daltonico" ? "daltonico" : "normal"));
+  // La paleta se aplica antes de pintar: los componentes leen los colores de clase durante el render.
+  if (paletaActiva() !== paleta) aplicarPaleta(paleta);
+  const elegirTipo = useCallback((tipo: string) => { setTipoCpd(tipo); guardarPreferencia("cpd-tipo", tipo); }, []);
+  const cambiarPaleta = useCallback(() => setPaleta((actual) => {
+    const nueva: Paleta = actual === "daltonico" ? "normal" : "daltonico";
+    guardarPreferencia("cpd-paleta", nueva);
+    return nueva;
+  }), []);
+  // Cifras del tipo de CPD elegido (escala): el mapa, la lista y la ficha usan esta vista.
+  const vista = useMemo(() => (datos ? conTipo(datos.prediccion, tipoCpd) : null), [datos, tipoCpd]);
   const reducir = useMovimientoReducido();
   const [ruta, ir] = useRuta();
   const fichaAbierta = Boolean(ruta.provincia) && !ruta.modelos && !ruta.datos;
@@ -118,19 +140,21 @@ export function App() {
 
   return (
     <div className="app">
-      <Franja precios={precios} demo={demo} publicacion={datos?.publicacion ?? null} enlaces={enlaces} />
+      <Franja precios={precios} demo={demo} publicacion={datos?.publicacion ?? null} enlaces={enlaces}
+        paleta={paleta} onPaleta={cambiarPaleta} />
       <main className="escena">
         {datos ? (
           <Suspense fallback={<div className="mapa-marco mapa-espera"><p>Cargando mapa…</p></div>}>
             <MapaEspana
               geo={datos.geo}
               contexto={datos.contexto}
-              prediccion={datos.prediccion}
+              prediccion={vista ?? datos.prediccion}
               sitios={sitios}
               seleccion={ruta.provincia}
               sitio={ruta.sitio}
               resaltado={resaltado}
               reducirMovimiento={reducir}
+              paleta={paleta}
               onProvincia={elegirProvincia}
               onSitio={elegirSitio}
             />
@@ -155,7 +179,7 @@ export function App() {
             </Suspense>
           ) : ruta.modelos ? (
             <Suspense fallback={<p role="status">Cargando modelos…</p>}>
-              <CatalogoModelos previsiones={previsiones.datos} prediccion={datos?.prediccion}
+              <CatalogoModelos previsiones={previsiones.datos} prediccion={vista ?? datos?.prediccion}
                 cargando={!error && previsiones.estado === "cargando"} zona={meta?.nombre} volver={enlaceDetalle} />
             </Suspense>
           ) : datos && meta ? (
@@ -163,7 +187,8 @@ export function App() {
               key={meta.codigo}
               meta={meta}
               geoProps={datos.geo.features.find((f) => f.properties.codigo === meta.codigo)?.properties}
-              prediccion={datos.prediccion}
+              prediccion={vista ?? datos.prediccion}
+              onTipo={elegirTipo}
               previsiones={previsiones.datos}
               estadoPrevisiones={previsiones.estado}
               enlaceModelos={enlaceModelos}
@@ -177,7 +202,8 @@ export function App() {
               tiempo={tiempo}
             />
           ) : datos ? (
-            <Ranking meta={META} prediccion={datos.prediccion} onProvincia={elegirProvincia} onResaltar={setResaltado} />
+            <Ranking meta={META} prediccion={vista ?? datos.prediccion} onProvincia={elegirProvincia} onResaltar={setResaltado}
+              onTipo={elegirTipo} />
           ) : null}
           {datos && (
             <footer className="creditos">
