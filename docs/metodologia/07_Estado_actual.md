@@ -1,12 +1,20 @@
 ---
 tags: [metodologia, estado, auditoria, plan, p3]
 estado: borrador
-actualizado: 2026-11-27
+actualizado: 2026-11-28
 ---
 
 # 07 · Estado actual (auditoría y plan)
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
+
+## Novedades del 28/11/2026 (rama `feature/escala-mano-obra-daltonismo`): escala, mano de obra y daltonismo
+
+- **Tipos de CPD (escala, D26):** el mapa tiene un selector «Tipo de CPD» con **Edge** (5 MW), **Colocation** (50 MW, el CPD de referencia de siempre) e **Hiperescala** (150 MW). Cada tipo cambia la potencia, la inversión, el personal, la latencia exigida, los obreros de la obra, el peso de cada bloque y los **modelos activos** (bloque «Qué tiene en cuenta»). Mismo coste por MW (8 M€) y mismo alquiler (120 €/kW·mes) en los tres: no se inventan economías de escala (supuestos a calibrar, `config/settings.yaml`). Resultado con los datos actuales: hiperescala y colocation rentables en las 52 provincias (6 y 5 descartes técnicos por red); **edge no rentable en ninguna** (VAN ≈ −2 M€: su personal pesa mucho por MW; necesitaría alquilar más caro) y 19 descartes por la latencia de 5 ms.
+- **Mano de obra (E6 ✅, E48):** fuente nueva `cpd.fuentes.mano_obra` con la capa Bronze: paro del SEPE por sector (construcción, industria, servicios; media de 12 meses, nov-2025 a oct-2026) y estudios superiores del Censo del INE (2024). El nivel educativo entra en el bloque de talento del score (cambia la viabilidad de 41 provincias; la clase de rentabilidad no cambia porque sale del VAN). La ficha dice si hay trabajadores para la obra: Madrid tiene 53,8 veces los que pide un colocation; Soria 0,7 (y 0,3 con hiperescala: 417 parados para 1.500 puestos), con aviso en los motivos.
+- **Modo daltónico (I90):** botón en la cabecera. Cambia los colores del mapa, la lista y la ficha a una rampa de un solo tono azul (de claro = alta a oscuro = no rentable), validada para daltonismo; se recuerda en el navegador.
+- **Aviso:** al regenerar `provincias_simuladas.json` con el código del 24/11, las provincias «No viable» ya no se pintan de rojo: la clase es solo financiera y el descarte técnico se muestra aparte (así lo diseñó la versión del 24/11; la copia anterior era del 18/11).
+- **Checklist:** 104 ✅, 61 🟡, 41 ❌ de 206.
 
 ## Novedades del 27/11/2026 (rama `feature/ingenieria-datos`): clase de Data Engineering
 

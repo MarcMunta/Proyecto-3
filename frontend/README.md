@@ -39,6 +39,11 @@ Se abre en http://localhost:5173. No hace falta ninguna clave de API.
   Dentro se ven sus municipios reales; pasar el ratón muestra el nombre y la superficie.
 - **Volver:** botón *Toda España* o tecla `Esc`. Cada vista tiene su enlace (`#/provincia/28`).
 - **Teclado:** la lista es navegable con `Tab` y tiene buscador; el mapa admite flechas y `+`/`−`.
+- **Tipo de CPD:** el selector de la lista (y de la ficha) cambia entre Edge (5 MW), Colocation (50 MW) e Hiperescala
+  (150 MW): el mapa, la lista y la ficha pasan a las cifras de ese tipo, y «Qué tiene en cuenta» enseña sus supuestos,
+  el peso de cada bloque y los modelos activos. La ficha añade la **mano de obra** de la provincia (parados de
+  construcción e industria frente a los obreros de la obra, y estudios superiores). Se recuerda en el navegador.
+- **Modo daltónico:** botón de la cabecera; colores de un solo tono azul (claro = alta, oscuro = no rentable).
 - **Modelos y Datos:** los botones de la cabecera abren paneles laterales sin perder el mapa ni la provincia elegida.
   *Datos* (`#/datos`) enseña de dónde sale cada cifra: fuentes y APIs (dominio, endpoint, módulo, acceso y caché),
   descargas por fuente y por día, la base de datos DuckDB por esquema y tabla, las capas Bronze/Silver/Gold, la
