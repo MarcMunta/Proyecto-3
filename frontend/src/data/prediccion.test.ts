@@ -88,11 +88,12 @@ describe("rangoVanClasificadas y nombreClaseDe", () => {
     expect(rangoVanClasificadas(p)).toEqual({ min: 2e7, max: 2.5e7 });
   });
 
-  it("distingue «No viable» (filtro eliminatorio) de «No rentable» (VAN ≤ 0)", () => {
-    expect(nombreClaseDe("no_rentable", "No viable")).toBe("No rentable");
+  it("la última clase es «Descartada»; en las copias antiguas distingue no viable y VAN ≤ 0", () => {
+    expect(nombreClaseDe("no_rentable", "No viable")).toBe("Descartada");
     expect(nombreClaseDe("no_rentable", "No viable", true)).toBe("No viable");
     expect(nombreClaseDe("no_rentable", null, true)).toBe("Descarte o VAN ≤ 0");
-    expect(nombreClaseDe("no_rentable", "Viable")).toBe("No rentable");
+    expect(nombreClaseDe("no_rentable", "Viable")).toBe("Descartada");
+    expect(nombreClaseDe("no_rentable", "Viable", true)).toBe("VAN ≤ 0");
     expect(nombreClaseDe("alta", "Viable")).toBe("Alta");
   });
 });

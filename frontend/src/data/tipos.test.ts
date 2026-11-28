@@ -12,10 +12,10 @@ describe("tipos de CPD (escala)", () => {
   const base = normalizarReal(simulacion, META, "simulacion")!;
 
   it("lee los tipos, el tipo por defecto, los perfiles y la mano de obra", () => {
-    expect(base.tipos?.map((t) => t.id)).toEqual(["edge", "colocation", "hiperescala"]);
+    expect(base.tipos?.map((t) => t.id)).toEqual(["edge", "colocation", "hiperescala", "ia"]);
     expect(base.tipoPorDefecto).toBe("colocation");
     const madrid = base.provincias.get("28")!;
-    expect(Object.keys(madrid.perfiles ?? {})).toEqual(["edge", "colocation", "hiperescala"]);
+    expect(Object.keys(madrid.perfiles ?? {})).toEqual(["edge", "colocation", "hiperescala", "ia"]);
     expect(madrid.mano_obra?.paro_construccion).toBeGreaterThan(0);
     for (const t of base.tipos!) expect(Object.values(t.pesos).reduce((s, v) => s + v, 0)).toBeCloseTo(1, 3);
   });

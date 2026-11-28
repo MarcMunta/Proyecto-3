@@ -26,10 +26,10 @@ export function Franja({ precios, demo, publicacion, enlaces, paleta = "normal",
       <nav aria-label="Secciones" className="cabecera-nav">
         {enlaces.map((e) => <a key={e.etiqueta} href={e.href}>{e.etiqueta}</a>)}
         {onPaleta && (
-          <button type="button" className="boton-paleta" aria-pressed={paleta === "daltonico"} onClick={onPaleta}
-            title="Colores del mapa aptos para daltonismo: un solo tono que solo cambia de claridad">
+          <button type="button" className="boton-paleta" aria-pressed={paleta === "daltonico"} onClick={onPaleta} aria-label="Modo daltónico"
+            title="Modo daltónico: colores del mapa con un solo tono que solo cambia de claridad">
             <span className="boton-paleta-muestra" aria-hidden="true" />
-            Modo daltónico
+            Daltónico
           </button>
         )}
       </nav>

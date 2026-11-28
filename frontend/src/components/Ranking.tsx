@@ -52,7 +52,7 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar, onTipo }: P
         onMouseLeave={() => onResaltar(null)}
         onFocus={() => onResaltar(f.meta.codigo)}
         onBlur={() => onResaltar(null)}
-        aria-label={`${f.meta.nombre}: rentabilidad ${f.d?.clase ? nombreClase(f.d.clase).toLowerCase() : "sin datos"}${f.d?.van_eur != null ? `, VAN ${millones(f.d.van_eur)}` : ""}${f.d?.estado ? ", " + f.d.estado.toLowerCase() : ""}`}
+        aria-label={`${f.meta.nombre}: idoneidad ${f.d?.clase ? nombreClase(f.d.clase).toLowerCase() : "sin datos"}${f.d?.van_eur != null ? `, VAN ${millones(f.d.van_eur)}` : ""}${f.d?.estado ? ", " + f.d.estado.toLowerCase() : ""}`}
       >
         <span className="fila-nombre">{f.meta.nombre}</span>
         {f.d?.van_eur != null && <span className="fila-valor">{millones(f.d.van_eur)}</span>}
@@ -63,7 +63,7 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar, onTipo }: P
   return (
     <section className="ranking" aria-labelledby="r-titulo">
       <header className="ranking-cab">
-        <h2 id="r-titulo">Rentabilidad de un CPD por provincia</h2>
+        <h2 id="r-titulo">Idoneidad de un CPD por provincia</h2>
         <p className="sub">
           {prediccion.tipo === "real"
             ? `Predicción del modelo${prediccion.generado ? ` · ${diaHora(Date.parse(prediccion.generado))}` : ""}`
@@ -97,9 +97,10 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar, onTipo }: P
         </ul>
         {prediccion.tipo !== "real" && (
           <p className="nota-clase">
-            Las clases son los tercios del VAN simulado
-            {rango ? `, que entre las clasificadas va de ${millones(rango.min)} a ${millones(rango.max)} (una diferencia pequeña cambia el color)` : ""}.
-            {legado ? " La última clase agrupa descartes de esta copia y casos con VAN ≤ 0." : " La última clase indica VAN ≤ 0."}
+            {legado
+              ? "Las clases son los tercios del VAN simulado. La última clase agrupa descartes de esta copia y casos con VAN ≤ 0."
+              : "Las clases son los tercios de la viabilidad del tipo de CPD elegido (red, agua, conectividad, mano de obra, riesgos y costes). Si la red de la comunidad o los trabajadores de la provincia no llegan, como mucho «baja». «Descartada»: no viable o VAN ≤ 0."}
+            {rango ? ` VAN de las clasificadas: de ${millones(rango.min)} a ${millones(rango.max)}.` : ""}
           </p>
         )}
         {(pendientes > 0 || descartes > 0) && (

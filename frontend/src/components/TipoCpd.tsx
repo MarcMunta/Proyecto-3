@@ -44,7 +44,7 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
     <details className="tipo-info">
       <summary>
         <span>Qué tiene en cuenta un CPD <strong>{tipo.nombre}</strong></span>
-        <small>{rentables} de {filas.length} provincias rentables · {descartes} descartes técnicos</small>
+        <small>{rentables} de {filas.length} provincias aptas · {descartes} descartes técnicos</small>
       </summary>
       <div className="tipo-info-cuerpo">
         <p className="sub">{tipo.descripcion}</p>

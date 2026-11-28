@@ -11,8 +11,8 @@ export function Leyenda({ prediccion }: { prediccion: Prediccion }) {
   const cuenta = (c: string | null) => [...prediccion.provincias.values()].filter((p) => p.clase === c).length;
   const sinDatos = TOTAL_PROVINCIAS - [...prediccion.provincias.values()].filter((p) => p.clase).length;
   return (
-    <div className="leyenda" role="group" aria-label="Leyenda: rentabilidad">
-      <span className="leyenda-t">{prediccion.tipo === "real" ? "Rentabilidad" : "Rentabilidad relativa"}</span>
+    <div className="leyenda" role="group" aria-label="Leyenda: idoneidad">
+      <span className="leyenda-t">{prediccion.tipo === "real" ? "Idoneidad" : "Idoneidad relativa"}</span>
       <ul>
         {ORDEN_CLASE.map((c) => (
           <li key={c}>

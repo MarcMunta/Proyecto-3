@@ -105,7 +105,7 @@ export function Ficha(p: Props) {
       )}
       {otroTipo && (
         <p className="dato-linea">
-          Rentabilidad, viabilidad, inversión y mano de obra son de un CPD <span className="tipo-nombre">{tipoInfo?.nombre}</span>. Las previsiones
+          Idoneidad, VAN, viabilidad, inversión y mano de obra son de un CPD <span className="tipo-nombre">{tipoInfo?.nombre}</span>. Las previsiones
           de operación e impacto se calculan para el CPD de referencia ({prediccion.tipos?.find((t) => t.id === prediccion.tipoPorDefecto)?.nombre}).
         </p>
       )}
@@ -128,7 +128,7 @@ export function Ficha(p: Props) {
             <strong>
               {d.clase === "no_rentable"
                 ? nombreClaseDe(d.clase, d.estado, prediccion.origen === "legado" || demo)
-                : `Rentabilidad ${nombreClaseDe(d.clase).toLowerCase()}`}
+                : `Idoneidad ${nombreClaseDe(d.clase).toLowerCase()}`}
             </strong>
             {demo && <span className="clase-nota">Relativa · demostración</span>}
             {prediccion.tipo === "simulacion" && <span className="clase-nota">Relativa entre provincias · simulación con datos reales</span>}

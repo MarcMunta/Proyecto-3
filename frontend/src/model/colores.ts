@@ -14,7 +14,7 @@ export const C = {
 } as const;
 
 /**
- * Rentabilidad: verde (alta) → amarillo (media) → naranja (baja) → rojo (VAN ≤ 0 en el lote publicado).
+ * Idoneidad: verde (alta) → amarillo (media) → naranja (baja) → rojo (descartada: no viable o VAN ≤ 0).
  * Tonos validados con scripts/validate_palette.js de la skill dataviz sobre #111214, todos los pares:
  * daltonismo ΔE ≥ 11 (deutan/protan), visión normal ΔE ≥ 15,2, contraste ≥ 3:1 con el fondo.
  * Nunca va solo: cada clase lleva además su icono de barras y su nombre.
@@ -56,13 +56,13 @@ export const NOMBRE_CLASE: Record<ClaseRentabilidad, string> = {
   alta: "Alta",
   media: "Media",
   baja: "Baja",
-  no_rentable: "No rentable",
+  no_rentable: "Descartada",
 };
 
 /** Las copias antiguas y la demo agrupaban el descarte técnico y el financiero. */
 export function nombreClaseDe(clase: ClaseRentabilidad, estado?: Estado | null, legado = false): string {
   if (clase !== "no_rentable" || !legado) return NOMBRE_CLASE[clase];
-  return estado ? (estado === "No viable" ? "No viable" : "No rentable") : "Descarte o VAN ≤ 0";
+  return estado ? (estado === "No viable" ? "No viable" : "VAN ≤ 0") : "Descarte o VAN ≤ 0";
 }
 
 /** Número de barras encendidas del icono (como la cobertura de un móvil). */
