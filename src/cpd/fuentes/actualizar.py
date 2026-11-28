@@ -143,6 +143,7 @@ def _historia(acta: Actualizacion, anio_fin: int) -> None:
         embalses,
         ine,
         ine_tio,
+        mano_obra,
         nasa_power,
         natura,
         padron,
@@ -211,6 +212,8 @@ def _historia(acta: Actualizacion, anio_fin: int) -> None:
     _paso(acta, "tio_ramas", lambda: _tio()["ramas"])
     _paso(acta, "tio_leontief_interior", lambda: _tio()["leontief"].rename_axis("codigo").reset_index())
     _paso(acta, "paro", lambda: sepe.paro_provincias_mensual(ANIO_INICIO, anio_fin))
+    # Mano de obra (paro por sector del SEPE y estudios superiores del Censo): se calcula con la capa Bronze local.
+    _paso(acta, "mano_obra", lambda: mano_obra.tabla_mano_obra())
 
     def conectividad() -> pd.DataFrame:
         fac = peeringdb.asignar_fac(peeringdb.centros_de_datos(), geometria())
