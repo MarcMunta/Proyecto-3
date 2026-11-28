@@ -1,6 +1,6 @@
 {
  "tipo": "simulacion",
- "generado": "2026-11-28T21:47:13+01:00",
+ "generado": "2026-11-28T23:05:13+01:00",
  "actualizado": "2026-11-13T21:15:00",
  "mes_referencia": "2026-10",
  "precio_luz_usado_eur_mwh": 80.46,
@@ -79,7 +79,13 @@
      "id": "precio_luz",
      "nombre": "Precio de la luz a 1 año"
     }
-   ]
+   ],
+   "peso_demanda": 0.7,
+   "validacion": {
+    "spearman_idoneidad": 0.574,
+    "spearman_solo_tecnica": -0.177
+   },
+   "cpd_existentes_total": 70
   },
   {
    "id": "colocation",
@@ -126,7 +132,13 @@
      "id": "renovables",
      "nombre": "Generación renovable por comunidad"
     }
-   ]
+   ],
+   "peso_demanda": 0.7,
+   "validacion": {
+    "spearman_idoneidad": 0.558,
+    "spearman_solo_tecnica": -0.482
+   },
+   "cpd_existentes_total": 70
   },
   {
    "id": "hiperescala",
@@ -181,7 +193,13 @@
      "id": "red",
      "nombre": "Capacidad de red y escenarios de demanda"
     }
-   ]
+   ],
+   "peso_demanda": 0.0,
+   "validacion": {
+    "spearman_idoneidad": -0.533,
+    "spearman_solo_tecnica": -0.533
+   },
+   "cpd_existentes_total": 70
   },
   {
    "id": "ia",
@@ -236,7 +254,13 @@
      "id": "prob_cpd",
      "nombre": "Probabilidad de que la provincia tenga CPD"
     }
-   ]
+   ],
+   "peso_demanda": 0.0,
+   "validacion": {
+    "spearman_idoneidad": -0.53,
+    "spearman_solo_tecnica": -0.53
+   },
+   "cpd_existentes_total": 70
   }
  ],
  "provincias": [
@@ -246,8 +270,8 @@
    "ambito_hidrografico": "Ebro",
    "provincia": "Araba/Álava",
    "ccaa": "País Vasco",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 66.0,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -316,6 +340,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 70.1,
+     "score_idoneidad": 43.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -346,8 +371,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 66.0,
+     "score_idoneidad": 42.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -381,6 +407,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.4,
+     "score_idoneidad": 59.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -414,6 +441,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 56.3,
+     "score_idoneidad": 56.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -524,6 +552,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 66.2,
+     "score_idoneidad": 44.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -557,6 +586,7 @@
     "colocation": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 67.4,
+     "score_idoneidad": 44.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -591,6 +621,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 64.7,
+     "score_idoneidad": 64.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -625,6 +656,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 62.8,
+     "score_idoneidad": 62.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -664,8 +696,8 @@
    "ambito_hidrografico": "Júcar",
    "provincia": "Alicante/Alacant",
    "ccaa": "Comunitat Valenciana",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 53.1,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -734,6 +766,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 58.0,
+     "score_idoneidad": 67.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -764,8 +797,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 53.1,
+     "score_idoneidad": 66.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -799,6 +833,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 46.4,
+     "score_idoneidad": 46.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -832,6 +867,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 44.0,
+     "score_idoneidad": 44.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -870,8 +906,8 @@
    "ambito_hidrografico": "Cuenca Mediterránea Andaluza",
    "provincia": "Almería",
    "ccaa": "Andalucía",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 62.1,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -943,6 +979,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 59.9,
+     "score_idoneidad": 53.0,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -977,8 +1014,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 62.1,
+     "score_idoneidad": 53.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1015,6 +1053,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 60.4,
+     "score_idoneidad": 60.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1051,6 +1090,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.3,
+     "score_idoneidad": 59.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1092,8 +1132,8 @@
    "ambito_hidrografico": "Duero",
    "provincia": "Ávila",
    "ccaa": "Castilla y León",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 78.9,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -1167,6 +1207,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 73.4,
+     "score_idoneidad": 32.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1200,8 +1241,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 78.9,
+     "score_idoneidad": 33.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1238,6 +1280,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.8,
+     "score_idoneidad": 77.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1275,6 +1318,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 75.7,
+     "score_idoneidad": 75.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1386,6 +1430,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 58.4,
+     "score_idoneidad": 50.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1417,6 +1462,7 @@
     "colocation": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 64.9,
+     "score_idoneidad": 52.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1449,6 +1495,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 66.0,
+     "score_idoneidad": 66.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1481,6 +1528,7 @@
     "ia": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 65.5,
+     "score_idoneidad": 65.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1518,8 +1566,8 @@
    "ambito_hidrografico": null,
    "provincia": "Illes Balears",
    "ccaa": "Illes Balears",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 36.5,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -1591,6 +1639,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 52.1,
+     "score_idoneidad": 58.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1622,8 +1671,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 36.5,
+     "score_idoneidad": 53.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1658,6 +1708,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 24.2,
+     "score_idoneidad": 24.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1693,6 +1744,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 20.6,
+     "score_idoneidad": 20.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1733,8 +1785,8 @@
    "ambito_hidrografico": "Cuencas Internas de Cataluña",
    "provincia": "Barcelona",
    "ccaa": "Cataluña",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 59.6,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -1804,6 +1856,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 71.1,
+     "score_idoneidad": 88.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1835,8 +1888,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 59.6,
+     "score_idoneidad": 85.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1871,6 +1925,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 51.8,
+     "score_idoneidad": 51.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1905,6 +1960,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 49.6,
+     "score_idoneidad": 49.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -1929,11 +1985,10 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 39549.0,
      "cobertura_mano_obra_obra": 13.2,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "Ya hay 13 centros de datos en la provincia (ecosistema existente)",
-      "Red insuficiente: el nudo con más capacidad libre de Cataluña tiene 255 MW y este CPD pide 442 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Cataluña ya tiene 1861 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
@@ -1945,8 +2000,8 @@
    "ambito_hidrografico": "Duero",
    "provincia": "Burgos",
    "ccaa": "Castilla y León",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 80.8,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -2016,6 +2071,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 77.0,
+     "score_idoneidad": 46.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2047,8 +2103,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 80.8,
+     "score_idoneidad": 47.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2083,6 +2140,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 79.4,
+     "score_idoneidad": 79.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2117,6 +2175,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.8,
+     "score_idoneidad": 77.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2157,8 +2216,8 @@
    "ambito_hidrografico": "Tajo",
    "provincia": "Cáceres",
    "ccaa": "Extremadura",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 66.3,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -2226,6 +2285,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 60.3,
+     "score_idoneidad": 42.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2255,8 +2315,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 66.3,
+     "score_idoneidad": 44.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2289,6 +2350,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 67.1,
+     "score_idoneidad": 67.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2321,6 +2383,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 66.4,
+     "score_idoneidad": 66.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2359,8 +2422,8 @@
    "ambito_hidrografico": "Guadalete-Barbate",
    "provincia": "Cádiz",
    "ccaa": "Andalucía",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 56.5,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -2432,6 +2495,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 55.1,
+     "score_idoneidad": 59.2,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2466,8 +2530,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 56.5,
+     "score_idoneidad": 59.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2504,6 +2569,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 54.8,
+     "score_idoneidad": 54.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2540,6 +2606,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 54.3,
+     "score_idoneidad": 54.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2581,8 +2648,8 @@
    "ambito_hidrografico": "Júcar",
    "provincia": "Castellón/Castelló",
    "ccaa": "Comunitat Valenciana",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 60.0,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -2652,6 +2719,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 64.4,
+     "score_idoneidad": 51.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2683,8 +2751,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 60.0,
+     "score_idoneidad": 49.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2719,6 +2788,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 54.4,
+     "score_idoneidad": 54.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2753,6 +2823,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 51.9,
+     "score_idoneidad": 51.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2863,6 +2934,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 62.6,
+     "score_idoneidad": 46.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2896,6 +2968,7 @@
     "colocation": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 64.7,
+     "score_idoneidad": 47.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2930,6 +3003,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 62.9,
+     "score_idoneidad": 62.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -2964,6 +3038,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 61.3,
+     "score_idoneidad": 61.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3003,8 +3078,8 @@
    "ambito_hidrografico": "Guadalquivir",
    "provincia": "Córdoba",
    "ccaa": "Andalucía",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 60.0,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -3075,6 +3150,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 58.1,
+     "score_idoneidad": 52.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3107,8 +3183,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 60.0,
+     "score_idoneidad": 53.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3144,6 +3221,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.5,
+     "score_idoneidad": 58.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3179,6 +3257,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 57.6,
+     "score_idoneidad": 57.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3290,6 +3369,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 68.1,
+     "score_idoneidad": 61.5,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3324,6 +3404,7 @@
     "colocation": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 73.1,
+     "score_idoneidad": 63.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3358,6 +3439,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 73.1,
+     "score_idoneidad": 73.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3392,6 +3474,7 @@
     "ia": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 72.2,
+     "score_idoneidad": 72.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3431,8 +3514,8 @@
    "ambito_hidrografico": "Tajo",
    "provincia": "Cuenca",
    "ccaa": "Castilla-La Mancha",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 73.4,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -3502,6 +3585,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 71.5,
+     "score_idoneidad": 35.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3533,8 +3617,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 73.4,
+     "score_idoneidad": 35.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3569,6 +3654,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 70.2,
+     "score_idoneidad": 70.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3604,6 +3690,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 67.7,
+     "score_idoneidad": 67.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3644,8 +3731,8 @@
    "ambito_hidrografico": "Cuencas Internas de Cataluña",
    "provincia": "Girona",
    "ccaa": "Cataluña",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 57.2,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -3715,6 +3802,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 63.6,
+     "score_idoneidad": 55.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3746,8 +3834,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 57.2,
+     "score_idoneidad": 53.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3782,6 +3871,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.9,
+     "score_idoneidad": 50.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3816,6 +3906,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 48.4,
+     "score_idoneidad": 48.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3840,11 +3931,10 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 4931.0,
      "cobertura_mano_obra_obra": 1.6,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 35 % de la provincia es Red Natura 2000: menos suelo disponible",
-      "Red insuficiente: el nudo con más capacidad libre de Cataluña tiene 255 MW y este CPD pide 444 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Cataluña ya tiene 1861 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
@@ -3856,8 +3946,8 @@
    "ambito_hidrografico": "Guadalquivir",
    "provincia": "Granada",
    "ccaa": "Andalucía",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 61.1,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -3929,6 +4019,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 58.8,
+     "score_idoneidad": 55.8,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -3963,8 +4054,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 61.1,
+     "score_idoneidad": 56.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4001,6 +4093,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.9,
+     "score_idoneidad": 59.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4037,6 +4130,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.9,
+     "score_idoneidad": 58.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4078,8 +4172,8 @@
    "ambito_hidrografico": "Tajo",
    "provincia": "Guadalajara",
    "ccaa": "Castilla-La Mancha",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 70.3,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -4150,6 +4244,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 70.3,
+     "score_idoneidad": 40.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4182,8 +4277,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 70.3,
+     "score_idoneidad": 40.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4219,6 +4315,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 67.4,
+     "score_idoneidad": 67.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4254,6 +4351,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 65.4,
+     "score_idoneidad": 65.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4365,6 +4463,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 69.7,
+     "score_idoneidad": 55.1,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4398,6 +4497,7 @@
     "colocation": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 64.3,
+     "score_idoneidad": 53.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4431,6 +4531,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.9,
+     "score_idoneidad": 58.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4464,6 +4565,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 56.6,
+     "score_idoneidad": 56.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4502,8 +4604,8 @@
    "ambito_hidrografico": "Tinto, Odiel y Piedras",
    "provincia": "Huelva",
    "ccaa": "Andalucía",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 56.7,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -4574,6 +4676,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 53.0,
+     "score_idoneidad": 45.1,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4607,8 +4710,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 56.7,
+     "score_idoneidad": 46.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4644,6 +4748,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 57.1,
+     "score_idoneidad": 57.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4679,6 +4784,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 56.6,
+     "score_idoneidad": 56.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4719,8 +4825,8 @@
    "ambito_hidrografico": "Ebro",
    "provincia": "Huesca",
    "ccaa": "Aragón",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 65.9,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -4789,6 +4895,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 69.4,
+     "score_idoneidad": 36.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4819,8 +4926,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 65.9,
+     "score_idoneidad": 35.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -4852,9 +4960,10 @@
      ]
     },
     "hiperescala": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 61.7,
-     "estado": "No viable",
+     "score_idoneidad": 61.7,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -4878,19 +4987,19 @@
      "trabajadores_obra_pico": 1500.0,
      "parados_construccion_industria": 837.0,
      "cobertura_mano_obra_obra": 0.6,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 89 MW < potencia total 218.8 MW (M1)",
+      "Capacidad libre 89 MW < potencia total 218.8 MW, pero la zona ya tiene 3938 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
-      "Red insuficiente: el nudo con más capacidad libre de Aragón tiene 87 MW y este CPD pide 219 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Aragón ya tiene 3938 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red",
       "Mano de obra local corta para la obra: 837 parados en construcción e industria para 1500 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     },
     "ia": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 59.6,
-     "estado": "No viable",
+     "score_idoneidad": 59.6,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -4914,11 +5023,10 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 837.0,
      "cobertura_mano_obra_obra": 0.3,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 89 MW < potencia total 437.6 MW (M1)",
+      "Capacidad libre 89 MW < potencia total 437.6 MW, pero la zona ya tiene 3938 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
-      "Red insuficiente: el nudo con más capacidad libre de Aragón tiene 87 MW y este CPD pide 438 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Aragón ya tiene 3938 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red",
       "Mano de obra local corta para la obra: 837 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
@@ -5004,6 +5112,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 58.7,
+     "score_idoneidad": 49.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5039,6 +5148,7 @@
     "colocation": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 61.5,
+     "score_idoneidad": 49.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5075,6 +5185,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 60.5,
+     "score_idoneidad": 60.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5111,6 +5222,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 59.5,
+     "score_idoneidad": 59.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5152,8 +5264,8 @@
    "ambito_hidrografico": "Duero",
    "provincia": "León",
    "ccaa": "Castilla y León",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 80.4,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -5224,6 +5336,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 74.0,
+     "score_idoneidad": 48.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5256,8 +5369,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 80.4,
+     "score_idoneidad": 50.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5293,6 +5407,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 80.1,
+     "score_idoneidad": 80.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5328,6 +5443,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 78.5,
+     "score_idoneidad": 78.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5440,6 +5556,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 63.2,
+     "score_idoneidad": 45.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5473,6 +5590,7 @@
     "colocation": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 58.0,
+     "score_idoneidad": 44.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5507,6 +5625,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 52.0,
+     "score_idoneidad": 52.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5541,6 +5660,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 49.1,
+     "score_idoneidad": 49.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5565,11 +5685,10 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 2085.0,
      "cobertura_mano_obra_obra": 0.7,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 31 % de la provincia es Red Natura 2000: menos suelo disponible",
-      "Red insuficiente: el nudo con más capacidad libre de Cataluña tiene 255 MW y este CPD pide 441 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Cataluña ya tiene 1861 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red",
       "Mano de obra local corta para la obra: 2085 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
@@ -5582,8 +5701,8 @@
    "ambito_hidrografico": "Ebro",
    "provincia": "La Rioja",
    "ccaa": "La Rioja",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 67.3,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -5652,6 +5771,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 67.5,
+     "score_idoneidad": 41.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5682,8 +5802,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 67.3,
+     "score_idoneidad": 41.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5717,6 +5838,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 62.9,
+     "score_idoneidad": 62.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5750,6 +5872,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 59.8,
+     "score_idoneidad": 59.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5790,8 +5913,8 @@
    "ambito_hidrografico": "Miño-Sil",
    "provincia": "Lugo",
    "ccaa": "Galicia",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 75.1,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -5861,6 +5984,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 68.2,
+     "score_idoneidad": 41.9,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5893,8 +6017,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 75.1,
+     "score_idoneidad": 43.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5929,6 +6054,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 75.6,
+     "score_idoneidad": 75.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -5964,6 +6090,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 74.2,
+     "score_idoneidad": 74.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6004,10 +6131,10 @@
    "ambito_hidrografico": "Tajo",
    "provincia": "Madrid",
    "ccaa": "Madrid",
-   "rentabilidad_financiera_clase": "no_rentable",
-   "rentabilidad_clase": "no_rentable",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 56.3,
-   "estado": "No viable",
+   "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
    "filtros_evaluados": 3,
    "filtros_totales": 6,
@@ -6051,15 +6178,14 @@
    "pue": 1.453,
    "latencia_rtt_ms": 0.0,
    "motivos": [
-    "Capacidad de acceso 0 MW < potencia total 72.6 MW (M1)",
+    "Capacidad libre 0 MW < potencia total 72.6 MW, pero la zona ya tiene 2245 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
     "Estrés hídrico alto (0.94): requiere fuente de agua alternativa o refrigeración sin agua (M6)",
     "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
     "El 41 % de la provincia es Red Natura 2000: menos suelo disponible",
     "Ya hay 31 centros de datos en la provincia (ecosistema existente)",
-    "Red insuficiente: el nudo con más capacidad libre de Madrid tiene 0 MW y este CPD pide 73 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
     "Madrid ya tiene 2245 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
    ],
-   "red_suficiente": false,
+   "red_suficiente": true,
    "red_nudo_max_libre_mw": 0.0,
    "red_ccaa_otorgada_mw": 2245.0,
    "faltan": [],
@@ -6079,7 +6205,8 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 72.7,
-     "estado": "No viable",
+     "score_idoneidad": 91.8,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 5,
@@ -6102,21 +6229,21 @@
      "trabajadores_obra_pico": 150.0,
      "parados_construccion_industria": 32254.0,
      "cobertura_mano_obra_obra": 215.0,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 0 MW < potencia total 7.3 MW (M1)",
+      "Capacidad libre 0 MW < potencia total 7.3 MW, pero la zona ya tiene 2245 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Estrés hídrico alto (0.94): requiere fuente de agua alternativa o refrigeración sin agua (M6)",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000",
       "El 41 % de la provincia es Red Natura 2000: menos suelo disponible",
       "Ya hay 31 centros de datos en la provincia (ecosistema existente)",
-      "Red insuficiente: el nudo con más capacidad libre de Madrid tiene 0 MW y este CPD pide 7 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Madrid ya tiene 2245 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 56.3,
-     "estado": "No viable",
+     "score_idoneidad": 86.9,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -6140,21 +6267,21 @@
      "trabajadores_obra_pico": 600.0,
      "parados_construccion_industria": 32254.0,
      "cobertura_mano_obra_obra": 53.8,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 0 MW < potencia total 72.6 MW (M1)",
+      "Capacidad libre 0 MW < potencia total 72.6 MW, pero la zona ya tiene 2245 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Estrés hídrico alto (0.94): requiere fuente de agua alternativa o refrigeración sin agua (M6)",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 41 % de la provincia es Red Natura 2000: menos suelo disponible",
       "Ya hay 31 centros de datos en la provincia (ecosistema existente)",
-      "Red insuficiente: el nudo con más capacidad libre de Madrid tiene 0 MW y este CPD pide 73 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Madrid ya tiene 2245 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     },
     "hiperescala": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 45.0,
-     "estado": "No viable",
+     "score_idoneidad": 45.0,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -6178,21 +6305,21 @@
      "trabajadores_obra_pico": 1500.0,
      "parados_construccion_industria": 32254.0,
      "cobertura_mano_obra_obra": 21.5,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 0 MW < potencia total 217.9 MW (M1)",
+      "Capacidad libre 0 MW < potencia total 217.9 MW, pero la zona ya tiene 2245 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Estrés hídrico alto (0.94): requiere fuente de agua alternativa o refrigeración sin agua (M6)",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 41 % de la provincia es Red Natura 2000: menos suelo disponible",
       "Ya hay 31 centros de datos en la provincia (ecosistema existente)",
-      "Red insuficiente: el nudo con más capacidad libre de Madrid tiene 0 MW y este CPD pide 218 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Madrid ya tiene 2245 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     },
     "ia": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 42.6,
-     "estado": "No viable",
+     "score_idoneidad": 42.6,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -6216,14 +6343,13 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 32254.0,
      "cobertura_mano_obra_obra": 10.8,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 0 MW < potencia total 435.8 MW (M1)",
+      "Capacidad libre 0 MW < potencia total 435.8 MW, pero la zona ya tiene 2245 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Estrés hídrico alto (0.94): requiere fuente de agua alternativa o refrigeración sin agua (M6)",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 41 % de la provincia es Red Natura 2000: menos suelo disponible",
       "Ya hay 31 centros de datos en la provincia (ecosistema existente)",
-      "Red insuficiente: el nudo con más capacidad libre de Madrid tiene 0 MW y este CPD pide 436 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Madrid ya tiene 2245 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
@@ -6235,8 +6361,8 @@
    "ambito_hidrografico": "Cuenca Mediterránea Andaluza",
    "provincia": "Málaga",
    "ccaa": "Andalucía",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 55.0,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -6307,6 +6433,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 57.4,
+     "score_idoneidad": 65.5,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6340,8 +6467,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 55.0,
+     "score_idoneidad": 64.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6377,6 +6505,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 51.0,
+     "score_idoneidad": 51.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6412,6 +6541,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.5,
+     "score_idoneidad": 50.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6452,8 +6582,8 @@
    "ambito_hidrografico": "Segura",
    "provincia": "Murcia",
    "ccaa": "Región de Murcia",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 53.2,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -6524,6 +6654,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 56.7,
+     "score_idoneidad": 63.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6556,8 +6687,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 53.2,
+     "score_idoneidad": 62.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6593,6 +6725,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 48.6,
+     "score_idoneidad": 48.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6628,6 +6761,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 46.7,
+     "score_idoneidad": 46.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6668,10 +6802,10 @@
    "ambito_hidrografico": "Ebro",
    "provincia": "Navarra",
    "ccaa": "Comunidad Foral de Navarra",
-   "rentabilidad_financiera_clase": "no_rentable",
-   "rentabilidad_clase": "no_rentable",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 65.9,
-   "estado": "No viable",
+   "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
    "filtros_evaluados": 3,
    "filtros_totales": 6,
@@ -6715,12 +6849,11 @@
    "pue": 1.436,
    "latencia_rtt_ms": 4.76,
    "motivos": [
-    "Capacidad de acceso 0 MW < potencia total 71.8 MW (M1)",
+    "Capacidad libre 0 MW < potencia total 71.8 MW, pero la zona ya tiene 129 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
     "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
-    "1 terremoto de magnitud ≥ 3 este año en la provincia",
-    "Red insuficiente: el nudo con más capacidad libre de Comunidad Foral de Navarra tiene 0 MW y este CPD pide 72 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+    "1 terremoto de magnitud ≥ 3 este año en la provincia"
    ],
-   "red_suficiente": false,
+   "red_suficiente": true,
    "red_nudo_max_libre_mw": 0.0,
    "red_ccaa_otorgada_mw": 129.0,
    "faltan": [],
@@ -6740,7 +6873,8 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 69.6,
-     "estado": "No viable",
+     "score_idoneidad": 54.0,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 5,
@@ -6763,18 +6897,18 @@
      "trabajadores_obra_pico": 150.0,
      "parados_construccion_industria": 4521.0,
      "cobertura_mano_obra_obra": 30.1,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 0 MW < potencia total 7.2 MW (M1)",
+      "Capacidad libre 0 MW < potencia total 7.2 MW, pero la zona ya tiene 129 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000",
-      "1 terremoto de magnitud ≥ 3 este año en la provincia",
-      "Red insuficiente: el nudo con más capacidad libre de Comunidad Foral de Navarra tiene 0 MW y este CPD pide 7 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+      "1 terremoto de magnitud ≥ 3 este año en la provincia"
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 65.9,
-     "estado": "No viable",
+     "score_idoneidad": 52.8,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -6798,17 +6932,17 @@
      "trabajadores_obra_pico": 600.0,
      "parados_construccion_industria": 4521.0,
      "cobertura_mano_obra_obra": 7.5,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 0 MW < potencia total 71.8 MW (M1)",
+      "Capacidad libre 0 MW < potencia total 71.8 MW, pero la zona ya tiene 129 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
-      "1 terremoto de magnitud ≥ 3 este año en la provincia",
-      "Red insuficiente: el nudo con más capacidad libre de Comunidad Foral de Navarra tiene 0 MW y este CPD pide 72 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+      "1 terremoto de magnitud ≥ 3 este año en la provincia"
      ]
     },
     "hiperescala": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 59.4,
+     "score_idoneidad": 59.4,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6844,6 +6978,7 @@
     "ia": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 56.0,
+     "score_idoneidad": 56.0,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6884,8 +7019,8 @@
    "ambito_hidrografico": "Miño-Sil",
    "provincia": "Ourense",
    "ccaa": "Galicia",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 74.6,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -6954,6 +7089,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 67.1,
+     "score_idoneidad": 40.5,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -6985,8 +7121,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 74.6,
+     "score_idoneidad": 42.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7020,6 +7157,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 75.3,
+     "score_idoneidad": 75.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7053,6 +7191,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 73.8,
+     "score_idoneidad": 73.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7092,8 +7231,8 @@
    "ambito_hidrografico": "Cantábrico Occidental",
    "provincia": "Asturias",
    "ccaa": "Asturias",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 65.1,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -7162,6 +7301,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 65.5,
+     "score_idoneidad": 58.9,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7193,8 +7333,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 65.1,
+     "score_idoneidad": 58.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7228,6 +7369,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 61.3,
+     "score_idoneidad": 61.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7261,6 +7403,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 58.6,
+     "score_idoneidad": 58.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7299,8 +7442,8 @@
    "ambito_hidrografico": "Duero",
    "provincia": "Palencia",
    "ccaa": "Castilla y León",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 79.4,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -7370,6 +7513,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 74.1,
+     "score_idoneidad": 32.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7401,8 +7545,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 79.4,
+     "score_idoneidad": 33.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7437,6 +7582,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 78.9,
+     "score_idoneidad": 78.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7472,6 +7618,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.5,
+     "score_idoneidad": 77.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7562,10 +7709,9 @@
     "Latencia RTT 26.08 ms > máximo 10 ms (M3)",
     "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
     "El 31 % de la provincia es Red Natura 2000: menos suelo disponible",
-    "Sin dato de reservas de los embalses: esa parte no se ha evaluado",
-    "Red insuficiente: el nudo con más capacidad libre de Canarias tiene 53 MW y este CPD pide 75 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+    "Sin dato de reservas de los embalses: esa parte no se ha evaluado"
    ],
-   "red_suficiente": false,
+   "red_suficiente": true,
    "red_nudo_max_libre_mw": 53.0,
    "red_ccaa_otorgada_mw": 82.0,
    "faltan": [
@@ -7587,6 +7733,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 27.5,
+     "score_idoneidad": 49.8,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7621,6 +7768,7 @@
     "colocation": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 29.4,
+     "score_idoneidad": 50.3,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7645,18 +7793,18 @@
      "trabajadores_obra_pico": 600.0,
      "parados_construccion_industria": 8938.0,
      "cobertura_mano_obra_obra": 14.9,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
       "Latencia RTT 26.08 ms > máximo 10 ms (M3)",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 31 % de la provincia es Red Natura 2000: menos suelo disponible",
-      "Sin dato de reservas de los embalses: esa parte no se ha evaluado",
-      "Red insuficiente: el nudo con más capacidad libre de Canarias tiene 53 MW y este CPD pide 75 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+      "Sin dato de reservas de los embalses: esa parte no se ha evaluado"
      ]
     },
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 28.3,
+     "score_idoneidad": 28.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7692,6 +7840,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 26.4,
+     "score_idoneidad": 26.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7802,6 +7951,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 66.0,
+     "score_idoneidad": 58.0,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7835,6 +7985,7 @@
     "colocation": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 71.4,
+     "score_idoneidad": 59.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7868,6 +8019,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 71.5,
+     "score_idoneidad": 71.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7901,6 +8053,7 @@
     "ia": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 70.5,
+     "score_idoneidad": 70.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -7939,8 +8092,8 @@
    "ambito_hidrografico": "Duero",
    "provincia": "Salamanca",
    "ccaa": "Castilla y León",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 77.8,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -8010,6 +8163,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 71.9,
+     "score_idoneidad": 43.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8041,8 +8195,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 77.8,
+     "score_idoneidad": 44.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8077,6 +8232,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 78.1,
+     "score_idoneidad": 78.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8112,6 +8268,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.0,
+     "score_idoneidad": 77.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8202,10 +8359,9 @@
     "Latencia RTT 26.31 ms > máximo 10 ms (M3)",
     "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
     "El 48 % de la provincia es Red Natura 2000: menos suelo disponible",
-    "Sin dato de reservas de los embalses: esa parte no se ha evaluado",
-    "Red insuficiente: el nudo con más capacidad libre de Canarias tiene 53 MW y este CPD pide 75 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+    "Sin dato de reservas de los embalses: esa parte no se ha evaluado"
    ],
-   "red_suficiente": false,
+   "red_suficiente": true,
    "red_nudo_max_libre_mw": 53.0,
    "red_ccaa_otorgada_mw": 82.0,
    "faltan": [
@@ -8227,6 +8383,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 28.8,
+     "score_idoneidad": 49.0,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8261,6 +8418,7 @@
     "colocation": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 31.4,
+     "score_idoneidad": 49.7,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8285,18 +8443,18 @@
      "trabajadores_obra_pico": 600.0,
      "parados_construccion_industria": 8055.0,
      "cobertura_mano_obra_obra": 13.4,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
       "Latencia RTT 26.31 ms > máximo 10 ms (M3)",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 48 % de la provincia es Red Natura 2000: menos suelo disponible",
-      "Sin dato de reservas de los embalses: esa parte no se ha evaluado",
-      "Red insuficiente: el nudo con más capacidad libre de Canarias tiene 53 MW y este CPD pide 75 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
+      "Sin dato de reservas de los embalses: esa parte no se ha evaluado"
      ]
     },
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 31.0,
+     "score_idoneidad": 31.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8332,6 +8490,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 29.0,
+     "score_idoneidad": 29.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8441,6 +8600,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 66.1,
+     "score_idoneidad": 50.7,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8473,6 +8633,7 @@
     "colocation": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 64.5,
+     "score_idoneidad": 50.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8505,6 +8666,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 60.4,
+     "score_idoneidad": 60.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8537,6 +8699,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 57.6,
+     "score_idoneidad": 57.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8645,6 +8808,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 75.4,
+     "score_idoneidad": 32.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8678,6 +8842,7 @@
     "colocation": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 80.0,
+     "score_idoneidad": 34.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8713,6 +8878,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 79.0,
+     "score_idoneidad": 79.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8748,6 +8914,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.6,
+     "score_idoneidad": 77.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8788,8 +8955,8 @@
    "ambito_hidrografico": "Guadalquivir",
    "provincia": "Sevilla",
    "ccaa": "Andalucía",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 56.4,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -8859,6 +9026,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 54.7,
+     "score_idoneidad": 66.2,
      "estado": "No viable",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8891,8 +9059,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 56.4,
+     "score_idoneidad": 66.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8927,6 +9096,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 55.6,
+     "score_idoneidad": 55.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -8961,6 +9131,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 55.2,
+     "score_idoneidad": 55.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9071,6 +9242,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 79.1,
+     "score_idoneidad": 24.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9104,6 +9276,7 @@
     "colocation": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 83.4,
+     "score_idoneidad": 26.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9139,6 +9312,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 81.5,
+     "score_idoneidad": 81.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9174,6 +9348,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 79.6,
+     "score_idoneidad": 79.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9214,8 +9389,8 @@
    "ambito_hidrografico": "Ebro",
    "provincia": "Tarragona",
    "ccaa": "Cataluña",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 58.8,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -9285,6 +9460,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 65.3,
+     "score_idoneidad": 56.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9316,8 +9492,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 58.8,
+     "score_idoneidad": 54.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9352,6 +9529,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 53.0,
+     "score_idoneidad": 53.0,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9386,6 +9564,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.5,
+     "score_idoneidad": 50.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9410,11 +9589,10 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 5883.0,
      "cobertura_mano_obra_obra": 2.0,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "El 33 % de la provincia es Red Natura 2000: menos suelo disponible",
-      "Red insuficiente: el nudo con más capacidad libre de Cataluña tiene 255 MW y este CPD pide 446 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Cataluña ya tiene 1861 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
@@ -9497,6 +9675,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 76.7,
+     "score_idoneidad": 30.7,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9530,6 +9709,7 @@
     "colocation": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 74.8,
+     "score_idoneidad": 30.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9563,9 +9743,10 @@
      ]
     },
     "hiperescala": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 69.8,
-     "estado": "No viable",
+     "score_idoneidad": 69.8,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -9589,20 +9770,20 @@
      "trabajadores_obra_pico": 1500.0,
      "parados_construccion_industria": 502.0,
      "cobertura_mano_obra_obra": 0.3,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 89 MW < potencia total 213.9 MW (M1)",
+      "Capacidad libre 89 MW < potencia total 213.9 MW, pero la zona ya tiene 3938 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "1 terremoto de magnitud ≥ 3 este año en la provincia",
-      "Red insuficiente: el nudo con más capacidad libre de Aragón tiene 87 MW y este CPD pide 214 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Aragón ya tiene 3938 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red",
       "Mano de obra local corta para la obra: 502 parados en construcción e industria para 1500 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     },
     "ia": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 66.7,
-     "estado": "No viable",
+     "score_idoneidad": 66.7,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -9626,12 +9807,11 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 502.0,
      "cobertura_mano_obra_obra": 0.2,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 89 MW < potencia total 427.9 MW (M1)",
+      "Capacidad libre 89 MW < potencia total 427.9 MW, pero la zona ya tiene 3938 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
       "1 terremoto de magnitud ≥ 3 este año en la provincia",
-      "Red insuficiente: el nudo con más capacidad libre de Aragón tiene 87 MW y este CPD pide 428 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Aragón ya tiene 3938 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red",
       "Mano de obra local corta para la obra: 502 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
@@ -9644,8 +9824,8 @@
    "ambito_hidrografico": "Tajo",
    "provincia": "Toledo",
    "ccaa": "Castilla-La Mancha",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 65.8,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -9715,6 +9895,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 64.3,
+     "score_idoneidad": 53.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9746,8 +9927,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 65.8,
+     "score_idoneidad": 54.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9782,6 +9964,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 63.6,
+     "score_idoneidad": 63.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9816,6 +9999,7 @@
     "ia": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 61.8,
+     "score_idoneidad": 61.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9855,8 +10039,8 @@
    "ambito_hidrografico": "Júcar",
    "provincia": "Valencia/València",
    "ccaa": "Comunitat Valenciana",
-   "rentabilidad_financiera_clase": "baja",
-   "rentabilidad_clase": "baja",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 57.5,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -9927,6 +10111,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 64.7,
+     "score_idoneidad": 74.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9959,8 +10144,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "baja",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 57.5,
+     "score_idoneidad": 72.3,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -9996,6 +10182,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 50.5,
+     "score_idoneidad": 50.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10031,6 +10218,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 48.2,
+     "score_idoneidad": 48.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10071,8 +10259,8 @@
    "ambito_hidrografico": "Duero",
    "provincia": "Valladolid",
    "ccaa": "Castilla y León",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "media",
+   "rentabilidad_clase": "media",
    "score_viabilidad": 76.3,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -10142,6 +10330,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 72.5,
+     "score_idoneidad": 50.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10173,8 +10362,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 76.3,
+     "score_idoneidad": 51.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10209,6 +10399,7 @@
     "hiperescala": {
      "rentabilidad_clase": "alta",
      "score_viabilidad": 75.2,
+     "score_idoneidad": 75.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10243,6 +10434,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 74.1,
+     "score_idoneidad": 74.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10283,8 +10475,8 @@
    "ambito_hidrografico": "Cuencas Internas del País Vasco",
    "provincia": "Bizkaia",
    "ccaa": "País Vasco",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 62.1,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -10353,6 +10545,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 67.7,
+     "score_idoneidad": 61.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10383,8 +10576,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 62.1,
+     "score_idoneidad": 60.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10418,6 +10612,7 @@
     "hiperescala": {
      "rentabilidad_clase": "media",
      "score_viabilidad": 55.9,
+     "score_idoneidad": 55.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10451,6 +10646,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 53.6,
+     "score_idoneidad": 53.6,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10489,8 +10685,8 @@
    "ambito_hidrografico": "Duero",
    "provincia": "Zamora",
    "ccaa": "Castilla y León",
-   "rentabilidad_financiera_clase": "alta",
-   "rentabilidad_clase": "alta",
+   "rentabilidad_financiera_clase": "baja",
+   "rentabilidad_clase": "baja",
    "score_viabilidad": 77.1,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -10560,6 +10756,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 70.2,
+     "score_idoneidad": 31.8,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10591,8 +10788,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "alta",
+     "rentabilidad_clase": "baja",
      "score_viabilidad": 77.1,
+     "score_idoneidad": 33.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10627,6 +10825,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 77.4,
+     "score_idoneidad": 77.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10662,6 +10861,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 76.1,
+     "score_idoneidad": 76.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10702,8 +10902,8 @@
    "ambito_hidrografico": "Ebro",
    "provincia": "Zaragoza",
    "ccaa": "Aragón",
-   "rentabilidad_financiera_clase": "media",
-   "rentabilidad_clase": "media",
+   "rentabilidad_financiera_clase": "alta",
+   "rentabilidad_clase": "alta",
    "score_viabilidad": 63.8,
    "estado": "Pendiente de verificar",
    "cobertura_score_pct": 100.0,
@@ -10772,6 +10972,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 68.1,
+     "score_idoneidad": 59.4,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10802,8 +11003,9 @@
      ]
     },
     "colocation": {
-     "rentabilidad_clase": "media",
+     "rentabilidad_clase": "alta",
      "score_viabilidad": 63.8,
+     "score_idoneidad": 58.1,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
@@ -10835,9 +11037,10 @@
      ]
     },
     "hiperescala": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 59.6,
-     "estado": "No viable",
+     "score_idoneidad": 59.6,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -10861,18 +11064,18 @@
      "trabajadores_obra_pico": 1500.0,
      "parados_construccion_industria": 5761.0,
      "cobertura_mano_obra_obra": 3.8,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 89 MW < potencia total 220.5 MW (M1)",
+      "Capacidad libre 89 MW < potencia total 220.5 MW, pero la zona ya tiene 3938 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
-      "Red insuficiente: el nudo con más capacidad libre de Aragón tiene 87 MW y este CPD pide 221 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Aragón ya tiene 3938 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     },
     "ia": {
-     "rentabilidad_clase": "no_rentable",
+     "rentabilidad_clase": "media",
      "score_viabilidad": 57.9,
-     "estado": "No viable",
+     "score_idoneidad": 57.9,
+     "estado": "Pendiente de verificar",
      "cobertura_score_pct": 100.0,
      "filtros_evaluados": 3,
      "filtros_totales": 6,
@@ -10896,11 +11099,10 @@
      "trabajadores_obra_pico": 3000.0,
      "parados_construccion_industria": 5761.0,
      "cobertura_mano_obra_obra": 1.9,
-     "red_suficiente": false,
+     "red_suficiente": true,
      "motivos": [
-      "Capacidad de acceso 89 MW < potencia total 441.0 MW (M1)",
+      "Capacidad libre 89 MW < potencia total 441.0 MW, pero la zona ya tiene 3938 MW otorgados a nuevos consumos (M1): hay que comprar o compartir capacidad otorgada o ampliar la red",
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación",
-      "Red insuficiente: el nudo con más capacidad libre de Aragón tiene 87 MW y este CPD pide 441 MW (habría que ampliar la red o comprar capacidad ya otorgada)",
       "Aragón ya tiene 3938 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
@@ -10988,6 +11190,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 43.9,
+     "score_idoneidad": 13.2,
      "estado": "No viable",
      "cobertura_score_pct": 95.0,
      "filtros_evaluados": 3,
@@ -11024,6 +11227,7 @@
     "colocation": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 37.5,
+     "score_idoneidad": 11.3,
      "estado": "No viable",
      "cobertura_score_pct": 90.0,
      "filtros_evaluados": 3,
@@ -11060,6 +11264,7 @@
     "hiperescala": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 29.1,
+     "score_idoneidad": 29.1,
      "estado": "No viable",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 3,
@@ -11097,6 +11302,7 @@
     "ia": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 24.0,
+     "score_idoneidad": 24.0,
      "estado": "No viable",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 3,
@@ -11214,6 +11420,7 @@
     "edge": {
      "rentabilidad_clase": "no_rentable",
      "score_viabilidad": 44.6,
+     "score_idoneidad": 14.0,
      "estado": "No viable",
      "cobertura_score_pct": 95.0,
      "filtros_evaluados": 2,
@@ -11248,6 +11455,7 @@
     "colocation": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 36.5,
+     "score_idoneidad": 11.5,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 90.0,
      "filtros_evaluados": 2,
@@ -11282,6 +11490,7 @@
     "hiperescala": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 27.9,
+     "score_idoneidad": 27.9,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 2,
@@ -11317,6 +11526,7 @@
     "ia": {
      "rentabilidad_clase": "baja",
      "score_viabilidad": 23.2,
+     "score_idoneidad": 23.2,
      "estado": "Pendiente de verificar",
      "cobertura_score_pct": 85.0,
      "filtros_evaluados": 2,

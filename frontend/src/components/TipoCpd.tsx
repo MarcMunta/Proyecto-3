@@ -55,7 +55,23 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
           {tipo.trabajadores_obra_pico != null && <div><dt>Obra (pico)</dt><dd>{num(tipo.trabajadores_obra_pico)} trabajadores</dd></div>}
           {tipo.latencia_max_ms != null && <div><dt>Latencia máxima</dt><dd>{num(tipo.latencia_max_ms)} ms</dd></div>}
         </dl>
-        <h4 className="datos-h4">Peso de cada bloque en la viabilidad</h4>
+        <h4 className="datos-h4">Cómo se ordena</h4>
+        <p className="dato-linea">
+          {tipo.peso_demanda
+            ? <>Idoneidad = <strong>{num(tipo.peso_demanda * 100)} %</strong> demanda (población de la provincia) + <strong>{num((1 - tipo.peso_demanda) * 100)} %</strong> viabilidad técnica. La demanda es lo que mejor explica dónde hay centros de datos hoy.</>
+            : <>Idoneidad = viabilidad técnica (red, energía, agua, suelo y riesgos). Un campus de este tamaño no busca clientes cerca: busca red y energía.</>}
+          {" "}Descartada si no es viable o pierde dinero; como mucho «baja» si no llega la red o la mano de obra.
+        </p>
+        {tipo.validacion?.spearman_idoneidad != null && (
+          <p className="dato-linea">
+            Contraste con la realidad: correlación con los <strong>{num(tipo.cpd_existentes_total ?? 0)}</strong> CPD que existen hoy
+            (PeeringDB) de <strong>{num(tipo.validacion.spearman_idoneidad, 2)}</strong>
+            {tipo.validacion.spearman_solo_tecnica != null && <> (solo con la viabilidad técnica: {num(tipo.validacion.spearman_solo_tecnica, 2)})</>}.
+            {" "}1 sería coincidir del todo; 0, no tener relación.
+            {!tipo.peso_demanda && " Los CPD de hoy son casi todos colocation en ciudades; un campus de este tamaño va donde hay red, energía y suelo, así que esta cifra no mide su acierto: la referencia son los grandes proyectos anunciados (Aragón, Badajoz)."}
+          </p>
+        )}
+        <h4 className="datos-h4">Peso de cada bloque en la viabilidad técnica</h4>
         <Comparativa items={pesos.map(([bloque, peso]) => ({ etiqueta: NOMBRE_BLOQUE[bloque] ?? bloque, valor: peso * 100 }))}
           unidad="%" />
         <h4 className="datos-h4">Modelos activos</h4>

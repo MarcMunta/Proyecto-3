@@ -39,7 +39,8 @@ Se abre en http://localhost:5173. No hace falta ninguna clave de API.
   Dentro se ven sus municipios reales; pasar el ratón muestra el nombre y la superficie.
 - **Volver:** botón *Toda España* o tecla `Esc`. Cada vista tiene su enlace (`#/provincia/28`).
 - **Teclado:** la lista es navegable con `Tab` y tiene buscador; el mapa admite flechas y `+`/`−`.
-- **Color = idoneidad:** tercios de la viabilidad del tipo elegido; «Descartada» si no es viable o VAN ≤ 0; como mucho
+- **Color = idoneidad:** edge y colocation: 70 % demanda (población) + 30 % viabilidad técnica, validado con los CPD
+  que existen (Spearman +0,56); hiperescala y campus de IA: viabilidad técnica (red y energía). Tercios; «Descartada» si no es viable o VAN ≤ 0; como mucho
   «baja» si la red de la comunidad (mejor nudo de REE) o los parados de construcción e industria no llegan.
 - **Tipo de CPD:** el selector de la lista (y de la ficha) cambia entre Edge (5 MW), Colocation (50 MW), Hiperescala
   (150 MW) y Campus de IA (300 MW, tipo Colossus): el mapa, la lista y la ficha pasan a las cifras de ese tipo, y «Qué tiene en cuenta» enseña sus supuestos,

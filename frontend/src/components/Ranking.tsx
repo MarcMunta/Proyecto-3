@@ -99,7 +99,7 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar, onTipo }: P
           <p className="nota-clase">
             {legado
               ? "Las clases son los tercios del VAN simulado. La última clase agrupa descartes de esta copia y casos con VAN ≤ 0."
-              : "Las clases son los tercios de la viabilidad del tipo de CPD elegido (red, agua, conectividad, mano de obra, riesgos y costes). Si la red de la comunidad o los trabajadores de la provincia no llegan, como mucho «baja». «Descartada»: no viable o VAN ≤ 0."}
+              : "Las clases son los tercios de la idoneidad del tipo de CPD elegido: para edge y colocation pesa sobre todo la demanda (donde están los clientes, como en la realidad), y para hiperescala y campus de IA la red y la energía. Si la red de la comunidad o los trabajadores de la provincia no llegan, como mucho «baja». «Descartada»: no viable o VAN ≤ 0. Más detalle en «Qué tiene en cuenta»."}
             {rango ? ` VAN de las clasificadas: de ${millones(rango.min)} a ${millones(rango.max)}.` : ""}
           </p>
         )}
