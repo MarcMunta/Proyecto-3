@@ -2,7 +2,38 @@ import { useEffect, useRef, useState } from "react";
 import type { Prediccion } from "../data/prediccion";
 import type { EvaluacionModelo, Previsiones } from "../data/previsiones";
 import { normalizar, num } from "../format";
-import { Flecha } from "./Piezas";
+import { Barra, Flecha } from "./Piezas";
+
+const ACIERTO_MINIMO = 85;
+
+/** Acierto de cada modelo: el peor de validación y prueba, con una línea en el mínimo exigido (85 %). */
+function GraficoAcierto({ filas }: { filas: EvaluacionModelo[] }) {
+  const conDato = filas
+    .map((f) => {
+      const valores = [f.aciertoValidacion, f.aciertoTest].filter((v): v is number => v != null);
+      return { f, peor: valores.length ? Math.min(...valores) : null };
+    })
+    .filter((x): x is { f: EvaluacionModelo; peor: number } => x.peor != null)
+    .sort((a, b) => b.peor - a.peor);
+  if (!conDato.length) return null;
+  const cumplen = conDato.filter((x) => x.peor >= ACIERTO_MINIMO).length;
+  return (
+    <section className="bloque" aria-labelledby="modelos-acierto">
+      <h3 id="modelos-acierto">
+        Acierto de cada modelo <span className="h-nota">{cumplen} de {conDato.length} llegan al {ACIERTO_MINIMO} %</span>
+      </h3>
+      <div className="barras">
+        {conDato.map(({ f, peor }) => (
+          <Barra key={f.modelo} etiqueta={f.modelo} valor={peor} max={100} texto={`${num(peor, 1)} %`}
+            umbral={ACIERTO_MINIMO} etiquetaUmbral={`Mínimo ${ACIERTO_MINIMO} %`}
+            nota={f.aciertoValidacion != null && f.aciertoTest != null
+              ? `Validación ${num(f.aciertoValidacion, 1)} % · prueba ${num(f.aciertoTest, 1)} %` : undefined} />
+        ))}
+      </div>
+      <p className="dato-linea">Cada barra es el peor de los dos aciertos (validación y prueba); la marca vertical es el mínimo exigido. Los que no llegan se usan como orientativos.</p>
+    </section>
+  );
+}
 
 import { EvaluacionesModelos } from "./EvaluacionesModelos";
 
@@ -61,6 +92,7 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, volve
       </header>
       {cargando && <p role="status">Cargando modelos…</p>}
       {!cargando && !control.length && <p role="status">No hay evaluaciones disponibles para esta versión.</p>}
+      {control.length > 0 && <GraficoAcierto filas={control} />}
       {previsiones && control.length > 0 && (
         <section aria-labelledby="modelos-evaluacion">
           <div className="modelos-controles">
