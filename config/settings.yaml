@@ -29,7 +29,10 @@ precios:
   impuestos_locales_pct_inversion: 0.005   # aproximación (IBI, tasas), a calibrar
   factor_emision_t_mwh: 0.10               # t CO2 por MWh no renovable
   tasa_descuento: 0.07
-  precio_venta_eur_kw_mes: 120
+  # Alquiler mayorista (colocation de referencia): sin precio abierto de Madrid. Calibrado con la realidad (29/11/2026):
+  # el mínimo, redondeado a 5 €, con el que Madrid (≈46 % de los MW en servicio) tiene VAN > 0 con el CAPEX del sector
+  # (equilibrio 123,9 €/kW/mes). Referencia pública: CBRE, Londres 20 MW+ hasta 145 £/kW/mes (≈168 €) en 2026.
+  precio_venta_eur_kw_mes: 125
   ocupacion: 0.85
   repercusion_energia_pct: 0.8             # parte del coste eléctrico facturada al cliente (colocation), a calibrar
 
@@ -41,7 +44,7 @@ cpd_por_defecto:             # coinciden con los valores por defecto de CPDParam
   tipo_refrigeracion: aire   # aire | evaporativa | adiabatica | inmersion
   pct_renovable: 0.8
   autoproduccion_mwh: 0
-  inversion_eur: 400000000
+  inversion_eur: 435000000   # 8,7 M€/MW: Turner & Townsend, Data Centre Construction Cost Index 2025-26, Madrid 10,0 US$/W (1 € ≈ 1,15 US$)
   vida_util_anos: 20
   personal: 60
   latencia_max_ms: 10
@@ -67,17 +70,22 @@ latencia:
   factor_ruta: 1.5             # factor de ruta sobre la distancia en línea recta
 
 tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (escala). Supuestos a calibrar (R-16).
-  # Mismo coste por MW y mismo alquiler por kW que el CPD de referencia: no se inventan economías de escala.
-  # Cambian la potencia, la latencia exigida, el personal, los obreros de la obra, los pesos y los modelos activos.
+  # CAPEX: 8,7 M€/MW (Turner & Townsend 2025-26, Madrid 10,0 US$/W, CPD refrigerado por aire; 1 € ≈ 1,15 US$) en
+  # todos los tipos, sin economías de escala inventadas; el campus de IA +8,5 % (T&T: los de refrigeración líquida
+  # cuestan un 7-10 % más). Contraste: EdgeMode en Mora (Toledo) anuncia 300 MW por 3.000 M€ (10 M€/MW).
+  # Alquiler: el edge es minorista (CBRE: 180-215 US$/kW/mes para 250-500 kW en Londres; se toma el mínimo, ≈155 €);
+  # el resto es mayorista, sin precio abierto de Madrid: el mínimo (a 5 €) con el que Madrid tiene VAN > 0.
+  # Cambian además la potencia, la latencia exigida, el personal, los obreros de la obra, los pesos y los modelos.
   por_defecto: colocation      # debe coincidir con cpd_por_defecto (mismas cifras que el mapa sin elegir tipo)
   tipos:
     edge:
       nombre: Edge
       descripcion: CPD pequeño cerca de los usuarios; manda la latencia y la población cercana.
       potencia_ti_mw: 5
-      inversion_eur: 40000000          # 8 M€/MW, como el CPD de referencia (sin dato abierto de economías de escala; a calibrar)
+      inversion_eur: 43500000          # 8,7 M€/MW (T&T Madrid); sin dato abierto de sobrecoste por tamaño pequeño
       personal: 15
       latencia_max_ms: 5
+      precio_venta_eur_kw_mes: 155     # minorista: CBRE 180 US$/kW/mes (mínimo del rango 250-500 kW, Londres) ≈ 155 €
       trabajadores_obra_pico: 150      # obreros en el pico de la obra (a calibrar)
       peso_demanda: 0.7               # demanda (población) en la idoneidad, calibrado con los CPD existentes
       peso_red_otorgada: 0.0          # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
@@ -87,7 +95,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       nombre: Colocation
       descripcion: CPD de referencia del proyecto (50 MW de TI) que alquila espacio y energía a varios clientes.
       potencia_ti_mw: 50
-      inversion_eur: 400000000
+      inversion_eur: 435000000         # 8,7 M€/MW (T&T Madrid); alquiler = precios.precio_venta_eur_kw_mes (125)
       personal: 60
       latencia_max_ms: 10
       trabajadores_obra_pico: 600
@@ -99,9 +107,10 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       nombre: Hiperescala
       descripcion: Campus de gran potencia (150 MW de TI) para nube e IA; mandan la red eléctrica, el agua y el suelo.
       potencia_ti_mw: 150
-      inversion_eur: 1200000000        # 8 M€/MW, como el CPD de referencia (sin dato abierto de economías de escala; a calibrar)
+      inversion_eur: 1305000000        # 8,7 M€/MW (T&T Madrid)
       personal: 120
       latencia_max_ms: 30
+      precio_venta_eur_kw_mes: 125     # mayorista calibrado: equilibrio de Madrid 122,1 €/kW/mes, a 5 € hacia arriba
       trabajadores_obra_pico: 1500
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía
       peso_red_otorgada: 0.1           # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
@@ -111,9 +120,10 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       nombre: Campus de IA
       descripcion: "Campus de entrenamiento de IA tipo Colossus (xAI, Memphis: 200.000 GPU y unos 300 MW; su fase 1 costó hasta 4.000 M$ con las GPU). Aquí solo se calcula la infraestructura (edificio, red y refrigeración líquida); las GPU las pone el cliente. Mandan la red eléctrica, la energía y el agua."
       potencia_ti_mw: 300
-      inversion_eur: 2400000000        # 8 M€/MW, como el resto de tipos; sin las GPU, que pone el cliente (a calibrar)
+      inversion_eur: 2830000000        # 8,7 M€/MW × 1,085 (refrigeración líquida, T&T +7-10 %); sin las GPU, que pone el cliente
       personal: 200
       latencia_max_ms: 50
+      precio_venta_eur_kw_mes: 135     # mayorista calibrado: equilibrio de Madrid 130,1 €/kW/mes, a 5 € hacia arriba
       trabajadores_obra_pico: 3000
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía
       peso_red_otorgada: 0.1           # red ya otorgada a grandes consumos en la comunidad (señal de los campus)

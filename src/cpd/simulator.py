@@ -53,7 +53,7 @@ class CPDParams:
     tipo_refrigeracion: str = "aire"
     pct_renovable: float = 0.8
     autoproduccion_mwh: float = 0.0
-    inversion_eur: float = 400e6
+    inversion_eur: float = 435e6  # 8,7 M€/MW: Turner & Townsend 2025-26, Madrid (igual que settings.yaml)
     vida_util_anos: int = 20
     personal: int = 60
     latencia_max_ms: float = 10.0
