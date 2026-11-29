@@ -77,6 +77,11 @@ PROYECTOS_ANUNCIADOS = {
     "50": "AWS (El Burgo de Ebro, Villanueva de Gállego), Blackstone/QTS en Calatorao (7.500 M€), Microsoft",
     "22": "AWS (Huesca)",
     "06": "Nostrum Evergreen (1.900 M€)",
+    # Castilla-La Mancha y el corredor de Guadalajara (prensa y administraciones, 2024-2026):
+    "45": "Meta en Talavera de la Reina (~1.000 M€, 125 ha, PSI aprobado en 2024), EdgeMode y Bloom en Mora (300 MW, "
+          "3.000 M€) y Box2bit de Capital Energy (con Guadalajara, 3.000 M€)",
+    "19": "Nostrum GUA1 en El Ruiseñor (29 MW de TI, >1.000 M€) y Box2bit de Capital Energy (con Toledo)",
+    "13": "Solaria en Puertollano (40 MW, hasta 200 MW, >150 M€)",
 }
 
 # Modelos que cada tipo de CPD tiene en cuenta (claves de tipos_cpd.tipos.<tipo>.modelos en settings.yaml).
@@ -253,6 +258,36 @@ def capacidad_red_ccaa() -> dict[str, dict[str, float]]:
     return salida
 
 
+def capacidad_red_provincia(ccaa_de: dict[str, str]) -> dict[str, dict[str, Any]]:
+    """Por provincia: nudo con más capacidad libre para demanda y capacidad ya otorgada (MW), con los nudos de REE
+    asignados a cada provincia (``cpd.fuentes.red_provincia``: OSM, municipios del INE y código de subestación).
+
+    Una provincia sin ningún nudo asignado usa el valor de su comunidad (``nivel`` = "ccaa"); no se reparte nada.
+    Sin fichero de REE, vacío (no se inventa).
+
+    Args:
+        ccaa_de: código de provincia → código de comunidad.
+    """
+    from cpd.config import RUTA_RAW
+    from cpd.fuentes import red_provincia
+
+    candidatos = sorted(RUTA_RAW.rglob("*GRT_demanda.csv"), key=lambda r: r.name)
+    if not candidatos:
+        return {}
+    nudos = red_provincia.nudos_con_provincia(candidatos[-1], RUTA_RAW)
+    por_provincia = red_provincia.capacidad_por_provincia(nudos).set_index("codigo_provincia")
+    por_ccaa = capacidad_red_ccaa()
+    salida: dict[str, dict[str, Any]] = {}
+    for codigo, ccaa in ccaa_de.items():
+        if codigo in por_provincia.index:
+            fila = por_provincia.loc[codigo]
+            salida[codigo] = {"max_libre_mw": float(fila["max_libre_mw"]), "otorgada_mw": float(fila["otorgada_mw"]),
+                              "nudos": int(fila["nudos"]), "nivel": "provincia"}
+        elif ccaa in por_ccaa:
+            salida[codigo] = {**por_ccaa[ccaa], "nivel": "ccaa"}
+    return salida
+
+
 def clases_rentabilidad(van: list[float | None]) -> list[str]:
     """Clase financiera: VAN ≤ 0 → no_rentable; el resto, tercios de VAN (alta, media, baja)."""
     salida = ["no_rentable"] * len(van)
@@ -403,13 +438,14 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
             van_con_precio[clave] = evaluar(df, params, escenario).set_index("codigo_provincia")["van_eur"]
 
     orden = list(r.index)
-    red = capacidad_red_ccaa()
+    red = capacidad_red_provincia(ccaa_de)
 
     def red_suficiente(tabla: pd.DataFrame, potencia_ti: float) -> dict[str, bool]:
-        """¿Hay en la comunidad algún nudo con capacidad libre para la potencia total del CPD (TI × PUE)?"""
+        """¿Hay en la provincia (o, sin nudos asignados, en su comunidad) algún nudo con capacidad libre para la
+        potencia total del CPD (TI × PUE)?"""
         salida = {}
         for codigo in tabla.index:
-            info = red.get(ccaa_de.get(codigo, ""), None)
+            info = red.get(codigo)
             pue = _num(tabla.loc[codigo, "pue_aplicado"]) or 1.0
             pide = potencia_ti * pue
             # Vale la red libre o, como condición, la capacidad ya otorgada en la comunidad (misma regla que scoring M1).
@@ -417,21 +453,22 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         return salida
 
     def motivo_red(codigo: str, tabla: pd.DataFrame, potencia_ti: float) -> list[str]:
-        info = red.get(ccaa_de.get(codigo, ""), None)
+        info = red.get(codigo)
         if info is None:
             return []
         pue = _num(tabla.loc[codigo, "pue_aplicado"]) or 1.0
         pide = potencia_ti * pue
-        comunidad = tabla.loc[codigo, "ccaa"]
+        # Con nudos asignados a la provincia se habla de la provincia; si no, del dato de su comunidad.
+        zona = tabla.loc[codigo, "provincia"] if info.get("nivel") == "provincia" else tabla.loc[codigo, "ccaa"]
         motivos = []
         if info["max_libre_mw"] < pide and info["otorgada_mw"] < pide:
             motivos.append(
-                f"Red insuficiente: el nudo con más capacidad libre de {comunidad} tiene {info['max_libre_mw']:.0f} MW y "
+                f"Red insuficiente: el nudo con más capacidad libre de {zona} tiene {info['max_libre_mw']:.0f} MW y "
                 f"este CPD pide {pide:.0f} MW (habría que ampliar la red o comprar capacidad ya otorgada)"
             )
-        if info["otorgada_mw"] >= 1000:
+        if info["otorgada_mw"] >= 400:
             motivos.append(
-                f"{comunidad} ya tiene {info['otorgada_mw']:.0f} MW de red otorgados a nuevos grandes consumos: allí se "
+                f"{zona} ya tiene {info['otorgada_mw']:.0f} MW de red otorgados a nuevos grandes consumos: allí se "
                 f"concentran los proyectos de CPD que ya han reservado la red"
             )
         return motivos
@@ -453,8 +490,8 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     # Demanda (log de la población, 0-100): lo que mejor explica dónde hay CPD hoy (validación fuera de muestra).
     demanda_pob = pd.Series(normalizar_min_max(np.log(df["poblacion"].astype(float)), 1).to_numpy(), index=df["codigo_provincia"])
     cpd_reales = pd.Series(df["cpd_existentes"].to_numpy(dtype=float), index=df["codigo_provincia"]).fillna(0)
-    # Red otorgada a nuevos grandes consumos en la comunidad (REE, log, 0-100): donde los campus ya reservan la red.
-    otorgada_mw = pd.Series([red.get(ccaa_de.get(c, ""), {}).get("otorgada_mw", np.nan) for c in df["codigo_provincia"]],
+    # Red otorgada a nuevos grandes consumos en la provincia (REE, log, 0-100): donde los campus ya reservan la red.
+    otorgada_mw = pd.Series([red.get(c, {}).get("otorgada_mw", np.nan) for c in df["codigo_provincia"]],
                             index=df["codigo_provincia"], dtype=float)
     # Sin registro en REE (p. ej. Melilla) cuenta como 0 MW otorgados: no hay reservas de red conocidas.
     otorgada_pob = pd.Series(normalizar_min_max(np.log1p(otorgada_mw.fillna(0)), 1).to_numpy(), index=otorgada_mw.index)
@@ -616,8 +653,10 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "latencia_rtt_ms": _redondeo(fila["latencia_rtt_ms"], 2),
                 "motivos": _motivos(fila, extra, faltan) + motivo_red(codigo, r, params.potencia_ti_mw),
                 "red_suficiente": red_base[codigo],
-                "red_nudo_max_libre_mw": red.get(ccaa_de.get(codigo, ""), {}).get("max_libre_mw"),
-                "red_ccaa_otorgada_mw": red.get(ccaa_de.get(codigo, ""), {}).get("otorgada_mw"),
+                "red_nudo_max_libre_mw": red.get(codigo, {}).get("max_libre_mw"),
+                "red_ccaa_otorgada_mw": red.get(codigo, {}).get("otorgada_mw"),  # nombre heredado: ya es de la provincia
+                "red_nivel": red.get(codigo, {}).get("nivel"),
+                "red_nudos": red.get(codigo, {}).get("nudos"),
                 "faltan": faltan,
                 "generado_en": meta["actualizado"],
                 "mano_obra": (

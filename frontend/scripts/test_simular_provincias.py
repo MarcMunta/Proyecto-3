@@ -106,12 +106,31 @@ def test_colocation_y_edge_se_parecen_a_la_realidad(datos):
 
 
 def test_campus_anunciados_en_la_mitad_alta_para_hiperescala_e_ia(datos):
-    """Zaragoza, Huesca (AWS, Blackstone, Microsoft) y Badajoz (Nostrum Evergreen) no pueden quedar en la mitad baja."""
+    """Zaragoza, Huesca (AWS, Blackstone, Microsoft) y Badajoz (Nostrum Evergreen) fijaron el peso de la red otorgada;
+    Toledo (Meta, EdgeMode), Guadalajara (Nostrum GUA1) y Ciudad Real (Solaria) son comprobación fuera de muestra.
+    Ninguno puede quedar en la mitad baja."""
     tipos = {t["id"]: t for t in datos["tipos_cpd"]}
     for clave in ("hiperescala", "ia"):
         proyectos = tipos[clave]["proyectos_anunciados"]
-        assert {p["provincia"] for p in proyectos} >= {"Zaragoza", "Huesca", "Badajoz"}
+        assert {p["provincia"] for p in proyectos} >= {"Zaragoza", "Huesca", "Badajoz", "Toledo", "Guadalajara", "Ciudad Real"}
         assert all(p["puesto"] <= 26 for p in proyectos)
+
+
+def test_edge_rentable_con_alquiler_minorista(datos):
+    """Con el alquiler minorista (CBRE) el edge tiene VAN > 0; con el mayorista calibrado, Madrid sale rentable."""
+    tipos = {t["id"]: t for t in datos["tipos_cpd"]}
+    assert tipos["edge"]["precio_venta_eur_kw_mes"] > tipos["hiperescala"]["precio_venta_eur_kw_mes"]
+    madrid = next(p for p in datos["provincias"] if p["provincia"] == "Madrid")
+    for clave in ("edge", "colocation", "hiperescala", "ia"):
+        assert madrid["perfiles"][clave]["van_eur"] > 0
+
+
+def test_red_por_provincia_con_respaldo_de_comunidad(datos):
+    """La red se mide por provincia cuando REE tiene nudos asignados a ella; si no, con el dato de su comunidad."""
+    niveles = {p["provincia"]: p.get("red_nivel") for p in datos["provincias"]}
+    assert set(niveles.values()) <= {"provincia", "ccaa", None}
+    assert sum(v == "provincia" for v in niveles.values()) >= 40
+    assert niveles["Madrid"] == "provincia" and niveles["Toledo"] == "provincia"
 
 
 def test_clases_idoneidad_por_viabilidad_con_topes_de_red_y_mano_de_obra():
