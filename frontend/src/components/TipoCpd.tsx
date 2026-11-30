@@ -60,7 +60,7 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
           {tipo.peso_demanda
             ? <>Idoneidad = <strong>{num(tipo.peso_demanda * 100)} %</strong> demanda (población de la provincia) + <strong>{num((1 - tipo.peso_demanda) * 100)} %</strong> viabilidad técnica. La demanda es lo que mejor explica dónde hay centros de datos hoy.</>
             : tipo.peso_red_otorgada
-              ? <>Idoneidad = <strong>{num(tipo.peso_red_otorgada * 100)} %</strong> red ya otorgada a grandes consumos en la comunidad (donde los campus están reservando la red) + <strong>{num((1 - tipo.peso_red_otorgada) * 100)} %</strong> viabilidad técnica (red libre, energía, agua, suelo y riesgos).</>
+              ? <>Idoneidad = <strong>{num(tipo.peso_red_otorgada * 100)} %</strong> red ya otorgada a grandes consumos en la provincia (nudos de REE asignados a cada provincia; donde los campus están reservando la red) + <strong>{num((1 - tipo.peso_red_otorgada) * 100)} %</strong> viabilidad técnica (red libre, energía, agua, suelo y riesgos).</>
               : <>Idoneidad = viabilidad técnica (red, energía, agua, suelo y riesgos). Un campus de este tamaño no busca clientes cerca: busca red y energía.</>}
           {" "}Descartada si no es viable o pierde dinero; como mucho «baja» si no llega la red o la mano de obra.
         </p>
@@ -70,7 +70,7 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
             (PeeringDB) de <strong>{num(tipo.validacion.spearman_idoneidad, 2)}</strong>
             {tipo.validacion.spearman_solo_tecnica != null && <> (solo con la viabilidad técnica: {num(tipo.validacion.spearman_solo_tecnica, 2)})</>}.
             {" "}1 sería coincidir del todo; 0, no tener relación.
-            {!tipo.peso_demanda && " Los CPD de hoy son casi todos colocation en ciudades; un campus de este tamaño va donde hay red, energía y suelo, así que esta cifra no mide su acierto: la referencia son los grandes proyectos anunciados (Aragón, Badajoz)."}
+            {!tipo.peso_demanda && " Los CPD de hoy son casi todos colocation en ciudades; un campus de este tamaño va donde hay red, energía y suelo, así que esta cifra no mide su acierto: la referencia son los grandes proyectos anunciados (Aragón y Badajoz, con los que se fijó el peso de la red otorgada, y Toledo, Guadalajara y Ciudad Real, que sirven de comprobación fuera de muestra)."}
           </p>
         )}
         {tipo.proyectos_anunciados && tipo.proyectos_anunciados.length > 0 && !tipo.peso_demanda && (

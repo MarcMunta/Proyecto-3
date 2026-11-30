@@ -50,6 +50,12 @@ export interface ProvinciaPrediccion {
   capacidad_demanda_otorgada_mw?: number | null;
   capacidad_demanda_pendiente_mw?: number | null;
   capacidad_acceso_disponible_mw?: number | null;
+  /** Provincia: red otorgada y nudo con más capacidad libre (MW) con los nudos de REE asignados a la provincia;
+   * `red_nivel` = "ccaa" si la provincia no tiene nudos asignados y se usa el dato de su comunidad. */
+  red_provincia_otorgada_mw?: number | null;
+  red_provincia_max_libre_mw?: number | null;
+  red_nivel?: string | null;
+  red_nudos?: number | null;
   /** Suelo urbano (€/m², mediana de 4 trimestres, Ministerio de Transportes) y latencia RTT al más lejano de los dos
    * grandes nodos de internet (ms). */
   precio_suelo_urbano_eur_m2?: number | null;
@@ -250,6 +256,10 @@ export function normalizarReal(
       capacidad_demanda_otorgada_mw: numero(fila.capacidad_demanda_otorgada_mw),
       capacidad_demanda_pendiente_mw: numero(fila.capacidad_demanda_pendiente_mw),
       capacidad_acceso_disponible_mw: numero(fila.capacidad_acceso_disponible_mw),
+      red_provincia_otorgada_mw: numero(fila.red_ccaa_otorgada_mw),
+      red_provincia_max_libre_mw: numero(fila.red_nudo_max_libre_mw),
+      red_nivel: texto(fila.red_nivel),
+      red_nudos: numero(fila.red_nudos),
       precio_suelo_urbano_eur_m2: numero(fila.precio_suelo_urbano_eur_m2),
       latencia_hubs_rtt_ms: numero(fila.latencia_hubs_rtt_ms),
       aceleracion_sismica_g: numero(fila.aceleracion_sismica_g),

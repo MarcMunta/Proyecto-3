@@ -265,6 +265,19 @@ export function Ficha(p: Props) {
                         </dd>
                       </div>
                     )}
+                    {d.red_provincia_otorgada_mw != null && d.red_nivel === "provincia" && (
+                      <div>
+                        <dt>Red de transporte en la provincia</dt>
+                        <dd>
+                          {num(d.red_provincia_otorgada_mw)} MW otorgados
+                          {d.red_provincia_max_libre_mw != null && <> · nudo más libre: {num(d.red_provincia_max_libre_mw)} MW</>}
+                          <span className="h-nota">
+                            {d.red_nudos != null ? `${num(d.red_nudos)} nudos de REE` : "nudos de REE"} asignados a la provincia
+                            con OpenStreetMap y los municipios del INE
+                          </span>
+                        </dd>
+                      </div>
+                    )}
                     {d.capacidad_demanda_pendiente_mw != null && (
                       <div>
                         <dt>Pedida y en trámite (comunidad)</dt>
