@@ -1,6 +1,6 @@
 # Informe de análisis exploratorio · panel provincia × mes
 
-> Generado por `python -m cpd.modelos` el 17/11/2026. No editar a mano: se sobrescribe al volver a ejecutar.
+> Generado por `python -m cpd.modelos` el 30/11/2026. No editar a mano: se sobrescribe al volver a ejecutar.
 
 Fase 4 de [la metodología](../metodologia/03_Flujo_de_trabajo.md). Responde a B5 (EDA) y B6 (correlaciones con la
 viabilidad) de la [checklist](../metodologia/06_Checklist_entrega.md). Código: `src/cpd/modelos/eda.py`.
@@ -8,7 +8,7 @@ viabilidad) de la [checklist](../metodologia/06_Checklist_entrega.md). Código: 
 ## 1. Resumen general
 
 **Datos.** `data/curated/panel_provincia_mes`: 7.384 filas (52 provincias × meses de
-2015-01 a 2026-10) y 51 columnas. Una fila = provincia × mes (R-11).
+2015-01 a 2026-10) y 58 columnas. Una fila = provincia × mes (R-11).
 Las variables de comunidad (demanda, capacidad de acceso, estrés hídrico) se repiten en cada provincia de la comunidad.
 
 <details><summary>Tabla de una página: tipo, nulos, rango y cardinalidad de cada columna</summary>
@@ -57,12 +57,19 @@ Las variables de comunidad (demanda, capacidad de acceso, estrés hídrico) se r
 | n_centros_datos | numérica | 0,0 % | 0.0 | 31.0 | 6 |
 | n_ixp | numérica | 0,0 % | 0.0 | 7.0 | 3 |
 | distancia_ixp_km | numérica | 0,0 % | 0.0 | 1754.1 | 50 |
+| distancia_hubs_ixp_km | numérica | 0,0 % | 272.5 | 2201.4 | 51 |
+| aceleracion_sismica_capital_g | numérica | 0,0 % | 0.04 | 0.23 | 10 |
+| aceleracion_sismica_max_g | numérica | 0,0 % | 0.04 | 0.25 | 12 |
+| municipios_ab_008_o_mas | numérica | 0,0 % | 0.0 | 168.0 | 13 |
+| precio_suelo_urbano_eur_m2 | numérica | 3,8 % | 51.7 | 418.33 | 50 |
 | subestaciones_220_400kv | numérica | 0,0 % | 0.0 | 59.0 | 26 |
 | subestaciones_400kv | numérica | 0,0 % | 0.0 | 17.0 | 14 |
 | pct_superficie_natura2000 | numérica | 0,0 % | 4.4 | 47.58 | 52 |
 | espacios_natura_2000 | numérica | 0,0 % | 2.0 | 140.0 | 36 |
 | nudos_acceso_ccaa | numérica | 1,9 % | 1.0 | 117.0 | 16 |
 | capacidad_demanda_rdt_disponible_mw | numérica | 1,9 % | 0.0 | 13465.0 | 16 |
+| capacidad_demanda_rdt_otorgada_mw | numérica | 1,9 % | 0.0 | 3938.0 | 18 |
+| capacidad_demanda_rdt_pendiente_mw | numérica | 1,9 % | 0.0 | 4844.0 | 14 |
 | n_terremotos | numérica | 0,0 % | 0.0 | 8132.0 | 98 |
 | magnitud_max | numérica | 27,8 % | 1.6 | 5.2 | 34 |
 | n_terremotos_m3_plus | numérica | 0,0 % | 0.0 | 2354.0 | 17 |
@@ -132,16 +139,16 @@ comprobar la robustez con una muestra tan pequeña.
 
 | Variable | Spearman con nº CPD | Pearson con nº CPD | Spearman con score | Spearman con VAN |
 |---|---|---|---|---|
-| log población | 0,63 | 0,57 | -0,35 | -0,57 |
-| renta €/persona | 0,19 | 0,34 | 0,32 | 0,44 |
-| paro ‰ | 0,11 | -0,10 | -0,43 | -0,59 |
-| temp. media °C | 0,30 | 0,04 | -0,80 | -0,99 |
-| % free cooling | -0,31 | -0,05 | 0,82 | 0,96 |
-| estrés hídrico | 0,16 | 0,21 | -0,19 | -0,27 |
-| subestaciones | 0,27 | 0,59 | 0,01 | 0,08 |
-| % Natura 2000 | -0,02 | 0,19 | -0,28 | -0,23 |
-| capacidad acceso MW | -0,13 | -0,24 | 0,50 | 0,08 |
-| terremotos M≥3/año | 0,06 | -0,01 | -0,10 | -0,21 |
+| log población | 0,63 | 0,57 | -0,63 | -0,57 |
+| renta €/persona | 0,19 | 0,34 | 0,25 | 0,44 |
+| paro ‰ | 0,11 | -0,10 | -0,48 | -0,59 |
+| temp. media °C | 0,30 | 0,04 | -0,91 | -0,99 |
+| % free cooling | -0,31 | -0,05 | 0,88 | 0,96 |
+| estrés hídrico | 0,16 | 0,21 | -0,23 | -0,27 |
+| subestaciones | 0,27 | 0,59 | 0,07 | 0,08 |
+| % Natura 2000 | -0,02 | 0,19 | -0,31 | -0,23 |
+| capacidad acceso MW | -0,13 | -0,24 | 0,30 | 0,08 |
+| terremotos M≥3/año | 0,06 | -0,01 | -0,21 | -0,21 |
 
 **Interpretación.**
 
@@ -161,9 +168,9 @@ comprobar la robustez con una muestra tan pequeña.
 - temp. media °C y VAN M€: Spearman -0,99
 - temp. media °C y % free cooling: Spearman -0,96
 - % free cooling y VAN M€: Spearman 0,96
-- VAN M€ y score viabilidad: Spearman 0,82
-- % free cooling y score viabilidad: Spearman 0,82
-- temp. media °C y score viabilidad: Spearman -0,80
+- VAN M€ y score viabilidad: Spearman 0,91
+- temp. media °C y score viabilidad: Spearman -0,91
+- % free cooling y score viabilidad: Spearman 0,88
 
 Decisión: en los modelos se conserva el % de free cooling o la temperatura con cuidado; en la regresión logística, la
 regularización L2 reparte el peso entre las dos.
@@ -172,7 +179,7 @@ regularización L2 reparte el peso entre las dos.
 
 - capacidad acceso MW y terremotos M≥3/año: |Pearson − Spearman| = 0,37
 - renta €/persona y terremotos M≥3/año: |Pearson − Spearman| = 0,34
-- terremotos M≥3/año y score viabilidad: |Pearson − Spearman| = 0,32
+- nº CPD y score viabilidad: |Pearson − Spearman| = 0,32
 - estrés hídrico y terremotos M≥3/año: |Pearson − Spearman| = 0,32
 - subestaciones y nº CPD: |Pearson − Spearman| = 0,32
 - temp. media °C y nº CPD: |Pearson − Spearman| = 0,27
