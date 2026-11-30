@@ -160,6 +160,22 @@ export interface Territorio {
   fecha_tmax_max: string | null;
   tmax_desde: string | null;
   tmax_hasta: string | null;
+  /** Catastro (datos a 31 de diciembre del año anterior; sin País Vasco ni Navarra). */
+  inmuebles_industriales?: number | null;
+  valor_catastral_medio_industrial_eur?: number | null;
+  solares_urbanos?: number | null;
+  solares_1_ha_o_mas?: number | null;
+  solares_01_a_1_ha?: number | null;
+  superficie_solares_ha?: number | null;
+  anio_catastro?: number | null;
+  /** Estado de las masas de agua, PHC 2022-2027 (MITECO): masas que se cruzan con la provincia, con dato de estado. */
+  masas_superficiales?: number | null;
+  masas_superficiales_buen_estado?: number | null;
+  pct_masas_superficiales_buen_estado?: number | null;
+  masas_subterraneas?: number | null;
+  masas_subterraneas_buen_estado?: number | null;
+  pct_masas_subterraneas_buen_estado?: number | null;
+  masas_sin_datos_estado?: number | null;
 }
 
 const CAMPOS_TERRITORIO_TEXTO = ["fecha_tmax_max", "tmax_desde", "tmax_hasta"] as const;

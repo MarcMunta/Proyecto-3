@@ -1,6 +1,6 @@
 {
  "tipo": "simulacion",
- "generado": "2026-11-30T18:50:01+01:00",
+ "generado": "2026-12-01T00:11:25+01:00",
  "actualizado": "2026-11-13T21:15:00",
  "mes_referencia": "2026-10",
  "precio_luz_usado_eur_mwh": 80.46,
@@ -3901,7 +3901,21 @@
     "tmax_diaria_max_c": 39.2,
     "fecha_tmax_max": "2023-08-23",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": null,
+    "valor_catastral_medio_industrial_eur": null,
+    "anio_catastro": null,
+    "solares_urbanos": null,
+    "solares_1_ha_o_mas": null,
+    "solares_01_a_1_ha": null,
+    "superficie_solares_ha": null,
+    "masas_superficiales": 69.0,
+    "masas_superficiales_buen_estado": 38.0,
+    "pct_masas_superficiales_buen_estado": 55.07,
+    "masas_subterraneas": 25.0,
+    "masas_subterraneas_buen_estado": 22.0,
+    "pct_masas_subterraneas_buen_estado": 88.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -4134,7 +4148,21 @@
     "tmax_diaria_max_c": 42.8,
     "fecha_tmax_max": "2021-08-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 22721.0,
+    "valor_catastral_medio_industrial_eur": 68408.18,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 24737.0,
+    "solares_1_ha_o_mas": 723.0,
+    "solares_01_a_1_ha": 6680.0,
+    "superficie_solares_ha": 3364.29,
+    "masas_superficiales": 98.0,
+    "masas_superficiales_buen_estado": 58.0,
+    "pct_masas_superficiales_buen_estado": 59.18,
+    "masas_subterraneas": 39.0,
+    "masas_subterraneas_buen_estado": 17.0,
+    "pct_masas_subterraneas_buen_estado": 43.59,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -4365,7 +4393,21 @@
     "tmax_diaria_max_c": 41.3,
     "fecha_tmax_max": "2026-07-23",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 54167.0,
+    "valor_catastral_medio_industrial_eur": 98814.66,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 61273.0,
+    "solares_1_ha_o_mas": 2382.0,
+    "solares_01_a_1_ha": 24161.0,
+    "superficie_solares_ha": 13363.84,
+    "masas_superficiales": 76.0,
+    "masas_superficiales_buen_estado": 30.0,
+    "pct_masas_superficiales_buen_estado": 39.47,
+    "masas_subterraneas": 49.0,
+    "masas_subterraneas_buen_estado": 19.0,
+    "pct_masas_subterraneas_buen_estado": 38.78,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -4607,7 +4649,21 @@
     "tmax_diaria_max_c": 39.6,
     "fecha_tmax_max": "2023-07-12",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 22460.0,
+    "valor_catastral_medio_industrial_eur": 77619.66,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 39732.0,
+    "solares_1_ha_o_mas": 1388.0,
+    "solares_01_a_1_ha": 10097.0,
+    "superficie_solares_ha": 6515.87,
+    "masas_superficiales": 41.0,
+    "masas_superficiales_buen_estado": 16.0,
+    "pct_masas_superficiales_buen_estado": 39.02,
+    "masas_subterraneas": 38.0,
+    "masas_subterraneas_buen_estado": 14.0,
+    "pct_masas_subterraneas_buen_estado": 36.84,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -4857,7 +4913,21 @@
     "tmax_diaria_max_c": 38.1,
     "fecha_tmax_max": "2022-07-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 43163.0,
+    "valor_catastral_medio_industrial_eur": 14963.14,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 36552.0,
+    "solares_1_ha_o_mas": 409.0,
+    "solares_01_a_1_ha": 6382.0,
+    "superficie_solares_ha": 3107.36,
+    "masas_superficiales": 109.0,
+    "masas_superficiales_buen_estado": 50.0,
+    "pct_masas_superficiales_buen_estado": 45.87,
+    "masas_subterraneas": 10.0,
+    "masas_subterraneas_buen_estado": 6.0,
+    "pct_masas_subterraneas_buen_estado": 60.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -5083,7 +5153,21 @@
     "tmax_diaria_max_c": 45.1,
     "fecha_tmax_max": "2017-07-13",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 35238.0,
+    "valor_catastral_medio_industrial_eur": 55394.74,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 37395.0,
+    "solares_1_ha_o_mas": 1032.0,
+    "solares_01_a_1_ha": 8355.0,
+    "superficie_solares_ha": 5384.65,
+    "masas_superficiales": 179.0,
+    "masas_superficiales_buen_estado": 63.0,
+    "pct_masas_superficiales_buen_estado": 35.2,
+    "masas_subterraneas": 7.0,
+    "masas_subterraneas_buen_estado": 2.0,
+    "pct_masas_subterraneas_buen_estado": 28.57,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -5323,7 +5407,21 @@
     "tmax_diaria_max_c": 34.4,
     "fecha_tmax_max": "2022-08-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 22875.0,
+    "valor_catastral_medio_industrial_eur": 133930.97,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 34324.0,
+    "solares_1_ha_o_mas": 801.0,
+    "solares_01_a_1_ha": 11400.0,
+    "superficie_solares_ha": 5304.86,
+    "masas_superficiales": 87.0,
+    "masas_superficiales_buen_estado": 24.0,
+    "pct_masas_superficiales_buen_estado": 27.59,
+    "masas_subterraneas": 87.0,
+    "masas_subterraneas_buen_estado": 43.0,
+    "pct_masas_subterraneas_buen_estado": 49.43,
+    "masas_sin_datos_estado": 56.0
    }
   },
   {
@@ -5559,7 +5657,21 @@
     "tmax_diaria_max_c": 38.8,
     "fecha_tmax_max": "2025-08-17",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 73021.0,
+    "valor_catastral_medio_industrial_eur": 323859.9,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 112688.0,
+    "solares_1_ha_o_mas": 3756.0,
+    "solares_01_a_1_ha": 31438.0,
+    "superficie_solares_ha": 20423.95,
+    "masas_superficiales": 158.0,
+    "masas_superficiales_buen_estado": 42.0,
+    "pct_masas_superficiales_buen_estado": 26.58,
+    "masas_subterraneas": 26.0,
+    "masas_subterraneas_buen_estado": 12.0,
+    "pct_masas_subterraneas_buen_estado": 46.15,
+    "masas_sin_datos_estado": 22.0
    }
   },
   {
@@ -5791,7 +5903,21 @@
     "tmax_diaria_max_c": 38.6,
     "fecha_tmax_max": "2022-07-16",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 67369.0,
+    "valor_catastral_medio_industrial_eur": 37664.03,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 69101.0,
+    "solares_1_ha_o_mas": 1206.0,
+    "solares_01_a_1_ha": 12791.0,
+    "superficie_solares_ha": 6474.79,
+    "masas_superficiales": 153.0,
+    "masas_superficiales_buen_estado": 71.0,
+    "pct_masas_superficiales_buen_estado": 46.41,
+    "masas_subterraneas": 38.0,
+    "masas_subterraneas_buen_estado": 30.0,
+    "pct_masas_subterraneas_buen_estado": 78.95,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -6018,7 +6144,21 @@
     "tmax_diaria_max_c": 44.3,
     "fecha_tmax_max": "2017-07-13",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 29252.0,
+    "valor_catastral_medio_industrial_eur": 31717.89,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 35825.0,
+    "solares_1_ha_o_mas": 704.0,
+    "solares_01_a_1_ha": 6442.0,
+    "superficie_solares_ha": 4326.86,
+    "masas_superficiales": 257.0,
+    "masas_superficiales_buen_estado": 166.0,
+    "pct_masas_superficiales_buen_estado": 64.59,
+    "masas_subterraneas": 10.0,
+    "masas_subterraneas_buen_estado": 9.0,
+    "pct_masas_subterraneas_buen_estado": 90.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -6261,7 +6401,21 @@
     "tmax_diaria_max_c": 39.0,
     "fecha_tmax_max": "2025-08-17",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 18432.0,
+    "valor_catastral_medio_industrial_eur": 151073.2,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 26327.0,
+    "solares_1_ha_o_mas": 1168.0,
+    "solares_01_a_1_ha": 7891.0,
+    "superficie_solares_ha": 5958.38,
+    "masas_superficiales": 138.0,
+    "masas_superficiales_buen_estado": 72.0,
+    "pct_masas_superficiales_buen_estado": 52.17,
+    "masas_subterraneas": 21.0,
+    "masas_subterraneas_buen_estado": 8.0,
+    "pct_masas_subterraneas_buen_estado": 38.1,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -6501,7 +6655,21 @@
     "tmax_diaria_max_c": 37.0,
     "fecha_tmax_max": "2026-08-19",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 25931.0,
+    "valor_catastral_medio_industrial_eur": 137551.66,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 42063.0,
+    "solares_1_ha_o_mas": 1077.0,
+    "solares_01_a_1_ha": 13578.0,
+    "superficie_solares_ha": 7209.99,
+    "masas_superficiales": 85.0,
+    "masas_superficiales_buen_estado": 50.0,
+    "pct_masas_superficiales_buen_estado": 58.82,
+    "masas_subterraneas": 25.0,
+    "masas_subterraneas_buen_estado": 14.0,
+    "pct_masas_subterraneas_buen_estado": 56.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -6737,7 +6905,21 @@
     "tmax_diaria_max_c": 43.6,
     "fecha_tmax_max": "2017-07-13",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 35480.0,
+    "valor_catastral_medio_industrial_eur": 60019.77,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 32046.0,
+    "solares_1_ha_o_mas": 1201.0,
+    "solares_01_a_1_ha": 6884.0,
+    "superficie_solares_ha": 5392.12,
+    "masas_superficiales": 131.0,
+    "masas_superficiales_buen_estado": 58.0,
+    "pct_masas_superficiales_buen_estado": 44.27,
+    "masas_subterraneas": 14.0,
+    "masas_subterraneas_buen_estado": 5.0,
+    "pct_masas_subterraneas_buen_estado": 35.71,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -6973,7 +7155,21 @@
     "tmax_diaria_max_c": 44.5,
     "fecha_tmax_max": "2021-08-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 31805.0,
+    "valor_catastral_medio_industrial_eur": 80074.99,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 27161.0,
+    "solares_1_ha_o_mas": 755.0,
+    "solares_01_a_1_ha": 6272.0,
+    "superficie_solares_ha": 3933.43,
+    "masas_superficiales": 142.0,
+    "masas_superficiales_buen_estado": 80.0,
+    "pct_masas_superficiales_buen_estado": 56.34,
+    "masas_subterraneas": 17.0,
+    "masas_subterraneas_buen_estado": 6.0,
+    "pct_masas_subterraneas_buen_estado": 35.29,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -7210,7 +7406,21 @@
     "tmax_diaria_max_c": 37.4,
     "fecha_tmax_max": "2026-06-23",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 38909.0,
+    "valor_catastral_medio_industrial_eur": 89340.78,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 226984.0,
+    "solares_1_ha_o_mas": 3731.0,
+    "solares_01_a_1_ha": 70921.0,
+    "superficie_solares_ha": 20397.32,
+    "masas_superficiales": 302.0,
+    "masas_superficiales_buen_estado": 222.0,
+    "pct_masas_superficiales_buen_estado": 73.51,
+    "masas_subterraneas": 15.0,
+    "masas_subterraneas_buen_estado": 15.0,
+    "pct_masas_subterraneas_buen_estado": 100.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -7444,7 +7654,21 @@
     "tmax_diaria_max_c": 38.4,
     "fecha_tmax_max": "2021-08-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 40224.0,
+    "valor_catastral_medio_industrial_eur": 28091.56,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 38995.0,
+    "solares_1_ha_o_mas": 432.0,
+    "solares_01_a_1_ha": 6747.0,
+    "superficie_solares_ha": 3071.98,
+    "masas_superficiales": 114.0,
+    "masas_superficiales_buen_estado": 63.0,
+    "pct_masas_superficiales_buen_estado": 55.26,
+    "masas_subterraneas": 27.0,
+    "masas_subterraneas_buen_estado": 18.0,
+    "pct_masas_subterraneas_buen_estado": 66.67,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -7677,7 +7901,21 @@
     "tmax_diaria_max_c": 35.1,
     "fecha_tmax_max": "2023-07-18",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 18652.0,
+    "valor_catastral_medio_industrial_eur": 159287.54,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 49625.0,
+    "solares_1_ha_o_mas": 1167.0,
+    "solares_01_a_1_ha": 13524.0,
+    "superficie_solares_ha": 6633.54,
+    "masas_superficiales": 116.0,
+    "masas_superficiales_buen_estado": 49.0,
+    "pct_masas_superficiales_buen_estado": 42.24,
+    "masas_subterraneas": 21.0,
+    "masas_subterraneas_buen_estado": 13.0,
+    "pct_masas_subterraneas_buen_estado": 61.9,
+    "masas_sin_datos_estado": 21.0
    }
   },
   {
@@ -7919,7 +8157,21 @@
     "tmax_diaria_max_c": 39.9,
     "fecha_tmax_max": "2021-08-15",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 32067.0,
+    "valor_catastral_medio_industrial_eur": 62730.56,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 58719.0,
+    "solares_1_ha_o_mas": 1139.0,
+    "solares_01_a_1_ha": 11723.0,
+    "superficie_solares_ha": 6832.74,
+    "masas_superficiales": 116.0,
+    "masas_superficiales_buen_estado": 82.0,
+    "pct_masas_superficiales_buen_estado": 70.69,
+    "masas_subterraneas": 68.0,
+    "masas_subterraneas_buen_estado": 41.0,
+    "pct_masas_subterraneas_buen_estado": 60.29,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -8161,7 +8413,21 @@
     "tmax_diaria_max_c": 41.3,
     "fecha_tmax_max": "2022-07-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 23682.0,
+    "valor_catastral_medio_industrial_eur": 79210.95,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 64050.0,
+    "solares_1_ha_o_mas": 1259.0,
+    "solares_01_a_1_ha": 11335.0,
+    "superficie_solares_ha": 7360.97,
+    "masas_superficiales": 88.0,
+    "masas_superficiales_buen_estado": 64.0,
+    "pct_masas_superficiales_buen_estado": 72.73,
+    "masas_subterraneas": 17.0,
+    "masas_subterraneas_buen_estado": 15.0,
+    "pct_masas_subterraneas_buen_estado": 88.24,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -8388,7 +8654,21 @@
     "tmax_diaria_max_c": 35.8,
     "fecha_tmax_max": "2022-07-18",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": null,
+    "valor_catastral_medio_industrial_eur": null,
+    "anio_catastro": null,
+    "solares_urbanos": null,
+    "solares_1_ha_o_mas": null,
+    "solares_01_a_1_ha": null,
+    "superficie_solares_ha": null,
+    "masas_superficiales": 75.0,
+    "masas_superficiales_buen_estado": 53.0,
+    "pct_masas_superficiales_buen_estado": 70.67,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 16.0,
+    "pct_masas_subterraneas_buen_estado": 100.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -8630,7 +8910,21 @@
     "tmax_diaria_max_c": 44.6,
     "fecha_tmax_max": "2023-08-11",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 18900.0,
+    "valor_catastral_medio_industrial_eur": 70343.39,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 23273.0,
+    "solares_1_ha_o_mas": 832.0,
+    "solares_01_a_1_ha": 4776.0,
+    "superficie_solares_ha": 3774.98,
+    "masas_superficiales": 134.0,
+    "masas_superficiales_buen_estado": 60.0,
+    "pct_masas_superficiales_buen_estado": 44.78,
+    "masas_subterraneas": 14.0,
+    "masas_subterraneas_buen_estado": 6.0,
+    "pct_masas_subterraneas_buen_estado": 42.86,
+    "masas_sin_datos_estado": 3.0
    }
   },
   {
@@ -8865,7 +9159,21 @@
     "tmax_diaria_max_c": 42.0,
     "fecha_tmax_max": "2022-07-16",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 24384.0,
+    "valor_catastral_medio_industrial_eur": 42868.8,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 22733.0,
+    "solares_1_ha_o_mas": 717.0,
+    "solares_01_a_1_ha": 4817.0,
+    "superficie_solares_ha": 2607.6,
+    "masas_superficiales": 195.0,
+    "masas_superficiales_buen_estado": 156.0,
+    "pct_masas_superficiales_buen_estado": 80.0,
+    "masas_subterraneas": 20.0,
+    "masas_subterraneas_buen_estado": 14.0,
+    "pct_masas_subterraneas_buen_estado": 70.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -9107,7 +9415,21 @@
     "tmax_diaria_max_c": 45.1,
     "fecha_tmax_max": "2021-08-13",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 36256.0,
+    "valor_catastral_medio_industrial_eur": 54477.43,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 39049.0,
+    "solares_1_ha_o_mas": 557.0,
+    "solares_01_a_1_ha": 6725.0,
+    "superficie_solares_ha": 3411.09,
+    "masas_superficiales": 121.0,
+    "masas_superficiales_buen_estado": 91.0,
+    "pct_masas_superficiales_buen_estado": 75.21,
+    "masas_subterraneas": 35.0,
+    "masas_subterraneas_buen_estado": 21.0,
+    "pct_masas_subterraneas_buen_estado": 60.0,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -9344,7 +9666,21 @@
     "tmax_diaria_max_c": 38.7,
     "fecha_tmax_max": "2022-07-17",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 89997.0,
+    "valor_catastral_medio_industrial_eur": 21338.46,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 138974.0,
+    "solares_1_ha_o_mas": 899.0,
+    "solares_01_a_1_ha": 22973.0,
+    "superficie_solares_ha": 9464.41,
+    "masas_superficiales": 204.0,
+    "masas_superficiales_buen_estado": 110.0,
+    "pct_masas_superficiales_buen_estado": 53.92,
+    "masas_subterraneas": 30.0,
+    "masas_subterraneas_buen_estado": 29.0,
+    "pct_masas_subterraneas_buen_estado": 96.67,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -9577,7 +9913,21 @@
     "tmax_diaria_max_c": 42.8,
     "fecha_tmax_max": "2023-07-18",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 33355.0,
+    "valor_catastral_medio_industrial_eur": 56415.18,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 31431.0,
+    "solares_1_ha_o_mas": 1001.0,
+    "solares_01_a_1_ha": 7455.0,
+    "superficie_solares_ha": 3279.48,
+    "masas_superficiales": 185.0,
+    "masas_superficiales_buen_estado": 143.0,
+    "pct_masas_superficiales_buen_estado": 77.3,
+    "masas_subterraneas": 18.0,
+    "masas_subterraneas_buen_estado": 12.0,
+    "pct_masas_subterraneas_buen_estado": 66.67,
+    "masas_sin_datos_estado": 3.0
    }
   },
   {
@@ -9810,7 +10160,21 @@
     "tmax_diaria_max_c": 40.5,
     "fecha_tmax_max": "2022-07-18",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 32074.0,
+    "valor_catastral_medio_industrial_eur": 58638.88,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 30166.0,
+    "solares_1_ha_o_mas": 484.0,
+    "solares_01_a_1_ha": 5742.0,
+    "superficie_solares_ha": 2827.4,
+    "masas_superficiales": 84.0,
+    "masas_superficiales_buen_estado": 65.0,
+    "pct_masas_superficiales_buen_estado": 77.38,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 10.0,
+    "pct_masas_subterraneas_buen_estado": 62.5,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -10049,7 +10413,21 @@
     "tmax_diaria_max_c": 40.9,
     "fecha_tmax_max": "2022-07-13",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 33592.0,
+    "valor_catastral_medio_industrial_eur": 28319.17,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 101986.0,
+    "solares_1_ha_o_mas": 2894.0,
+    "solares_01_a_1_ha": 35282.0,
+    "superficie_solares_ha": 10197.4,
+    "masas_superficiales": 191.0,
+    "masas_superficiales_buen_estado": 161.0,
+    "pct_masas_superficiales_buen_estado": 84.29,
+    "masas_subterraneas": 21.0,
+    "masas_subterraneas_buen_estado": 21.0,
+    "pct_masas_subterraneas_buen_estado": 100.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -10300,7 +10678,21 @@
     "tmax_diaria_max_c": 41.4,
     "fecha_tmax_max": "2022-07-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 68863.0,
+    "valor_catastral_medio_industrial_eur": 328808.38,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 91755.0,
+    "solares_1_ha_o_mas": 5499.0,
+    "solares_01_a_1_ha": 31049.0,
+    "superficie_solares_ha": 31673.66,
+    "masas_superficiales": 91.0,
+    "masas_superficiales_buen_estado": 35.0,
+    "pct_masas_superficiales_buen_estado": 38.46,
+    "masas_subterraneas": 14.0,
+    "masas_subterraneas_buen_estado": 13.0,
+    "pct_masas_subterraneas_buen_estado": 92.86,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -10538,7 +10930,21 @@
     "tmax_diaria_max_c": 34.4,
     "fecha_tmax_max": "2023-07-19",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 23619.0,
+    "valor_catastral_medio_industrial_eur": 157442.22,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 51854.0,
+    "solares_1_ha_o_mas": 2447.0,
+    "solares_01_a_1_ha": 14984.0,
+    "superficie_solares_ha": 12309.42,
+    "masas_superficiales": 96.0,
+    "masas_superficiales_buen_estado": 54.0,
+    "pct_masas_superficiales_buen_estado": 56.25,
+    "masas_subterraneas": 39.0,
+    "masas_subterraneas_buen_estado": 23.0,
+    "pct_masas_subterraneas_buen_estado": 58.97,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -10779,7 +11185,21 @@
     "tmax_diaria_max_c": 44.4,
     "fecha_tmax_max": "2023-07-12",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 44129.0,
+    "valor_catastral_medio_industrial_eur": 102427.93,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 79513.0,
+    "solares_1_ha_o_mas": 3404.0,
+    "solares_01_a_1_ha": 25638.0,
+    "superficie_solares_ha": 18507.63,
+    "masas_superficiales": 69.0,
+    "masas_superficiales_buen_estado": 19.0,
+    "pct_masas_superficiales_buen_estado": 27.54,
+    "masas_subterraneas": 56.0,
+    "masas_subterraneas_buen_estado": 16.0,
+    "pct_masas_subterraneas_buen_estado": 28.57,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -11017,7 +11437,21 @@
     "tmax_diaria_max_c": 38.4,
     "fecha_tmax_max": "2023-08-23",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": null,
+    "valor_catastral_medio_industrial_eur": null,
+    "anio_catastro": null,
+    "solares_urbanos": null,
+    "solares_1_ha_o_mas": null,
+    "solares_01_a_1_ha": null,
+    "superficie_solares_ha": null,
+    "masas_superficiales": 110.0,
+    "masas_superficiales_buen_estado": 71.0,
+    "pct_masas_superficiales_buen_estado": 64.55,
+    "masas_subterraneas": 29.0,
+    "masas_subterraneas_buen_estado": 25.0,
+    "pct_masas_subterraneas_buen_estado": 86.21,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -11245,7 +11679,21 @@
     "tmax_diaria_max_c": 40.7,
     "fecha_tmax_max": "2023-08-22",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 24962.0,
+    "valor_catastral_medio_industrial_eur": 28993.83,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 208690.0,
+    "solares_1_ha_o_mas": 677.0,
+    "solares_01_a_1_ha": 24571.0,
+    "superficie_solares_ha": 8744.26,
+    "masas_superficiales": 136.0,
+    "masas_superficiales_buen_estado": 98.0,
+    "pct_masas_superficiales_buen_estado": 72.06,
+    "masas_subterraneas": 15.0,
+    "masas_subterraneas_buen_estado": 14.0,
+    "pct_masas_subterraneas_buen_estado": 93.33,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -11482,7 +11930,21 @@
     "tmax_diaria_max_c": 37.9,
     "fecha_tmax_max": "2022-07-17",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 32335.0,
+    "valor_catastral_medio_industrial_eur": 93064.86,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 88108.0,
+    "solares_1_ha_o_mas": 2996.0,
+    "solares_01_a_1_ha": 33910.0,
+    "superficie_solares_ha": 12047.49,
+    "masas_superficiales": 180.0,
+    "masas_superficiales_buen_estado": 149.0,
+    "pct_masas_superficiales_buen_estado": 82.78,
+    "masas_subterraneas": 18.0,
+    "masas_subterraneas_buen_estado": 18.0,
+    "pct_masas_subterraneas_buen_estado": 100.0,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -11717,7 +12179,21 @@
     "tmax_diaria_max_c": 39.3,
     "fecha_tmax_max": "2022-07-15",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 26781.0,
+    "valor_catastral_medio_industrial_eur": 35369.15,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 21248.0,
+    "solares_1_ha_o_mas": 385.0,
+    "solares_01_a_1_ha": 3885.0,
+    "superficie_solares_ha": 1999.77,
+    "masas_superficiales": 83.0,
+    "masas_superficiales_buen_estado": 29.0,
+    "pct_masas_superficiales_buen_estado": 34.94,
+    "masas_subterraneas": 17.0,
+    "masas_subterraneas_buen_estado": 10.0,
+    "pct_masas_subterraneas_buen_estado": 58.82,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -11962,7 +12438,21 @@
     "tmax_diaria_max_c": 31.4,
     "fecha_tmax_max": "2026-09-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 16810.0,
+    "valor_catastral_medio_industrial_eur": 144044.41,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 55966.0,
+    "solares_1_ha_o_mas": 1786.0,
+    "solares_01_a_1_ha": 12322.0,
+    "superficie_solares_ha": 8331.17,
+    "masas_superficiales": 18.0,
+    "masas_superficiales_buen_estado": 18.0,
+    "pct_masas_superficiales_buen_estado": 100.0,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 4.0,
+    "pct_masas_subterraneas_buen_estado": 25.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -12189,7 +12679,21 @@
     "tmax_diaria_max_c": 37.6,
     "fecha_tmax_max": "2022-07-12",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 40525.0,
+    "valor_catastral_medio_industrial_eur": 48567.11,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 260543.0,
+    "solares_1_ha_o_mas": 1192.0,
+    "solares_01_a_1_ha": 45175.0,
+    "superficie_solares_ha": 15222.35,
+    "masas_superficiales": 162.0,
+    "masas_superficiales_buen_estado": 123.0,
+    "pct_masas_superficiales_buen_estado": 75.93,
+    "masas_subterraneas": 12.0,
+    "masas_subterraneas_buen_estado": 11.0,
+    "pct_masas_subterraneas_buen_estado": 91.67,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -12422,7 +12926,21 @@
     "tmax_diaria_max_c": 41.4,
     "fecha_tmax_max": "2022-07-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 61712.0,
+    "valor_catastral_medio_industrial_eur": 20521.41,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 42735.0,
+    "solares_1_ha_o_mas": 870.0,
+    "solares_01_a_1_ha": 8081.0,
+    "superficie_solares_ha": 4491.93,
+    "masas_superficiales": 130.0,
+    "masas_superficiales_buen_estado": 45.0,
+    "pct_masas_superficiales_buen_estado": 34.62,
+    "masas_subterraneas": 11.0,
+    "masas_subterraneas_buen_estado": 8.0,
+    "pct_masas_subterraneas_buen_estado": 72.73,
+    "masas_sin_datos_estado": 1.0
    }
   },
   {
@@ -12667,7 +13185,21 @@
     "tmax_diaria_max_c": 29.8,
     "fecha_tmax_max": "2026-09-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 19426.0,
+    "valor_catastral_medio_industrial_eur": 98548.1,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 75745.0,
+    "solares_1_ha_o_mas": 996.0,
+    "solares_01_a_1_ha": 15831.0,
+    "superficie_solares_ha": 5827.16,
+    "masas_superficiales": 17.0,
+    "masas_superficiales_buen_estado": 17.0,
+    "pct_masas_superficiales_buen_estado": 100.0,
+    "masas_subterraneas": 17.0,
+    "masas_subterraneas_buen_estado": 12.0,
+    "pct_masas_subterraneas_buen_estado": 70.59,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -12894,7 +13426,21 @@
     "tmax_diaria_max_c": 36.4,
     "fecha_tmax_max": "2024-08-11",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 19845.0,
+    "valor_catastral_medio_industrial_eur": 107980.34,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 46510.0,
+    "solares_1_ha_o_mas": 832.0,
+    "solares_01_a_1_ha": 14900.0,
+    "superficie_solares_ha": 5290.73,
+    "masas_superficiales": 97.0,
+    "masas_superficiales_buen_estado": 78.0,
+    "pct_masas_superficiales_buen_estado": 80.41,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 16.0,
+    "pct_masas_subterraneas_buen_estado": 100.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -13130,7 +13676,21 @@
     "tmax_diaria_max_c": 38.5,
     "fecha_tmax_max": "2022-07-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 21519.0,
+    "valor_catastral_medio_industrial_eur": 37804.4,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 41566.0,
+    "solares_1_ha_o_mas": 707.0,
+    "solares_01_a_1_ha": 8908.0,
+    "superficie_solares_ha": 4265.91,
+    "masas_superficiales": 73.0,
+    "masas_superficiales_buen_estado": 16.0,
+    "pct_masas_superficiales_buen_estado": 21.92,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 9.0,
+    "pct_masas_subterraneas_buen_estado": 56.25,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -13362,7 +13922,21 @@
     "tmax_diaria_max_c": 45.6,
     "fecha_tmax_max": "2023-08-11",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 47154.0,
+    "valor_catastral_medio_industrial_eur": 132560.09,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 56599.0,
+    "solares_1_ha_o_mas": 1453.0,
+    "solares_01_a_1_ha": 10012.0,
+    "superficie_solares_ha": 7815.05,
+    "masas_superficiales": 138.0,
+    "masas_superficiales_buen_estado": 64.0,
+    "pct_masas_superficiales_buen_estado": 46.38,
+    "masas_subterraneas": 23.0,
+    "masas_subterraneas_buen_estado": 5.0,
+    "pct_masas_subterraneas_buen_estado": 21.74,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -13597,7 +14171,21 @@
     "tmax_diaria_max_c": 36.6,
     "fecha_tmax_max": "2022-07-17",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 27302.0,
+    "valor_catastral_medio_industrial_eur": 21192.31,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 32642.0,
+    "solares_1_ha_o_mas": 329.0,
+    "solares_01_a_1_ha": 3062.0,
+    "superficie_solares_ha": 1853.01,
+    "masas_superficiales": 84.0,
+    "masas_superficiales_buen_estado": 38.0,
+    "pct_masas_superficiales_buen_estado": 45.24,
+    "masas_subterraneas": 23.0,
+    "masas_subterraneas_buen_estado": 16.0,
+    "pct_masas_subterraneas_buen_estado": 69.57,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -13833,7 +14421,21 @@
     "tmax_diaria_max_c": 36.5,
     "fecha_tmax_max": "2022-08-13",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 30361.0,
+    "valor_catastral_medio_industrial_eur": 107571.92,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 50675.0,
+    "solares_1_ha_o_mas": 1332.0,
+    "solares_01_a_1_ha": 13105.0,
+    "superficie_solares_ha": 7764.27,
+    "masas_superficiales": 91.0,
+    "masas_superficiales_buen_estado": 40.0,
+    "pct_masas_superficiales_buen_estado": 43.96,
+    "masas_subterraneas": 30.0,
+    "masas_subterraneas_buen_estado": 11.0,
+    "pct_masas_subterraneas_buen_estado": 36.67,
+    "masas_sin_datos_estado": 12.0
    }
   },
   {
@@ -14074,7 +14676,21 @@
     "tmax_diaria_max_c": 37.9,
     "fecha_tmax_max": "2021-08-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 24186.0,
+    "valor_catastral_medio_industrial_eur": 32359.52,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 21351.0,
+    "solares_1_ha_o_mas": 327.0,
+    "solares_01_a_1_ha": 2710.0,
+    "superficie_solares_ha": 1750.77,
+    "masas_superficiales": 106.0,
+    "masas_superficiales_buen_estado": 71.0,
+    "pct_masas_superficiales_buen_estado": 66.98,
+    "masas_subterraneas": 34.0,
+    "masas_subterraneas_buen_estado": 24.0,
+    "pct_masas_subterraneas_buen_estado": 70.59,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -14310,7 +14926,21 @@
     "tmax_diaria_max_c": 43.0,
     "fecha_tmax_max": "2021-08-13",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 42322.0,
+    "valor_catastral_medio_industrial_eur": 98172.4,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 93048.0,
+    "solares_1_ha_o_mas": 2369.0,
+    "solares_01_a_1_ha": 17642.0,
+    "superficie_solares_ha": 13005.99,
+    "masas_superficiales": 111.0,
+    "masas_superficiales_buen_estado": 36.0,
+    "pct_masas_superficiales_buen_estado": 32.43,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 10.0,
+    "pct_masas_subterraneas_buen_estado": 62.5,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -14551,7 +15181,21 @@
     "tmax_diaria_max_c": 43.1,
     "fecha_tmax_max": "2023-08-10",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 71333.0,
+    "valor_catastral_medio_industrial_eur": 151713.76,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 91964.0,
+    "solares_1_ha_o_mas": 1363.0,
+    "solares_01_a_1_ha": 27648.0,
+    "superficie_solares_ha": 12092.74,
+    "masas_superficiales": 146.0,
+    "masas_superficiales_buen_estado": 56.0,
+    "pct_masas_superficiales_buen_estado": 38.36,
+    "masas_subterraneas": 50.0,
+    "masas_subterraneas_buen_estado": 24.0,
+    "pct_masas_subterraneas_buen_estado": 48.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -14784,7 +15428,21 @@
     "tmax_diaria_max_c": 40.5,
     "fecha_tmax_max": "2022-07-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 25187.0,
+    "valor_catastral_medio_industrial_eur": 76787.22,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 29015.0,
+    "solares_1_ha_o_mas": 1001.0,
+    "solares_01_a_1_ha": 8709.0,
+    "superficie_solares_ha": 5157.97,
+    "masas_superficiales": 60.0,
+    "masas_superficiales_buen_estado": 10.0,
+    "pct_masas_superficiales_buen_estado": 16.67,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 6.0,
+    "pct_masas_subterraneas_buen_estado": 37.5,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -15015,7 +15673,21 @@
     "tmax_diaria_max_c": 35.4,
     "fecha_tmax_max": "2024-08-11",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": null,
+    "valor_catastral_medio_industrial_eur": null,
+    "anio_catastro": null,
+    "solares_urbanos": null,
+    "solares_1_ha_o_mas": null,
+    "solares_01_a_1_ha": null,
+    "superficie_solares_ha": null,
+    "masas_superficiales": 57.0,
+    "masas_superficiales_buen_estado": 32.0,
+    "pct_masas_superficiales_buen_estado": 56.14,
+    "masas_subterraneas": 16.0,
+    "masas_subterraneas_buen_estado": 14.0,
+    "pct_masas_subterraneas_buen_estado": 87.5,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -15248,7 +15920,21 @@
     "tmax_diaria_max_c": 40.9,
     "fecha_tmax_max": "2022-07-14",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 46077.0,
+    "valor_catastral_medio_industrial_eur": 17986.27,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 53829.0,
+    "solares_1_ha_o_mas": 417.0,
+    "solares_01_a_1_ha": 7671.0,
+    "superficie_solares_ha": 3333.1,
+    "masas_superficiales": 112.0,
+    "masas_superficiales_buen_estado": 37.0,
+    "pct_masas_superficiales_buen_estado": 33.04,
+    "masas_subterraneas": 20.0,
+    "masas_subterraneas_buen_estado": 14.0,
+    "pct_masas_subterraneas_buen_estado": 70.0,
+    "masas_sin_datos_estado": 3.0
    }
   },
   {
@@ -15481,7 +16167,21 @@
     "tmax_diaria_max_c": 43.6,
     "fecha_tmax_max": "2015-07-07",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 44026.0,
+    "valor_catastral_medio_industrial_eur": 105187.19,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 36578.0,
+    "solares_1_ha_o_mas": 1639.0,
+    "solares_01_a_1_ha": 10022.0,
+    "superficie_solares_ha": 8063.34,
+    "masas_superficiales": 112.0,
+    "masas_superficiales_buen_estado": 40.0,
+    "pct_masas_superficiales_buen_estado": 35.71,
+    "masas_subterraneas": 27.0,
+    "masas_subterraneas_buen_estado": 10.0,
+    "pct_masas_subterraneas_buen_estado": 37.04,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -15733,7 +16433,21 @@
     "tmax_diaria_max_c": 36.4,
     "fecha_tmax_max": "2022-07-25",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 615.0,
+    "valor_catastral_medio_industrial_eur": 117224.67,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 720.0,
+    "solares_1_ha_o_mas": 34.0,
+    "solares_01_a_1_ha": 142.0,
+    "superficie_solares_ha": 118.23,
+    "masas_superficiales": 3.0,
+    "masas_superficiales_buen_estado": 2.0,
+    "pct_masas_superficiales_buen_estado": 66.67,
+    "masas_subterraneas": 1.0,
+    "masas_subterraneas_buen_estado": 1.0,
+    "pct_masas_subterraneas_buen_estado": 100.0,
+    "masas_sin_datos_estado": 0.0
    }
   },
   {
@@ -15976,7 +16690,21 @@
     "tmax_diaria_max_c": 36.1,
     "fecha_tmax_max": "2025-08-18",
     "tmax_desde": "2015-01-01",
-    "tmax_hasta": "2026-11-10"
+    "tmax_hasta": "2026-11-10",
+    "inmuebles_industriales": 845.0,
+    "valor_catastral_medio_industrial_eur": 145921.56,
+    "anio_catastro": 2026.0,
+    "solares_urbanos": 633.0,
+    "solares_1_ha_o_mas": 23.0,
+    "solares_01_a_1_ha": 108.0,
+    "superficie_solares_ha": 90.35,
+    "masas_superficiales": 4.0,
+    "masas_superficiales_buen_estado": 3.0,
+    "pct_masas_superficiales_buen_estado": 75.0,
+    "masas_subterraneas": 3.0,
+    "masas_subterraneas_buen_estado": 1.0,
+    "pct_masas_subterraneas_buen_estado": 33.33,
+    "masas_sin_datos_estado": 0.0
    }
   }
  ]
