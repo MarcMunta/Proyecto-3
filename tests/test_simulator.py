@@ -145,3 +145,14 @@ def test_cpd_params_valores_por_defecto():
     assert p.pue == 1.3
     assert p.tipo_refrigeracion == "aire"
     assert math.isclose(p.pct_renovable, 0.8)
+
+def test_dimensionado_racks_y_sala():
+    """racks = ⌈potencia TI ÷ densidad⌉ y sala = racks × m² por rack (supuestos de config/settings.yaml)."""
+    from cpd.simulator import dimensionado
+
+    d = dimensionado(50, 7.5, 3.0)
+    assert d["racks"] == 6667  # ⌈50.000 kW ÷ 7,5 kW⌉
+    assert d["superficie_sala_m2"] == 6667 * 3.0
+    assert dimensionado(300, 120, 3.0)["racks"] == 2500
+    with pytest.raises(ValueError):
+        dimensionado(50, 0, 3.0)

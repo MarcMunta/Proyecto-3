@@ -54,7 +54,21 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
           {tipo.personal != null && <div><dt>Personal fijo</dt><dd>{num(tipo.personal)} personas</dd></div>}
           {tipo.trabajadores_obra_pico != null && <div><dt>Obra (pico)</dt><dd>{num(tipo.trabajadores_obra_pico)} trabajadores</dd></div>}
           {tipo.latencia_max_ms != null && <div><dt>Latencia máxima</dt><dd>{num(tipo.latencia_max_ms)} ms</dd></div>}
+          {tipo.racks != null && tipo.densidad_kw_rack != null && (
+            <div><dt>Racks</dt><dd>{num(tipo.racks)}<span className="h-nota">a {num(tipo.densidad_kw_rack, 1)} kW por rack</span></dd></div>
+          )}
+          {tipo.superficie_sala_m2 != null && tipo.m2_sala_por_rack != null && (
+            <div><dt>Sala de TI</dt><dd>{num(tipo.superficie_sala_m2)} m²<span className="h-nota">{num(tipo.m2_sala_por_rack, 1)} m² por rack con pasillos</span></dd></div>
+          )}
         </dl>
+        {tipo.racks != null && (
+          <p className="dato-linea">
+            Racks = potencia de TI ÷ potencia media por rack ({tipo.densidad_kw_rack != null && tipo.densidad_kw_rack >= 50
+              ? "rack de IA de unos 120 kW, documentación de NVIDIA DGX GB200"
+              : "media de 7,5 kW, Uptime Institute 2025"}); sala = racks × m² por rack (supuesto a calibrar). El número de
+            servidores, el almacenamiento, la capacidad de proceso y el tráfico dependen del hardware del cliente y no se estiman.
+          </p>
+        )}
         <h4 className="datos-h4">Cómo se ordena</h4>
         <p className="dato-linea">
           {tipo.peso_demanda

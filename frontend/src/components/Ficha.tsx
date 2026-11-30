@@ -8,6 +8,7 @@ import { diaHora, mesLegible, millones, num, pct } from "../format";
 import { COLOR_CLASE, nombreClaseDe } from "../model/colores";
 import { UMBRAL_FREE_COOLING_C, recalcularConPrecio } from "../model/finanzas";
 import { BloqueManoObra, SelectorTipo } from "./TipoCpd";
+import { BloqueTerritorio } from "./BloqueTerritorio";
 import { Flap } from "./Flap";
 import { IconoClase } from "./IconoClase";
 import { Barra, Comparativa, Flecha, GraficoPrecio, Vivo, type ItemComparativa } from "./Piezas";
@@ -429,6 +430,7 @@ export function Ficha(p: Props) {
           </section>
 
           <BloqueManoObra d={d} tipo={tipoInfo} />
+          <BloqueTerritorio d={d} />
 
           {(d.motivos.length > 0 || d.score != null || d.filtros_totales != null || d.filtros_evaluados != null ||
             d.cobertura_score_pct != null || (d.filtros_pendientes?.length ?? 0) > 0) && (
@@ -812,6 +814,10 @@ function BloqueClima({
           {d.temp_media_anual_c != null && (
             <p className="dato-linea">
               Temperatura media anual <strong>{num(d.temp_media_anual_c, 1)} °C</strong> (la que usa el PUE)
+              {d.territorio?.tmax_diaria_max_c != null && (
+                <> · máxima diaria más alta <strong>{num(d.territorio.tmax_diaria_max_c, 1)} °C</strong>
+                  {d.territorio.fecha_tmax_max && ` (${d.territorio.fecha_tmax_max}; NASA POWER desde ${d.territorio.tmax_desde?.slice(0, 4) ?? "—"}, celda de la capital)`}</>
+              )}
               {temperatura?.mediaPrevista != null && (
                 <>
                   {" "}

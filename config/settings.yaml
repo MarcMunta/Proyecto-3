@@ -76,6 +76,9 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
   # Alquiler: el edge es minorista (CBRE: 180-215 US$/kW/mes para 250-500 kW en Londres; se toma el mínimo, ≈155 €);
   # el resto es mayorista, sin precio abierto de Madrid: el mínimo (a 5 €) con el que Madrid tiene VAN > 0.
   # Cambian además la potencia, la latencia exigida, el personal, los obreros de la obra, los pesos y los modelos.
+  # Dimensionado (D1, D3): racks = potencia TI ÷ densidad por rack; sala = racks × m² por rack. Supuesto a calibrar:
+  # unos 3 m² de sala por rack con los pasillos (ejemplo de la calculadora de diseño de AKCP: 1.000 racks en ~3.000 m²).
+  m2_sala_por_rack: 3.0
   por_defecto: colocation      # debe coincidir con cpd_por_defecto (mismas cifras que el mapa sin elegir tipo)
   tipos:
     edge:
@@ -85,6 +88,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       inversion_eur: 43500000          # 8,7 M€/MW (T&T Madrid); sin dato abierto de sobrecoste por tamaño pequeño
       personal: 15
       latencia_max_ms: 5
+      densidad_kw_rack: 7.5            # media por rack sin atípicos, Uptime Institute Global Data Center Survey 2025
       precio_venta_eur_kw_mes: 155     # minorista: CBRE 180 US$/kW/mes (mínimo del rango 250-500 kW, Londres) ≈ 155 €
       trabajadores_obra_pico: 150      # obreros en el pico de la obra (a calibrar)
       peso_demanda: 0.7               # demanda (población) en la idoneidad, calibrado con los CPD existentes
@@ -98,6 +102,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       inversion_eur: 435000000         # 8,7 M€/MW (T&T Madrid); alquiler = precios.precio_venta_eur_kw_mes (125)
       personal: 60
       latencia_max_ms: 10
+      densidad_kw_rack: 7.5            # media por rack sin atípicos, Uptime Institute Global Data Center Survey 2025
       trabajadores_obra_pico: 600
       peso_demanda: 0.7               # demanda (población) en la idoneidad, calibrado con los CPD existentes
       peso_red_otorgada: 0.0          # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
@@ -110,6 +115,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       inversion_eur: 1305000000        # 8,7 M€/MW (T&T Madrid)
       personal: 120
       latencia_max_ms: 30
+      densidad_kw_rack: 7.5            # Uptime 2025 (sin dato abierto propio de hiperescala: supuesto a calibrar)
       precio_venta_eur_kw_mes: 125     # mayorista calibrado: equilibrio de Madrid 122,1 €/kW/mes, a 5 € hacia arriba
       trabajadores_obra_pico: 1500
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía
@@ -123,6 +129,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       inversion_eur: 2830000000        # 8,7 M€/MW × 1,085 (refrigeración líquida, T&T +7-10 %); sin las GPU, que pone el cliente
       personal: 200
       latencia_max_ms: 50
+      densidad_kw_rack: 120            # rack NVIDIA DGX GB200 NVL72: unos 120 kW (documentación de NVIDIA)
       precio_venta_eur_kw_mes: 135     # mayorista calibrado: equilibrio de Madrid 130,1 €/kW/mes, a 5 € hacia arriba
       trabajadores_obra_pico: 3000
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía

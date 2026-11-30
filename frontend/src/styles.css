@@ -1149,6 +1149,7 @@ kbd {
   color: var(--texto-2);
 }
 
+.creditos p { margin: 0 0 0.45rem; max-width: 75ch; }
 .creditos {
   margin-top: 2.5rem;
   font-size: 0.8rem;
@@ -1570,6 +1571,92 @@ kbd {
 .modelo-operaciones div { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; align-items: baseline; }
 .modelo-operaciones dt { min-width: 5rem; font-size: 0.85rem; }
 .modelo-operaciones dd { margin: 0; }
+/* Cómo se decide: pasos numerados unidos por una hairline (el orden es información). */
+.decision-pasos { list-style: none; margin: 0; padding: 0; counter-reset: paso; display: grid; gap: 0.85rem; }
+.decision-pasos li {
+  position: relative;
+  counter-increment: paso;
+  display: grid;
+  gap: 0.2rem;
+  padding-left: 2.1rem;
+  max-width: 68ch;
+  font-size: 0.9rem;
+  color: var(--texto-2);
+}
+.decision-pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  font: 560 0.72rem var(--f-num);
+  font-stretch: 82%;
+  color: var(--texto);
+  background: var(--suelo);
+}
+.decision-pasos li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0.675rem;
+  top: 1.5rem;
+  bottom: -0.8rem;
+  width: 1px;
+  background: var(--linea);
+}
+.decision-pasos strong { color: var(--texto); font-weight: 650; }
+.decision-clases { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; color: var(--texto); }
+.decision-clases > span { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+/* Importancia (ablación): qué provincias cambian, agrupadas por transición. */
+.importancia-cambios > summary { cursor: pointer; font-size: 0.9rem; color: var(--texto); padding-block: 0.35rem; }
+.importancia-cambios > summary:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; border-radius: var(--radio); }
+.importancia-cambios ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.85rem; }
+.importancia-variante { display: block; color: var(--texto); font-size: 0.86rem; font-weight: 600; margin-bottom: 0.2rem; }
+.importancia-detalle { display: block; font-size: 0.8rem; color: var(--texto-3); }
+.ficha-calculo {
+  margin: 0.15rem 0;
+  padding-left: 0.7rem;
+  border-left: 1px solid var(--linea);
+  color: var(--texto);
+  font-size: 0.86rem;
+}
+.importancia-cambio { margin: 0.2rem 0 0; font-size: 0.82rem; color: var(--texto-2); max-width: 75ch; }
+.importancia-paso { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--texto); white-space: nowrap; }
+.importancia-paso strong { font: 560 0.8rem var(--f-num); font-stretch: 82%; }
+
+/* Ficha técnica de cada modelo. */
+.modelo-columnas-ficha { grid-template-columns: minmax(0, 1fr) 5.6rem; }
+.modelos-ayuda { margin: 0.2rem 0 0.6rem; }
+.ficha-modelo { display: grid; gap: 0.35rem; }
+.ficha-modelo .datos-h4 { margin-top: 0.75rem; color: var(--texto); }
+.ficha-pregunta { font-size: 1rem; color: var(--texto); font-weight: 600; margin: 0.2rem 0 0; }
+.ficha-nota { font-size: 0.8rem; color: var(--texto-3); }
+.ficha-modelo .datos-tabla { margin-top: 0.2rem; }
+.ficha-modelo .datos-tabla th[scope="row"] small {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--texto-3);
+  font-weight: 400;
+  margin-top: 0.1rem;
+}
+.ficha-modelo .datos-tabla td { white-space: nowrap; }
+.ficha-candidatos tr.es-elegido th[scope="row"],
+.ficha-candidatos tr.es-elegido td { font-weight: 650; }
+.ficha-candidatos tr.es-elegido th[scope="row"] small { color: var(--texto-2); font-weight: 500; }
+.ficha-candidatos th[scope="row"] small { display: block; font-size: 0.76rem; color: var(--texto-3); font-weight: 400; }
+.ficha-grupo-titulo { margin: 0.5rem 0 0; color: var(--texto); font-weight: 600; font-size: 0.86rem; }
+.ficha-evaluacion { padding-top: 0.35rem; border-top: 1px solid var(--linea); }
+.ficha-evaluacion > p:first-child { color: var(--texto); }
+@media (max-width: 560px) {
+  .decision-pasos li { padding-left: 1.85rem; }
+  .ficha-datos td:first-of-type { white-space: normal; }
+}
+
 .modelos-escenarios h3 { font-size: 1.05rem; margin-bottom: 0.7rem; }
 .modelos-escenarios summary { padding-top: 0.65rem; padding-bottom: 0.65rem; }
 .modelos-zona-cab {

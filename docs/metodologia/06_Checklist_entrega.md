@@ -23,17 +23,17 @@ Las filas marcadas con `C1`…`C5` son técnicas de las clases (ver [[Clase_2026
 | Sección | ✅ | 🟡 | ❌ | Total |
 |---|---|---|---|---|
 | A. Objetivo general | 1 | 2 | 0 | 3 |
-| B. Objetivos específicos (1-10) | 3 | 7 | 0 | 10 |
+| B. Objetivos específicos (1-10) | 5 | 5 | 0 | 10 |
 | C. Preguntas funcionales (P1-P8) | 5 | 3 | 0 | 8 |
-| D. Variables del CPD (enunciado) | 14 | 3 | 9 | 26 |
-| E. Variables del entorno territorial (enunciado) | 16 | 21 | 11 | 48 |
-| F. Entregables y evidencias | 1 | 8 | 0 | 9 |
-| G. Rúbrica (nivel 6) | 0 | 2 | 1 | 3 |
-| H. Resultados de aprendizaje (RA) | 0 | 2 | 7 | 9 |
+| D. Variables del CPD (enunciado) | 16 | 4 | 6 | 26 |
+| E. Variables del entorno territorial (enunciado) | 24 | 15 | 9 | 48 |
+| F. Entregables y evidencias | 5 | 4 | 0 | 9 |
+| G. Rúbrica (nivel 6) | 1 | 2 | 0 | 3 |
+| H. Resultados de aprendizaje (RA) | 0 | 4 | 5 | 9 |
 | I. Técnicas de clase y de calidad de datos | 65 | 13 | 13 | 91 |
-| **Total** | **105** | **61** | **41** | **207** |
+| **Total** | **122** | **52** | **33** | **207** |
 
-Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (con un script). Si se añaden filas, recalcular.
+Conteos verificados el 30/11/2026 contando las celdas de estado de cada fila (con un script). Si se añaden filas, recalcular.
 
 ---
 
@@ -49,14 +49,14 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 
 | ID | Requisito | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| B1 | Identificar y recopilar fuentes de datos relevantes | 🟡 | `docs/datos/README.md`, `docs/datos/tablas_api.md`, `src/cpd/fuentes/`; MIBGAS (gas, `src/cpd/fuentes/mibgas.py`) | | Integrar AEMET, Confederaciones Hidrográficas y CNMC o justificar sustitución (D2) |
+| B1 | Identificar y recopilar fuentes de datos relevantes | ✅ | `docs/datos/README.md`, `docs/datos/tablas_api.md`, `src/cpd/fuentes/`; MIBGAS; `docs/entrega/informe_origen_datos.md` (todas las fuentes con licencia y justificación de las sustituidas: AEMET pide clave → NASA POWER y Open-Meteo; Confederaciones Hidrográficas → boletín de embalses de MITECO, que agrega sus datos; fibra y 5G sin fichero provincial descargable localizado) | | — |
 | B2 | Diseñar procesos ETL para integrar datos heterogéneos | 🟡 | `src/ingesta/01_…04_*.py`, `src/cpd/fuentes/actualizar.py`, `src/cpd/etl/ree.py` | | Publicación versionada en src/cpd/publicar.py y prueba de rechazo en tests/test_publicar.py. |
-| B3 | Limpiar, transformar y validar los datos obtenidos | 🟡 | `src/cpd/fuentes/curado.py` (criterio NaN), `src/cpd/fuentes/calidad.py` (control de calidad de la demanda), `tests/test_datos_nuevos.py`, `tests/test_fuentes.py` | | Controles de claves, meses y cobertura por granularidad en src/cpd/fuentes/validacion.py. Queda completar el informe por fuente. |
+| B3 | Limpiar, transformar y validar los datos obtenidos | ✅ | `src/cpd/fuentes/curado.py`, `calidad.py`, `validacion.py`, tests de datos; `docs/entrega/informe_origen_datos.md` §calidad: nulos del panel por columna con su causa medida, imputación y atípicos | | — |
 | B4 | Diseñar un Data Lake y un Data Warehouse | 🟡 | `data/raw/`, `data/almacen/p3_cpd.duckdb`, `src/cpd/almacen.py` | | Vistas por CCAA, cuenca y ámbito nacional en src/cpd/almacen.py. Documento docs/datos/almacenamiento.md. |
 | B5 | Realizar análisis exploratorio de datos | 🟡 | `docs/analisis/eda_panel.md`, `src/cpd/modelos/eda.py` (histogramas, box plots, series, barras, dispersión, correlaciones, pair plot; `python -m cpd.modelos`) | | Notebook `notebooks/01_eda_panel.ipynb` que llame a `cpd.modelos.eda` (la fase 4 lo pide) |
 | B6 | Detectar correlaciones entre variables territoriales y la viabilidad | ✅ | `docs/analisis/eda_panel.md`, `src/cpd/modelos/eda.py` §5: Pearson y Spearman frente a nº de CPD, score y VAN simulados | | — |
-| B7 | Construir modelos predictivos mediante Machine Learning | ✅ | `docs/modelos/demanda_ccaa.md`, `src/cpd/modelos/demanda.py`; `docs/modelos/prob_cpd.md`, `src/cpd/modelos/prob_cpd.py`; `docs/analisis/metricas.md` ; 18/11/2026: PIB provincial y población + renta probados y descartados (bajan el acierto con umbral a 84,6 %); la población con **target encoding de la comunidad** mejora todo (log-loss 0,316, ROC-AUC 0,925, acierto 92,3 %) y es el nuevo elegido | | Validación geográfica de presencia de CPD y diagnóstico por horizonte en src/cpd/modelos/. |
-| B8 | Diseñar un simulador capaz de evaluar distintos escenarios | 🟡 | `src/cpd/simulator.py`, `scoring.preparar_escenario`, `app/streamlit_app.py` | | Estado técnico pendiente, auditoría de filtros y punto de equilibrio. Queda ampliar escenarios reales con datos de emplazamiento. |
+| B7 | Construir modelos predictivos mediante Machine Learning | ✅ | `docs/modelos/demanda_ccaa.md`, `src/cpd/modelos/demanda.py`; `docs/modelos/prob_cpd.md`, `src/cpd/modelos/prob_cpd.py`; `docs/analisis/metricas.md` ; 18/11/2026: PIB provincial y población + renta probados y descartados (bajan el acierto con umbral a 84,6 %); la población con **target encoding de la comunidad** daba log-loss 0,316 y ROC-AUC 0,925 sin dejar fuera comunidades enteras; 30/11/2026, con la validación geográfica estricta (una comunidad completa fuera en cada pliegue, desde el 24/11) el elegido por log-loss es la logística con población y población² (log-loss 0,404, ROC-AUC 0,842, acierto 84,6 %: no llega al 85 %, orientativo, no cambia la clase del mapa) | | Validación geográfica de presencia de CPD y diagnóstico por horizonte en src/cpd/modelos/. |
+| B8 | Diseñar un simulador capaz de evaluar distintos escenarios | 🟡 | `src/cpd/simulator.py`, `scoring.preparar_escenario`, `app/streamlit_app.py`; 30/11/2026: ablación por modelo y tipo de CPD (`simular_provincias.importancia_tipo`, `comparar_clases`): repite el mapa sin cada modelo o con el precio previsto y cuenta las provincias que cambian de clase (colocation: cobertura renovable 6, PUE según el clima 6, demanda de clientes 34, precio previsto 49 de 52), panel «Modelos» del mapa | | Estado técnico pendiente, auditoría de filtros y punto de equilibrio. Queda ampliar escenarios reales con datos de emplazamiento. |
 | B9 | Crear dashboards interactivos para la toma de decisiones | 🟡 | `app/streamlit_app.py` (6 pestañas), `frontend/` (mapa, con selector de tipo de CPD, mano de obra en la ficha y modo daltónico) | | Panel derecho con dictamen, finanzas y modelos de la zona. Catálogo de 25 evaluaciones en el mismo panel. Queda validar con un usuario. |
 | B10 | Elaborar predicciones de evolución futura mediante series temporales | ✅ | `docs/analisis/previsiones_1_anio.md`, `src/cpd/modelos/anual.py` (previsión a 1 año de la demanda, el precio, las reservas de agua, la temperatura por provincia y el % renovable por comunidad, backtesting con 24 orígenes, ETS, ML y combinación); `docs/modelos/demanda_ccaa.md`, `docs/modelos/precio_luz.md`; control de acierto D8 (`data/curated/modelos/control_acierto.csv`) | | Cada serie muestra su alcance territorial junto a la salida de la zona. Al desplegar se ven la validación, prueba y fórmulas generales. La fila del precio muestra los dos aciertos retrospectivos. |
 
@@ -71,19 +71,19 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 | P5 | ¿Cómo evolucionará la demanda eléctrica en los próximos 10 años? | ✅ | `src/cpd/modelos/largo_plazo.py`, `docs/analisis/previsiones_1_anio.md` §10 años (backtesting 2012-2025, acierto 97,3 %, intervalo 10-90 %) ; escenarios con la red otorgada (18.535 MW) y en trámite (23.500 MW) de REE sobre la tendencial (`src/cpd/modelos/escenarios.py`, figura 19): 2035 entre 244 TWh (tendencial) y 374 TWh (100 % de lo otorgado); Aragón tiene otorgado el 243 % de su demanda | | Calibrar la realización de lo otorgado (sin dato abierto) |
 | P6 | ¿Cuál será el coste operativo esperado? | ✅ | `simulator.opex_eur`, `desglose_opex`; `tests/test_simulator.py`; precio de la luz previsto y su rango en `docs/modelos/precio_luz.md`; temperatura media por provincia a 1 año (la que usa el PUE; acierto 92,8-93,8 %, error de la media anual 0,5 °C) en `docs/analisis/previsiones_1_anio.md` | | Calibrar precios en `config/settings.yaml` y documentar |
 | P7 | ¿Cuál será el retorno de inversión estimado? | ✅ | `simulator.van`, `roi`, `payback_anos`; tests; sensibilidad del VAN al precio de la luz en la ficha del mapa (`frontend/scripts/simular_provincias.py`) | | Sensibilidad del VAN y precio de equilibrio en mapa y Streamlit. Documentar supuestos comerciales. |
-| P8 | ¿Qué zonas presentan menor riesgo regulatorio o ambiental? | 🟡 | `scoring.aplicar_filtros` (Natura 2000, inundación, sísmico); peligrosidad sísmica oficial (NCSE-02) por provincia en el filtro y el score; modelo de riesgo sísmico anual (`src/cpd/modelos/sismico.py`, no cumple, no se usa) | | Verificar la fuente de zonas inundables |
+| P8 | ¿Qué zonas presentan menor riesgo regulatorio o ambiental? | 🟡 | `scoring.aplicar_filtros` (Natura 2000, inundación, sísmico); NCSE-02 por provincia; modelo sísmico (no se usa); `docs/entrega/informe_origen_datos.md`: la zona inundable solo tiene valores en la demo; la fuente oficial es el SNCZI de MITECO (uso libre con cita, cubre solo parte de los cauces) | | Integrar el SNCZI por emplazamiento (no aplica a escala provincial) |
 
 ## D. Variables del CPD (enunciado, p. 2-4)
 
 | ID | Variable | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| D1 | Superficie construida (m²) | ❌ | — | | Añadir a `CPDParams` y al cálculo de ocupación |
-| D2 | Número de salas técnicas | ❌ | — | | Añadir a `CPDParams` |
-| D3 | Número de racks | ❌ | — | | Añadir a `CPDParams` |
-| D4 | Número de servidores | ❌ | — | | Añadir a `CPDParams` |
+| D1 | Superficie construida (m²) | 🟡 | `simulator.dimensionado`: sala de TI = racks × 3 m² por rack con pasillos (supuesto, ejemplo de AKCP); en «Qué tiene en cuenta» (colocation: 20.001 m²) | | Superficie construida total: depende del proyecto de arquitectura |
+| D2 | Número de salas técnicas | ❌ | — | | Depende del hardware y del diseño del cliente: no se estima para no inventar (se dice en «Qué tiene en cuenta») |
+| D3 | Número de racks | ✅ | `simulator.dimensionado`: racks = potencia TI ÷ kW por rack (7,5 kW, Uptime Institute 2025; IA 120 kW, NVIDIA DGX GB200); `config/settings.yaml` (`densidad_kw_rack`); colocation 6.667 racks; `tests/test_simulator.py` | | — |
+| D4 | Número de servidores | ❌ | — | | Depende del hardware y del diseño del cliente: no se estima para no inventar (se dice en «Qué tiene en cuenta») |
 | D5 | Potencia TI instalada (MW) | ✅ | `simulator.CPDParams.potencia_ti_mw`; tipos de CPD con 5, 50 y 150 MW (D26) | | — |
-| D6 | Capacidad de almacenamiento (PB) | ❌ | — | | Añadir a `CPDParams` |
-| D7 | Capacidad de proceso (TFLOPS) | ❌ | — | | Añadir a `CPDParams` |
+| D6 | Capacidad de almacenamiento (PB) | ❌ | — | | Depende del hardware y del diseño del cliente: no se estima para no inventar (se dice en «Qué tiene en cuenta») |
+| D7 | Capacidad de proceso (TFLOPS) | ❌ | — | | Depende del hardware y del diseño del cliente: no se estima para no inventar (se dice en «Qué tiene en cuenta») |
 | D8 | Nivel de redundancia (Tier I-IV) | 🟡 | `CPDParams.tier` (solo informativo) | | Usar el tier en un cálculo o en un filtro |
 | D9 | Consumo anual previsto (MWh) | ✅ | `simulator.consumo_anual_mwh` | | — |
 | D10 | Potencia máxima demandada | ✅ | `simulator.potencia_total_mw` | | — |
@@ -94,9 +94,9 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 | D15 | Litros/día para refrigeración | ✅ | `simulator.agua_l_dia` | | — |
 | D16 | Tipo de refrigeración (aire, evaporativa, adiabática, inmersión líquida) | ✅ | `CPDParams.tipo_refrigeracion` | | Convertir en `enum` (I9) |
 | D17 | WUE | ✅ | `CPDParams.wue_l_kwh` | | — |
-| D18 | Tráfico medio esperado (Gbps) | ❌ | — | | Añadir a `CPDParams` |
-| D19 | Tráfico pico esperado | ❌ | — | | Añadir a `CPDParams` |
-| D20 | Número de operadores requeridos | ❌ | — | | Añadir a `CPDParams` |
+| D18 | Tráfico medio esperado (Gbps) | ❌ | — | | Depende del hardware y del diseño del cliente: no se estima para no inventar (se dice en «Qué tiene en cuenta») |
+| D19 | Tráfico pico esperado | ❌ | — | | Depende del hardware y del diseño del cliente: no se estima para no inventar (se dice en «Qué tiene en cuenta») |
+| D20 | Número de operadores requeridos | ✅ | Personal fijo por tipo de CPD (`config/settings.yaml`, `personal`: 15, 60, 120 y 200), en «Qué tiene en cuenta» y en el OPEX | | Supuesto a calibrar |
 | D21 | Latencia máxima admisible | ✅ | `CPDParams.latencia_max_ms`, `simulator.latencia_rtt_ms`, filtro | | — |
 | D22 | Inversión inicial | ✅ | `CPDParams.inversion_eur` | | — |
 | D23 | Costes operativos esperados | ✅ | `simulator.opex_eur` | | — |
@@ -112,9 +112,9 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 | ID | Variable | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
 | E1 | Población | ✅ | `panel`: `poblacion` | | — |
-| E2 | Densidad de población | 🟡 | Municipal en `data/raw/municipios/` (GISCO); no en el panel | | Añadir densidad provincial |
-| E3 | Evolución demográfica | 🟡 | Serie de `poblacion` en el panel | | Calcular tasa de variación anual |
-| E4 | Tasa de envejecimiento | 🟡 | `data/raw/demografia/ine_adrh_demograficos_30832.csv` (sin integrar) | | Integrar en el panel |
+| E2 | Densidad de población | ✅ | Densidad provincial (hab/km²) = población INE ÷ superficie (suma de municipios GISCO LAU 2024): `src/cpd/fuentes/indicadores_provincia.py` (`data/curated/tablas/indicadores_provincia.csv`, `tests/test_indicadores_provincia.py`), bloque «Población y territorio» de la ficha | | — |
+| E3 | Evolución demográfica | ✅ | Variación de la población en 1 y en 10 años (INE): `src/cpd/fuentes/indicadores_provincia.py` (`data/curated/tablas/indicadores_provincia.csv`, `tests/test_indicadores_provincia.py`), bloque «Población y territorio» de la ficha | | — |
+| E4 | Tasa de envejecimiento | ✅ | % de 65 años o más y edad media por provincia, ponderados por la población municipal (INE ADRH, tabla 30832; 2015-2024): `src/cpd/fuentes/indicadores_provincia.py` (`data/curated/tablas/indicadores_provincia.csv`, `tests/test_indicadores_provincia.py`), bloque «Población y territorio» de la ficha | | — |
 | E5 | Tasa de desempleo | 🟡 | `paro_registrado`, `paro_por_1000_hab`; paro por sector (construcción, industria, servicios; media de 12 meses) en `cpd.fuentes.mano_obra` y `data/curated/tablas/mano_obra.csv` (no es tasa de paro sobre activos) | | Documentar la diferencia o calcular la tasa |
 | E6 | Nivel educativo | ✅ | `cpd.fuentes.mano_obra.estudios_superiores`: población de 15 años o más con educación superior por provincia (INE, Censo, último año 2024; tablas 66620 y 66623) en `mano_obra.csv`; entra en el bloque de talento del score (`pct_estudios_superiores`) y en la ficha del mapa; `tests/test_mano_obra.py` | | — |
 | E48 | Mano de obra disponible para construir y operar (recomendación) | ✅ | `cpd.fuentes.mano_obra` (SEPE: paro en construcción, industria y servicios por provincia; INE: estudios superiores), paso `mano_obra` de `actualizar`; cobertura de la obra = parados de construcción e industria / obreros en el pico de cada tipo, con aviso en los motivos si es < 1 (p. ej. Soria con hiperescala: 417 frente a 1.500); bloque «Mano de obra» de la ficha | | Calibrar los obreros por tipo de CPD |
@@ -126,7 +126,7 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 | E7 | Producción eléctrica disponible | 🟡 | `generacion_total_ccaa_mwh` (CCAA, no provincia); generación de España por tecnología (`generacion_nacional_detalle`, eólica, solar, hidráulica, nuclear, ciclo combinado, carbón) y su previsión a 1 año (`gas_tiempo.py`, inestable); generación renovable prevista a 1 año por comunidad (mes a mes 86,2 % y total de 12 meses 92,3-93,5 %, con la suma de tecnologías y la hidráulica desde los embalses) | | Documentar nivel CCAA |
 | E8 | Consumo eléctrico municipal | 🟡 | `demanda_ccaa_mwh` (CCAA); sin dato municipal abierto (ver `docs/datos/README.md`) | | Documentar la limitación |
 | E9 | Capacidad de la red | 🟡 | `nudos_acceso_ccaa`, `capacidad_demanda_rdt_disponible_mw`; por provincia con `src/cpd/fuentes/red_provincia.py` (`tests/test_red_provincia.py`) | | 12 % de nudos sin provincia (sobre todo Canarias): usan el dato de su comunidad |
-| E10 | Subestaciones cercanas | 🟡 | `subestaciones_220_400kv`, `subestaciones_400kv` (OSM) | | Distancia a la subestación más cercana, no solo conteo |
+| E10 | Subestaciones cercanas | ✅ | Conteo de 220/400 kV (OSM) y distancia desde la capital a la subestación de 220-400 kV y de 400 kV más cercanas, solo en España (las islas, Ceuta y Melilla con las suyas): `src/cpd/fuentes/indicadores_provincia.py` (`data/curated/tablas/indicadores_provincia.csv`, `tests/test_indicadores_provincia.py`), bloque «Población y territorio» de la ficha | | Distancia desde el emplazamiento, no desde la capital |
 | E11 | Capacidad de transporte | 🟡 | `capacidad_demanda_rdt_disponible_mw` | | Aclarar si es transporte o acceso |
 | E12 | Porcentaje de renovables | ✅ | `pct_renovable_ccaa`; previsión a 1 año por comunidad en `docs/analisis/previsiones_1_anio.md` (% medio de 12 meses: acierto 89,4-92,2 %; mes a mes 84,8 %, orientativo) | | Mejorar el mes a mes (viento, lluvia y sol del mes no se pueden prever a 1 año) |
 
@@ -139,14 +139,14 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 | E15 | Embalses cercanos | 🟡 | Reserva por ámbito hidrográfico (MITECO) | | Asociar embalse al municipio o provincia |
 | E16 | Estrés hídrico | ✅ | `estres_hidrico_wri_0_1` (WRI Aqueduct) | | — |
 | E17 | Sequías históricas | 🟡 | `indice_sequia_12m` (suma de 12 meses, no índice oficial) | | Documentar que no es SPI oficial |
-| E18 | Calidad del agua | ❌ | — | | Buscar fuente (CCHH, MITECO) |
+| E18 | Calidad del agua | ✅ | % de masas de agua en buen estado global por provincia (superficiales y subterráneas), planes hidrológicos 2022-2027. MITECO, WFS oficial (CC BY 4.0), `cpd.fuentes.masas_agua`; cada masa cuenta en todas las provincias que toca. Ficha de provincia, bloque «Población y territorio». Tests: `tests/test_masas_agua.py` | | Dato, no entra en el score. La calidad del agua de consumo (SINAC) sigue sin dato por provincia: solicitud 6 enviada a Sanidad el 30/11/2026 (`docs/entrega/propuestas_datos.md`) |
 
 ### E.4 Climatología (fuentes: AEMET en el enunciado; NASA POWER y Open-Meteo en el repo)
 
 | ID | Variable | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| E19 | Temperatura media anual | 🟡 | `tmedia_mes_c` (mensual); media de los últimos 12 meses y de los 12 previstos por provincia en `data/curated/modelos/previsiones_1_anio.json` (`temperatura`) | | Añadir la media anual al panel provincial |
-| E20 | Temperatura máxima histórica | 🟡 | `tmax_media_c` (media de máximas, no máximo histórico) | | Añadir máximo histórico |
+| E19 | Temperatura media anual | ✅ | `tmedia_mes_c` (mensual); media de los últimos 12 meses y de los 12 previstos por provincia en `data/curated/modelos/previsiones_1_anio.json` (`temperatura`); `temp_media_anual_c` en `provincias_simuladas.json` y en la ficha del mapa («Clima y agua»: temperatura media anual, la que usa el PUE) | | — |
+| E20 | Temperatura máxima histórica | ✅ | `tmax_media_c` y máxima diaria más alta de la serie diaria de NASA POWER (2015-2026) con su fecha, en «Clima y agua»: `src/cpd/fuentes/indicadores_provincia.py` (`data/curated/tablas/indicadores_provincia.csv`, `tests/test_indicadores_provincia.py`), bloque «Población y territorio» de la ficha | | No es el récord de una estación: la celda de NASA POWER suaviza los extremos |
 | E21 | Humedad relativa | ✅ | `humedad_relativa_media_pct` | | — |
 | E22 | Número de días de calor extremo | ✅ | `dias_mas_35c` (umbral 35 °C) | | Justificar el umbral de "extremo" |
 | E23 | Velocidad media del viento | ✅ | `viento_medio_kmh` | | — |
@@ -156,11 +156,11 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 
 | ID | Variable | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| E25 | Cobertura de fibra óptica | ❌ | — | | Buscar fuente CNMC |
+| E25 | Cobertura de fibra óptica | ❌ | — | | Solo cifras nacionales (SETELECO 2025: FTTH 95,92 %); los Excel provinciales de datos.gob.es están caídos. Solicitud 4 en `docs/entrega/propuestas_datos.md` |
 | E26 | Troncales de comunicaciones | ❌ | — | | Buscar fuente (OSM, Secretaría de Estado) |
 | E27 | Puntos neutros de Internet | 🟡 | `n_ixp`, `distancia_ixp_km` (PeeringDB) | | Documentar fuente alternativa |
 | E28 | Distancia a nodos principales | 🟡 | `distancia_ixp_km` (IXP más cercano) y `distancia_hubs_ixp_km` (al más lejano de los dos grandes nodos: las provincias con más IXP en PeeringDB, hoy Madrid y Barcelona), en el bloque de conectividad del score | | Rutas reales de fibra (hoy, línea recta × 1,5) |
-| E29 | Cobertura 5G | ❌ | — | | Buscar fuente CNMC |
+| E29 | Cobertura 5G | ❌ | — | | Solo cifras nacionales (SETELECO 2025: 5G 99,27 %). Solicitud 4 en `docs/entrega/propuestas_datos.md` |
 
 ### E.6 Transporte y logística (fuentes: OSM u otras)
 
@@ -175,18 +175,18 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 
 | ID | Variable | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| E34 | Precio del suelo industrial | 🟡 | `precio_suelo_urbano_eur_m2` (Ministerio de Transportes, «Precios de suelo», tabla 4; mediana de 4 trimestres; `src/cpd/fuentes/suelo.py`), en el bloque de suelo del score | | Es suelo urbano, no industrial: por eso no entra en el CAPEX. Buscar precio industrial abierto |
-| E35 | Disponibilidad de parcelas | ❌ | — | | Buscar fuente |
-| E36 | Calificación urbanística | ❌ | — | | Buscar fuente (planeamiento municipal) |
-| E37 | Riesgos de inundación | 🟡 | Filtro "zona inundable" en `README.md` (fuente por verificar) | | Confirmar fuente y añadir a panel |
+| E34 | Precio del suelo industrial | 🟡 | `precio_suelo_urbano_eur_m2` (Transportes) en el score; además, inmuebles de uso industrial y su valor catastral medio por provincia. Catastro, estadística por municipio de 2026 (`URBANA2026.xls` y `PARCELAS2026.xls`, datos a 31/12/2025) agregada en `cpd.fuentes.indicadores_provincia.catastro_suelo`; bloque «Población y territorio» de la ficha; `tests/test_indicadores_provincia.py` | | El valor catastral no es precio de mercado por m²: no hay precio de suelo industrial abierto |
+| E35 | Disponibilidad de parcelas | ✅ | Solares urbanos sin edificar por provincia: de 1 ha o más, de 0,1 a 1 ha y superficie total (ha). Catastro, estadística por municipio de 2026 (`URBANA2026.xls` y `PARCELAS2026.xls`, datos a 31/12/2025) agregada en `cpd.fuentes.indicadores_provincia.catastro_suelo`; bloque «Población y territorio» de la ficha; `tests/test_indicadores_provincia.py` | | Son solares urbanos de cualquier uso (no solo industrial); sin País Vasco ni Navarra (catastro foral) |
+| E36 | Calificación urbanística | ❌ | — | | SIU del Ministerio de Vivienda con la descarga caída: solicitud 5 en `docs/entrega/propuestas_datos.md` |
+| E37 | Riesgos de inundación | 🟡 | Filtro «zona inundable» en `scoring.py`; solo con valores en la demo; fuente oficial verificada: SNCZI de MITECO (`docs/entrega/informe_origen_datos.md`) | | Integrar el SNCZI por emplazamiento |
 | E38 | Riesgo sísmico | ✅ | `aceleracion_sismica_capital_g`, `aceleracion_sismica_max_g`, `municipios_ab_008_o_mas` (norma NCSE-02, BOE, anejo 1; `src/cpd/fuentes/norma_sismica.py`) en el filtro de 0,16 g y el bloque de riesgos; `n_terremotos`, `magnitud_max`, `n_terremotos_m3_plus` (EMSC) | | Mapa del IGN 2015 si se publica por municipio |
 
 ### E.8 Impacto socioeconómico (enunciado, p. 7)
 
 | ID | Variable | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| E39 | Empleo generado | ✅ | `src/cpd/modelos/socioeconomico.py`: modelo input-output de Leontief (tipo I) con las Tablas Input-Output 2022 del INE (`src/cpd/fuentes/ine_tio.py`, inversa interior y empleo ETC por rama): obra 3.402 empleos-año; operación 60 directos + 217 indirectos al año (×4,6); figura 18, ficha del mapa; tests con una economía sintética | | Calibrar el reparto del CAPEX (`config/settings.yaml`, supuesto) |
-| E40 | Inversión inducida | ✅ | Mismo modelo: de 400 M€ de CAPEX se quedan en España 295 M€ (cuota de importación real por producto) y generan 562 M€ de producción y 217 M€ de VAB; operación 78 M€ de VAB al año | | Tipo II (gasto de los salarios), si se pide |
+| E39 | Empleo generado | ✅ | `src/cpd/modelos/socioeconomico.py`: modelo input-output de Leontief (tipo I) con las Tablas Input-Output 2022 del INE (`src/cpd/fuentes/ine_tio.py`, inversa interior y empleo ETC por rama): con el CAPEX de 435 M€ (8,7 M€/MW, Turner & Townsend) obra 3.700 empleos-año; operación 60 directos + 224 indirectos al año (×4,7), regenerado el 30/11/2026; figura 18, ficha del mapa; tests con una economía sintética | | Calibrar el reparto del CAPEX (`config/settings.yaml`, supuesto) |
+| E40 | Inversión inducida | ✅ | Mismo modelo: de 435 M€ de CAPEX se quedan en España 321 M€ (cuota de importación real por producto) y generan 611 M€ de producción y 236 M€ de VAB; operación 80,5 M€ de VAB al año (30/11/2026) | | Tipo II (gasto de los salarios), si se pide |
 | E41 | PIB municipal | 🟡 | No hay PIB municipal abierto; PIB por provincia del INE (Contabilidad Regional, tabla 82284, `ine.pib_provincias`, `pib_provincia.csv`): VAB directo del CPD sobre el PIB provincial (de 0,01 % en Madrid a 2,5 % en Melilla) | | Documentado: el dato municipal no existe en abierto |
 | E42 | Atracción empresarial | ✅ | Sociedades mercantiles constituidas por provincia y mes (INE, tabla 6295, 2008-2025; `ine.sociedades_provincias`) y su previsión a 1 año (`src/cpd/modelos/empresas.py`, combinación con candidatos por día hábil, `src/cpd/features/calendario.py`): mes a mes 88,3 % / 85,4 % y total de 12 meses 93,0 % / 92,1 %; indicador por 10.000 habitantes, figura 20 y ficha del mapa | | Indicador de dinamismo (recomendación, no viene de clase), fuera del score |
 
@@ -204,23 +204,23 @@ Conteos verificados el 28/11/2026 contando las celdas de estado de cada fila (co
 
 | ID | Entregable / evidencia | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| F1 | Informe de origen de datos (M4RA1) | 🟡 | `docs/datos/README.md` (borrador) | | Completar con todas las fuentes y licencias |
+| F1 | Informe de origen de datos (M4RA1) | ✅ | `docs/entrega/informe_origen_datos.md` (21 entradas del catálogo y 5 fuentes más, licencias, calidad, sustituciones) y `docs/datos/README.md`; licencias confirmadas en §1.4 (SEPE, EEA y BOE abiertas; REE y PeeringDB con condiciones) y atribución en el pie del mapa | | Autorización escrita de REE y confirmación de PeeringDB (solicitudes 1 y 2 en `docs/entrega/propuestas_datos.md`) |
 | F2 | Informe de cuadro de mandos (M4RA2) | 🟡 | `docs/entrega/cuadro-de-mandos.md` | | Revisar con el equipo y adjuntar capturas. |
-| F3 | Informe de análisis de los datos (M4RA2) | 🟡 | `docs/analisis/eda_panel.md`, `src/cpd/modelos/eda.py`, `docs/analisis/metricas.md` (generados) | | Redactar el informe final integrado (fases 4 y 8) |
-| F4 | Informe de visualización de datos (M4RA4) | 🟡 | `docs/entrega/cuadro-de-mandos.md` | | Revisar en móvil y adjuntar capturas. |
+| F3 | Informe de análisis de los datos (M4RA2) | ✅ | `docs/entrega/informe_analisis.md` (informe final integrado: EDA, modelos y acierto, previsiones, resultados por tipo de CPD, importancia de cada modelo, sensibilidad al precio de la luz, impacto y limitaciones); `docs/analisis/` (generados) | | — |
+| F4 | Informe de visualización de datos (M4RA4) | ✅ | `docs/entrega/informe_visualizacion.md` con capturas de escritorio y móvil en `docs/figuras/mapa/`; panel «Modelos» (`FichasModelos.tsx`) | | Medir el contraste de `texto-3` y probar con lector de pantalla |
 | F5 | Documentación descriptiva del sistema de gestión y almacenamiento de datos (M4RA3) | ✅ | `src/cpd/almacen.py`, `docs/datos/tablas_api.md`, diccionarios en `data/curated/` | | Documento y esquema en `docs/datos/almacenamiento.md` |
 | F6 | Código fuente con comentarios en las funciones principales, en control de versiones (M4RA1-M4RA4) | 🟡 | Git (`main`, commits); comentarios por función sin verificar | | Auditar docstrings de funciones principales |
-| F7 | Vídeo del sistema funcional con diversos casos de prueba (M4RA1-M4RA4) | 🟡 | `docs/entrega/cuadro-de-mandos.md` | | Guion listo. Queda grabar el vídeo. |
-| F8 | Manual de instalación y despliegue (M4RA1, M4RA3) | 🟡 | `docs/entrega/manual.md` | | Falta restaurar en un equipo limpio. |
-| F9 | Manual de usuario final (M4RA2, M4RA4) | 🟡 | `docs/entrega/manual.md` | | Manual operativo. Queda revisar con un usuario. |
+| F7 | Vídeo del sistema funcional con diversos casos de prueba (M4RA1-M4RA4) | 🟡 | `docs/entrega/cuadro-de-mandos.md` (guion con tres casos de uso y sus cifras) | | Grabar el vídeo |
+| F8 | Manual de instalación y despliegue (M4RA1, M4RA3) | ✅ | `docs/entrega/manual.md`, con la prueba en un clon limpio del 30/11/2026 (Python 3.13, Node 24: instalación, 214 tests, 37 vitest, build y mapa por HTTP) | | Prueba en la misma máquina; usar una ruta corta en Windows |
+| F9 | Manual de usuario final (M4RA2, M4RA4) | 🟡 | `docs/entrega/manual.md` (interfaz actual: tipo de CPD, ficha, «Población y territorio», panel «Modelos» con fichas e importancia, panel «Datos», modo daltónico) | | Revisar con un usuario |
 
 ## G. Rúbrica (enunciado, p. 9-10; nivel 6 = excelente)
 
 | ID | Criterio de nivel 6 | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| G1 | Documentación: descripción exhaustiva, detallada y profesional de todos los requisitos funcionales y no funcionales y del prototipo | 🟡 | Esta carpeta `docs/metodologia/`, `docs/datos/` | | Lista de requisitos no funcionales (rendimiento, seguridad, usabilidad) |
-| G2 | Código fuente: repositorio completo, mantenible y perfectamente organizado, con buenas prácticas | 🟡 | `src/`, `tests/`, `config/`; 105 tests pytest y 7 vitest (según el encargo) | | Lint, tipos, `enum`, docstrings, eliminar `app/` antiguo si no se usa |
-| G3 | Vídeo: variedad de casos de uso que demuestren funcionalidad y eficacia | ❌ | — | | Definir 3 o más casos (fase 11) |
+| G1 | Documentación: descripción exhaustiva, detallada y profesional de todos los requisitos funcionales y no funcionales y del prototipo | ✅ | `docs/entrega/requisitos.md` (funcionales del enunciado y P1-P8; no funcionales: rendimiento medido, seguridad, usabilidad, accesibilidad, mantenibilidad, portabilidad y reproducibilidad, con estado y evidencia) | | — |
+| G2 | Código fuente: repositorio completo, mantenible y perfectamente organizado, con buenas prácticas | 🟡 | `src/`, `tests/`, `config/`; 226 tests pytest, 14 del script del mapa y 41 vitest (30/11/2026) | | Lint, tipos, docstrings, eliminar `app/` antiguo si no se usa |
+| G3 | Vídeo: variedad de casos de uso que demuestren funcionalidad y eficacia | 🟡 | Tres casos de uso con pasos y conclusión en `docs/entrega/cuadro-de-mandos.md` | | Grabar el vídeo |
 
 ## H. Resultados de aprendizaje (RA) citados en el enunciado
 
@@ -229,15 +229,15 @@ descripción oficial al profesor o a la guía de la asignatura.
 
 | ID | RA | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| H1 | M4RA1 | 🟡 | Ingesta y origen de datos (F1, F6) | | Confirmar descripción del RA |
-| H2 | M4RA2 | ❌ | Análisis y cuadro de mandos sin informe (F2, F3) | | Entregar informes |
+| H1 | M4RA1 | 🟡 | Ingesta y origen de datos (F1, F6); `docs/entrega/resultados_aprendizaje.md` (el enunciado no define el texto del RA) | | Confirmar el texto del RA con el profesor |
+| H2 | M4RA2 | 🟡 | Informes de análisis (F3, `docs/entrega/informe_analisis.md`) y de cuadro de mandos (F2) | | Confirmar el texto del RA |
 | H3 | M4RA3 | 🟡 | Almacenamiento (F5) | | Documento de almacenamiento |
-| H4 | M4RA4 | ❌ | Visualización sin informe (F4, F9) | | Informe de visualización y manual |
-| H5 | M1RA5 | ❌ | Sin evidencia identificada en el repo | | Confirmar qué exige el RA |
-| H6 | M1RA6 | ❌ | Sin evidencia identificada en el repo | | Confirmar qué exige el RA |
-| H7 | M2RA3 | ❌ | Sin evidencia identificada en el repo | | Confirmar qué exige el RA |
-| H8 | M2RA4 | ❌ | Sin evidencia identificada en el repo | | Confirmar qué exige el RA |
-| H9 | M2RA5 | ❌ | Sin evidencia identificada en el repo | | Confirmar qué exige el RA |
+| H4 | M4RA4 | 🟡 | Informe de visualización (F4) y manual de usuario (F9) | | Confirmar el texto del RA |
+| H5 | M1RA5 | ❌ | Solo el vídeo como evidencia según la rúbrica (p. 11 del enunciado); `docs/entrega/resultados_aprendizaje.md` | | Grabar el vídeo y confirmar el texto del RA (el enunciado no lo define) |
+| H6 | M1RA6 | ❌ | Solo el vídeo como evidencia según la rúbrica (p. 11 del enunciado); `docs/entrega/resultados_aprendizaje.md` | | Grabar el vídeo y confirmar el texto del RA (el enunciado no lo define) |
+| H7 | M2RA3 | ❌ | Solo el vídeo como evidencia según la rúbrica (p. 11 del enunciado); `docs/entrega/resultados_aprendizaje.md` | | Grabar el vídeo y confirmar el texto del RA (el enunciado no lo define) |
+| H8 | M2RA4 | ❌ | Solo el vídeo como evidencia según la rúbrica (p. 11 del enunciado); `docs/entrega/resultados_aprendizaje.md` | | Grabar el vídeo y confirmar el texto del RA (el enunciado no lo define) |
+| H9 | M2RA5 | ❌ | Solo el vídeo como evidencia según la rúbrica (p. 11 del enunciado); `docs/entrega/resultados_aprendizaje.md` | | Grabar el vídeo y confirmar el texto del RA (el enunciado no lo define) |
 
 ## I. Técnicas de las clases y de la calidad de datos
 

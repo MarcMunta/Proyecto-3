@@ -116,6 +116,51 @@ export interface EvaluacionModelo {
   metodo: { nombre: string; miembros: string[] } | null;
 }
 
+/** Para qué se usa un modelo en la decisión (cpd.modelos.fichas.USOS). */
+export type UsoModelo = "decision" | "escenario" | "entrada" | "contexto" | "no_usado";
+
+/** Un dato de entrada de un modelo, con el periodo medido sobre la tabla curada. */
+export interface DatoFicha {
+  fuente: string;
+  variable: string;
+  unidad: string | null;
+  desde: string | null;
+  hasta: string | null;
+  observaciones: number | null;
+  series: number | null;
+}
+
+/** Candidato probado en el backtesting, con su acierto (%) o, en los clasificadores, su ROC-AUC y log-loss. */
+export interface CandidatoFicha {
+  modelo: string;
+  validacion: number | null;
+  prueba: number | null;
+  rocAuc: number | null;
+  logLoss: number | null;
+  elegido: boolean;
+  enCombinacion: boolean;
+}
+
+/** Ficha técnica de un modelo (cpd.modelos.fichas): pregunta, uso, datos, método, cálculo, evaluación y candidatos. */
+export interface FichaModelo {
+  id: string;
+  nombre: string;
+  /** Filas de la tabla de acierto que explica esta ficha. */
+  filas: string[];
+  pregunta: string;
+  uso: UsoModelo;
+  usoEtiqueta: string;
+  usoTexto: string;
+  /** Claves de la ablación de `tipos_cpd[].importancia` que miden este modelo. */
+  importancia: string[];
+  datos: DatoFicha[];
+  metodo: string;
+  calculo: string[];
+  evaluacion: string;
+  limitaciones: string;
+  grupos: { etiqueta: string | null; elegido: string | null; miembros: string[]; candidatos: CandidatoFicha[] }[];
+}
+
 export interface Previsiones {
   generado: string | null;
   precio: (SeriePrevista & {
@@ -154,6 +199,60 @@ export interface Previsiones {
   /** Requisito de acierto por modelo. */
   control: EvaluacionModelo[];
   escenarioDemanda: { mwOtorgados: number | null; factor: number | null; twhOtorgados: number | null } | null;
+  /** Fichas técnicas de los modelos (vacío en versiones publicadas antes de que existieran). */
+  fichas: FichaModelo[];
+  /** Nombre legible de cada candidato (el de los informes de docs/analisis). */
+  nombresModelo: Record<string, string>;
+}
+
+/** Nombres legibles de los candidatos: solo pares texto → texto. */
+export function normalizarNombres(v: unknown): Record<string, string> {
+  const crudo = (v as Record<string, unknown> | undefined)?.nombres;
+  if (!crudo || typeof crudo !== "object") return {};
+  return Object.fromEntries(Object.entries(crudo as Record<string, unknown>).flatMap(([k, x]) => (texto(x) ? [[k, texto(x)!]] : [])));
+}
+
+const USOS_MODELO: readonly UsoModelo[] = ["decision", "escenario", "entrada", "contexto", "no_usado"];
+const textos = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap((x) => (texto(x) ? [texto(x)!] : [])) : []);
+
+/** Valida las fichas técnicas; una ficha sin nombre, pregunta o uso conocido se descarta. */
+export function normalizarFichas(v: unknown): FichaModelo[] {
+  const lista = (v as Record<string, unknown> | undefined)?.fichas;
+  if (!Array.isArray(lista)) return [];
+  return lista.flatMap((f): FichaModelo[] => {
+    const x = f as Record<string, unknown>;
+    const id = texto(x?.id);
+    const nombre = texto(x?.nombre);
+    const pregunta = texto(x?.pregunta);
+    const uso = USOS_MODELO.find((u) => u === x?.uso);
+    if (!id || !nombre || !pregunta || !uso) return [];
+    const datos = Array.isArray(x.datos) ? x.datos.flatMap((d): DatoFicha[] => {
+      const y = d as Record<string, unknown>;
+      const fuente = texto(y?.fuente);
+      const variable = texto(y?.variable);
+      return fuente && variable ? [{
+        fuente, variable, unidad: texto(y.unidad), desde: texto(y.desde), hasta: texto(y.hasta),
+        observaciones: numero(y.observaciones), series: numero(y.series),
+      }] : [];
+    }) : [];
+    const grupos = Array.isArray(x.grupos) ? x.grupos.map((g) => {
+      const y = g as Record<string, unknown>;
+      const candidatos = Array.isArray(y?.candidatos) ? y.candidatos.flatMap((c): CandidatoFicha[] => {
+        const z = c as Record<string, unknown>;
+        const modelo = texto(z?.modelo);
+        return modelo ? [{
+          modelo, validacion: numero(z.validacion), prueba: numero(z.prueba), rocAuc: numero(z.roc_auc),
+          logLoss: numero(z.log_loss), elegido: z.elegido === true, enCombinacion: z.en_combinacion === true,
+        }] : [];
+      }) : [];
+      return { etiqueta: texto(y?.etiqueta), elegido: texto(y?.elegido), miembros: miembros(y?.miembros), candidatos };
+    }) : [];
+    return [{
+      id, nombre, filas: textos(x.filas), pregunta, uso, usoEtiqueta: texto(x.uso_etiqueta) ?? uso,
+      usoTexto: texto(x.uso_texto) ?? "", importancia: textos(x.importancia), datos, metodo: texto(x.metodo) ?? "",
+      calculo: textos(x.calculo), evaluacion: texto(x.evaluacion) ?? "", limitaciones: texto(x.limitaciones) ?? "", grupos,
+    }];
+  });
 }
 
 /** Mínimo de acierto exigido a los modelos (cpd.modelos.metricas.ACIERTO_MINIMO). */
@@ -398,5 +497,7 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
   return {
     generado: texto((json as Record<string, unknown>).generado), precio, demanda, demandaModelo, reservas, temperatura, renovables, operacion,
     demanda10: demanda10?.prevision.length ? demanda10 : null, medioPlazo, impacto, socioeconomico, empresas, redOtorgada, control, escenarioDemanda,
+    fichas: normalizarFichas((json as Record<string, unknown>).fichas_modelos),
+    nombresModelo: normalizarNombres((json as Record<string, unknown>).fichas_modelos),
   };
 }

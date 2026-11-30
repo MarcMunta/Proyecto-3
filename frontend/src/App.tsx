@@ -207,7 +207,16 @@ export function App() {
           ) : null}
           {datos && (
             <footer className="creditos">
-              Límites © EuroGeographics, Eurostat GISCO LAU 2024 · Luz, demanda y mix: REData (Red Eléctrica) · Tiempo: Open-Meteo
+              <p>
+                Límites © EuroGeographics, Eurostat GISCO LAU 2024 · Luz, demanda, mix y capacidad de acceso: Red Eléctrica de
+                España (REE), uso informativo y no comercial, con la fecha de cada dato · Tiempo: Open-Meteo (CC BY 4.0)
+              </p>
+              <p>
+                Fuentes de los modelos: INE · SEPE · MITECO · NASA POWER (CC BY 4.0) · MIBGAS · Natura 2000: Agencia Europea de
+                Medio Ambiente (CC BY 4.0) · NCSE-02: Agencia Estatal Boletín Oficial del Estado · Subestaciones: © colaboradores
+                de OpenStreetMap (ODbL) · Centros de datos: PeeringDB (solo agregados por provincia) · Sismos: EMSC (CC BY 4.0).
+                Detalle de cada fuente en el panel «Datos».
+              </p>
             </footer>
           )}
         </aside>

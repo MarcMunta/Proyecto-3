@@ -25,10 +25,10 @@ Del enunciado (sección "Análisis requerimientos funcionales"):
 | # | Pregunta | Dato o módulo que la responde (previsto) | Estado en el repo |
 |---|---|---|---|
 | P1 | ¿Qué municipios son los más adecuados? | Filtros + score global + ranking (`scoring.py`) | 🟡 Ranking por provincia real; municipal solo con datos demo sintéticos |
-| P2 | ¿Qué impacto tendrá el CPD sobre los recursos locales? | Impacto local en % del consumo municipal (`simulator.impacto_local_pct`) | 🟡 Fórmula sí; faltan datos municipales reales de consumo |
+| P2 | ¿Qué impacto tendrá el CPD sobre los recursos locales? | Impacto local sobre la demanda eléctrica y el agua de la comunidad (`src/cpd/modelos/impacto_local.py`, acierto 96,1 %) | ✅ Escala de comunidad: no hay consumo municipal abierto (ver 06, P2) |
 | P3 | ¿Existe suficiente disponibilidad energética? | Capacidad de acceso de la red (REE), subestaciones, producción | 🟡 Capacidad por nudo/CCAA; sin modelo de disponibilidad municipal |
-| P4 | ¿Existe riesgo hídrico? | Estrés hídrico (WRI), embalses (MITECO), sequía (SPI-12 de `agua.py`) | 🟡 Datos sí; falta el análisis y la validación |
-| P5 | ¿Cómo evolucionará la demanda eléctrica en 10 años? | Previsión mensual baseline (`forecast.py`, 120 meses) | 🟡 Baseline de tendencia + estacionalidad; sin evaluación de error |
+| P4 | ¿Existe riesgo hídrico? | Estrés hídrico (WRI), embalses (MITECO) y su previsión a 1 y 10 años (acierto 85,3 % y 86,6 % en prueba) | ✅ Ver 06, P4 |
+| P5 | ¿Cómo evolucionará la demanda eléctrica en 10 años? | Demanda nacional a 10 años con backtesting (`src/cpd/modelos/largo_plazo.py`, acierto 97,3 %) y escenarios con la red otorgada (`escenarios.py`) | ✅ Ver 06, P5 |
 | P6 | ¿Cuál será el coste operativo esperado? | OPEX (`simulator.opex_eur`, `desglose_opex`) | ✅ Fórmulas y tests; parámetros a calibrar |
 | P7 | ¿Cuál será el retorno de inversión estimado? | VAN, ROI, payback (`simulator.py`) | ✅ Fórmulas y tests; parámetros a calibrar |
 | P8 | ¿Qué zonas presentan menor riesgo regulatorio o ambiental? | Filtros (inundación, Natura 2000, sísmico) + sub-score | 🟡 Filtros sí; falta fuente y umbrales validados |

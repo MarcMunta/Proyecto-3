@@ -121,7 +121,7 @@ eventos cuenta como 0.
 
 ### 7.1 `panel_provincia_mes` (entrenamiento)
 
-Filas: 52 provincias × meses desde **2015-01** hasta **2026-10** (7.384 filas, 51 columnas). Donde una fuente no tiene
+Filas: 52 provincias × meses desde **2015-01** hasta **2026-10** (7.384 filas, 58 columnas). Donde una fuente no tiene
 dato → **NaN**. Diccionario en `data/curated/diccionario_panel_provincia_mes.csv`.
 
 Reglas de agregación del clima mensual:
@@ -138,7 +138,7 @@ Tipos de variable: **mensual** (clima, reservas, demanda, paro); **Á** (reserva
 
 ### 7.2 `provincias_actual` (último valor y tiempo real)
 
-52 filas × 66 columnas. Para cada variable, el último valor disponible de la provincia (`mes_referencia_panel` indica
+52 filas × 73 columnas. Para cada variable, el último valor disponible de la provincia (`mes_referencia_panel` indica
 el último mes del panel). Tiempo real: `temperatura_actual_c`, `humedad_relativa_actual_pct`, `viento_actual_kmh`,
 `precipitacion_actual_mm`, `momento_observacion`, `temp_prevision_7d_media_c`, `temp_prevision_7d_max_c`,
 `precipitacion_prevision_7d_mm` (capital) y `demanda_tiempo_real_mw`, `precio_spot_actual_eur_mwh`,
@@ -214,8 +214,8 @@ Ejecución del 13/11/2026 (`python -m cpd.fuentes.actualizar`, 790 s, sin fallos
 | `subestaciones` | 52 | estática | 52 | OK |
 | `sismos` | 452 | 2015 → 2026 | 52 | OK |
 | `natura` | 52 | estática | 52 | OK |
-| `panel_provincia_mes` | 7.384 (52 × 142) | 2015-01 → 2026-10 | 52 | 51 columnas |
-| `provincias_actual` | 52 | — | 52 | 66 columnas |
+| `panel_provincia_mes` | 7.384 (52 × 142) | 2015-01 → 2026-10 | 52 | 58 columnas |
+| `provincias_actual` | 52 | — | 52 | 73 columnas |
 
 Cobertura del panel (% de filas con dato): clima mensual (medias, precipitación, ET0, balance, free-cooling) 100 %;
 población 93,0 %; reservas de embalses 90,4 % (las 5 provincias sin ámbito quedan vacías: Baleares, Canarias, Ceuta

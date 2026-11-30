@@ -4,8 +4,9 @@ import { num } from "../format";
 
 const FORMULA_WAPE = "WAPE = 100 × Σ |real − previsto| ÷ Σ |real|";
 const FORMULA_CLASIFICACION = "Acierto = 100 × número de clasificaciones correctas ÷ número de casos";
-const porcentaje = (valor: number | null) => valor === null ? "—" : num(valor, 1) + " %";
-const METODOS: Record<string, string> = {
+export const porcentaje = (valor: number | null) => valor === null ? "—" : num(valor, 1) + " %";
+/** Qué hace cada candidato de los backtestings (nombres de cpd.modelos). */
+export const METODOS: Record<string, string> = {
   estructural_demanda: "Estima el precio a partir del gas, la generación renovable y la demanda eléctrica.",
   estructural_gas_tiempo: "Estima el precio a partir del gas y de la generación eólica, solar e hidráulica.",
   ets: "Suaviza el nivel, la tendencia y la estacionalidad de la serie histórica.",
@@ -55,15 +56,16 @@ function magnitudEvaluada(modelo: string): string | null {
     return "Impacto = 100 × consumo del CPD ÷ demanda eléctrica de su comunidad.";
   if (modelo.startsWith("Atracción empresarial") && modelo.includes("total anual"))
     return "Se suman las constituciones de sociedades de los 12 meses antes de medir el error.";
-  if (modelo.startsWith("Presencia actual de CPD"))
+  if (modelo.startsWith("Presencia actual de CPD") || modelo.startsWith("Probabilidad de CPD"))
     return "Se evalúa si la provincia ya tiene un CPD. Cada pliegue deja una comunidad autónoma completa fuera.";
   if (modelo.startsWith("Riesgo sísmico"))
     return "La etiqueta indica si se registró al menos un terremoto de magnitud 3 o superior al año siguiente.";
   return null;
 }
 
-function DetalleEvaluacion({ fila, previsiones, prediccion }: {
-  fila: EvaluacionModelo; previsiones: Previsiones; prediccion: Prediccion | undefined;
+/** Qué se mide en una fila de evaluación y cómo sale su acierto, con sus cifras (sin el método). */
+export function NotasEvaluacion({ fila, previsiones, prediccion, conFormula = true }: {
+  fila: EvaluacionModelo; previsiones: Previsiones; prediccion: Prediccion | undefined; conFormula?: boolean;
 }) {
   const wape = /WAPE/i.test(fila.definicion ?? "");
   const clasificacion = /accuracy/i.test(fila.definicion ?? "");
@@ -72,7 +74,43 @@ function DetalleEvaluacion({ fila, previsiones, prediccion }: {
   const precio = fila.modelo.startsWith("Precio de la luz") ? previsiones.precio : null;
   const tempCorta = temperatura && fila.modelo.includes("a 1 año") ? previsiones.temperatura.values().next().value : undefined;
   const tempLarga = temperatura && fila.modelo.includes("a 10 años") ? previsiones.medioPlazo.values().next().value : undefined;
-  const clasificador = fila.modelo.startsWith("Presencia actual de CPD") ? prediccion?.modelos?.prob_cpd : undefined;
+  const clasificador = esClasificadorCpd(fila.modelo) ? prediccion?.modelos?.prob_cpd : undefined;
+  return (
+    <>
+      {magnitud && <p>{magnitud}</p>}
+      {fila.definicion && <p>Evaluación · {fila.definicion}</p>}
+      {wape && (
+        <>
+          {conFormula && <p className="modelo-formula">{FORMULA_WAPE}</p>}
+          <dl className="modelo-operaciones">
+            {fila.aciertoValidacion !== null && <div><dt>Validación</dt><dd>{diferenciaWape(fila.aciertoValidacion)}</dd></div>}
+            {fila.aciertoTest !== null && <div><dt>Prueba</dt><dd>{diferenciaWape(fila.aciertoTest)}</dd></div>}
+          </dl>
+        </>
+      )}
+      {clasificacion && conFormula && <p className="modelo-formula">{FORMULA_CLASIFICACION}</p>}
+      {precio?.errorTest != null && fila.modelo.includes("a 1 año") && (
+        <p>MAE mensual en la evaluación retrospectiva · <strong>{num(precio.errorTest, 1)} €/MWh</strong>.</p>
+      )}
+      {temperatura && <p>El 100 − WAPE en °C depende de la escala. El MAE mide el error en grados.</p>}
+      {tempCorta?.errorTest != null && <p>MAE en prueba · <strong>{num(tempCorta.errorTest, 2)} °C</strong> al mes.</p>}
+      {tempLarga?.maeTemperaturaFinal != null && (
+        <p>Décimo año de prueba · MAE <strong>{num(tempLarga.maeTemperaturaFinal, 2)} °C</strong>
+          {tempLarga.coberturaTemperaturaFinalPct != null && <> · cobertura observada de la banda <strong>{porcentaje(tempLarga.coberturaTemperaturaFinalPct)}</strong></>}.</p>
+      )}
+      {clasificador?.roc_auc != null && <p>ROC-AUC con validación geográfica · <strong>{num(clasificador.roc_auc, 3)}</strong>.</p>}
+      {fila.aciertoTest === null && <p>No hay un resultado de prueba separado publicado.</p>}
+    </>
+  );
+}
+
+/** La fila de la probabilidad de CPD (nombre actual y el de versiones anteriores). */
+const esClasificadorCpd = (modelo: string) => modelo.startsWith("Presencia actual de CPD") || modelo.startsWith("Probabilidad de CPD");
+
+function DetalleEvaluacion({ fila, previsiones, prediccion }: {
+  fila: EvaluacionModelo; previsiones: Previsiones; prediccion: Prediccion | undefined;
+}) {
+  const clasificador = esClasificadorCpd(fila.modelo) ? prediccion?.modelos?.prob_cpd : undefined;
   const metodo = fila.metodo?.nombre ?? clasificador?.modelo;
   const miembros = fila.metodo?.miembros ?? [];
   const combinado = metodo === "combinacion" && miembros.length > 0;
@@ -88,29 +126,7 @@ function DetalleEvaluacion({ fila, previsiones, prediccion }: {
           </ul>
         </>
       ) : metodo && <p>Método elegido <strong>{metodo.replaceAll("_", " ")}</strong>{METODOS[metodo] && <> · {METODOS[metodo]}</>}</p>}
-      {magnitud && <p>{magnitud}</p>}
-      {fila.definicion && <p>Evaluación · {fila.definicion}</p>}
-      {wape && (
-        <>
-          <p className="modelo-formula">{FORMULA_WAPE}</p>
-          <dl className="modelo-operaciones">
-            {fila.aciertoValidacion !== null && <div><dt>Validación</dt><dd>{diferenciaWape(fila.aciertoValidacion)}</dd></div>}
-            {fila.aciertoTest !== null && <div><dt>Prueba</dt><dd>{diferenciaWape(fila.aciertoTest)}</dd></div>}
-          </dl>
-        </>
-      )}
-      {clasificacion && <p className="modelo-formula">{FORMULA_CLASIFICACION}</p>}
-      {precio?.errorTest != null && fila.modelo.includes("a 1 año") && (
-        <p>MAE mensual en la evaluación retrospectiva · <strong>{num(precio.errorTest, 1)} €/MWh</strong>.</p>
-      )}
-      {temperatura && <p>El 100 − WAPE en °C depende de la escala. El MAE mide el error en grados.</p>}
-      {tempCorta?.errorTest != null && <p>MAE en prueba · <strong>{num(tempCorta.errorTest, 2)} °C</strong> al mes.</p>}
-      {tempLarga?.maeTemperaturaFinal != null && (
-        <p>Décimo año de prueba · MAE <strong>{num(tempLarga.maeTemperaturaFinal, 2)} °C</strong>
-          {tempLarga.coberturaTemperaturaFinalPct != null && <> · cobertura observada de la banda <strong>{porcentaje(tempLarga.coberturaTemperaturaFinalPct)}</strong></>}.</p>
-      )}
-      {clasificador?.roc_auc != null && <p>ROC-AUC con validación geográfica · <strong>{num(clasificador.roc_auc, 3)}</strong>.</p>}
-      {fila.aciertoTest === null && <p>No hay un resultado de prueba separado publicado.</p>}
+      <NotasEvaluacion fila={fila} previsiones={previsiones} prediccion={prediccion} />
     </div>
   );
 }

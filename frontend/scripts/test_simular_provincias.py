@@ -133,6 +133,35 @@ def test_red_por_provincia_con_respaldo_de_comunidad(datos):
     assert niveles["Madrid"] == "provincia" and niveles["Toledo"] == "provincia"
 
 
+def test_comparar_clases_cuenta_cambios_y_orden():
+    """La ablación cuenta las provincias con otra clase, el mayor salto de puesto y la correlación de orden."""
+    import pandas as pd
+
+    base = {"01": "alta", "02": "media", "03": "baja"}
+    variante = {"01": "alta", "02": "baja", "03": "media"}
+    idon_b = pd.Series({"01": 90.0, "02": 60.0, "03": 30.0})
+    idon_v = pd.Series({"01": 90.0, "02": 20.0, "03": 40.0})
+    r = sp.comparar_clases(base, idon_b, variante, idon_v, {"01": "A", "02": "B", "03": "C"})
+    assert r["cambian_clase"] == 2
+    assert r["cambios"][0] == {"codigo": "02", "provincia": "B", "de": "media", "a": "baja"}
+    assert r["max_salto_puesto"] == 1
+    assert r["spearman"] == 0.5
+    igual = sp.comparar_clases(base, idon_b, base, idon_b, {})
+    assert igual["cambian_clase"] == 0 and igual["spearman"] == 1.0 and igual["max_salto_puesto"] == 0
+
+
+def test_importancia_de_cada_modelo_por_tipo(datos):
+    """Cada tipo publica la ablación de los modelos que deciden la clase y del precio de la luz como escenario."""
+    for tipo in datos["tipos_cpd"]:
+        ids = {f["id"]: f for f in tipo["importancia"]}
+        assert {"cobertura_renovable", "cobertura_renovable_real", "pue_clima", "precio_luz_previsto"} <= set(ids)
+        for fila in ids.values():
+            assert 0 <= fila["cambian_clase"] <= 52 and fila["cambian_clase"] == len(fila["cambios"])
+            assert fila["uso"] in {"decision", "escenario"} and fila["tipo"] in {"modelo", "dato"}
+        assert ("demanda_clientes" in ids) == (tipo["peso_demanda"] > 0)
+        assert ("red_otorgada" in ids) == (tipo["peso_red_otorgada"] > 0)
+
+
 def test_clases_idoneidad_por_viabilidad_con_topes_de_red_y_mano_de_obra():
     score = [90.0, 80.0, 70.0, 60.0, 50.0, 40.0, 95.0, 85.0]
     van = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, -1.0, 1.0]

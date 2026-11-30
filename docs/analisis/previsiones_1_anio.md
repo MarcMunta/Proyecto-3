@@ -1,6 +1,6 @@
 # Previsiones · 1 año (demanda, precio de la luz, reservas de agua, temperatura y renovables) y 10 años (demanda nacional)
 
-> Generado por `python -m cpd.modelos` el 18/11/2026. No editar a mano: se sobrescribe al volver a ejecutar.
+> Generado por `python -m cpd.modelos` el 30/11/2026. No editar a mano: se sobrescribe al volver a ejecutar.
 
 Previsión mes a mes de los **12 meses siguientes** al último dato con el modelo que menos se equivoca a 1 año (demanda
 por comunidad, precio de la luz, reservas de agua por ámbito, temperatura por provincia y % de generación renovable por
@@ -21,7 +21,7 @@ indica una fuga de información. El control se ejecuta en cada `python -m cpd.mo
 |---|---|---|---|---|
 | Demanda por comunidad a 1 año | 96,7 % | 95,6 % | 100 − WAPE | cumple (objetivo 90 %) |
 | Reservas de agua a 1 año | 86,7 % | 85,3 % | 100 − WAPE | cumple |
-| Temperatura por provincia a 1 año | 93,8 % | 92,8 % | 100 − WAPE (en °C) | cumple (objetivo 90 %) |
+| Temperatura por provincia a 1 año | 93,8 % | 92,8 % | 100 − WAPE (en °C) | diagnóstico en °C: usar MAE, sesgo y cobertura |
 | Renovables por comunidad a 1 año (mes a mes) | 84,8 % | 88,6 % | 100 − WAPE | no cumple (< 85 %) |
 | Renovables por comunidad: % medio de 12 meses | 89,4 % | 92,2 % | 100 − WAPE de la media anual | cumple |
 | Generación renovable por comunidad a 1 año (mes a mes) | 86,2 % | 88,2 % | 100 − WAPE (MWh) | cumple |
@@ -35,17 +35,17 @@ indica una fuga de información. El control se ejecuta en cada `python -m cpd.mo
 | Eólica de España (tiempo) a 1 año · entrada del precio, inestable | 86,6 % | 83,7 % | 100 − WAPE | no cumple (< 85 %) |
 | Solar de España (tiempo) a 1 año · entrada del precio, inestable | 90,9 % | 90,9 % | 100 − WAPE | cumple (objetivo 90 %) |
 | Hidráulica de España (tiempo) a 1 año · entrada del precio, inestable | 72,9 % | 85,5 % | 100 − WAPE | no cumple (< 85 %) |
-| Precio de la luz a 1 año | 61,7 % | 57,1 % | 100 − WAPE | no cumple (< 85 %) |
-| Precio de la luz: media de 12 meses | 70,5 % | 68,0 % | 100 − WAPE de la media anual | no cumple (< 85 %) |
-| Demanda nacional a 10 años | 97,3 % | — | 100 − WAPE (backtesting 2012-2025) | cumple (objetivo 90 %) |
-| Temperatura por provincia a 10 años | 97,7 % | 94,8 % | 100 − WAPE (en °C; test desde 2015) | cumple (objetivo 90 %) |
+| Precio de la luz a 1 año (evaluación retrospectiva) | 61,7 % | 57,1 % | 100 − WAPE; protocolo revisado tras observar el corte de test | no cumple (< 85 %) |
+| Precio de la luz: media de 12 meses | 70,5 % | 68,0 % | 100 − WAPE de la media anual; evaluación retrospectiva | no cumple (< 85 %) |
+| Demanda nacional a 10 años (backtesting histórico) | 97,3 % | — | 100 − WAPE (2012-2025; sin test final separado) | cumple (objetivo 90 %) |
+| Temperatura por provincia a 10 años | 97,7 % | 94,8 % | 100 − WAPE (en °C; test desde 2015) | diagnóstico en °C: usar MAE, sesgo y cobertura |
 | Operación del CPD a 10 años: consumo | 99,8 % | 99,5 % | 100 − WAPE (temperatura prevista → PUE → consumo) | cumple (objetivo 90 %) |
 | Reservas de agua a 10 años: media de la década | 91,1 % | 86,6 % | 100 − WAPE de la media de los 10 años | cumple |
 | Reservas de agua a 10 años: año a año | 83,3 % | 81,9 % | 100 − WAPE de cada año | no cumple (< 85 %) |
-| Probabilidad de CPD (prob_cpd) | 92,3 % | — | accuracy fuera de pliegue | cumple (objetivo 90 %) |
+| Presencia actual de CPD (prob_cpd) | 84,6 % | — | accuracy dejando fuera cada CCAA | no cumple (< 85 %) |
 | Riesgo sísmico: algún M ≥ 3 el año siguiente | 74,2 % | 73,1 % | accuracy (validación 2018-2024, test 2025) | no cumple (< 85 %) |
 
-**No cumplen:** Renovables por comunidad a 1 año (mes a mes) (no cumple (< 85 %)); Gas natural (MIBGAS) a 1 año · entrada del precio, inestable (no cumple (< 85 %)); Eólica de España (tiempo) a 1 año · entrada del precio, inestable (no cumple (< 85 %)); Hidráulica de España (tiempo) a 1 año · entrada del precio, inestable (no cumple (< 85 %)); Precio de la luz a 1 año (no cumple (< 85 %)); Precio de la luz: media de 12 meses (no cumple (< 85 %)); Reservas de agua a 10 años: año a año (no cumple (< 85 %)); Riesgo sísmico: algún M ≥ 3 el año siguiente (no cumple (< 85 %)). Sus previsiones se enseñan solo como escenario, con el aviso, y no se usan como dato en el simulador.
+**No cumplen:** Temperatura por provincia a 1 año (diagnóstico en °C: usar MAE, sesgo y cobertura); Renovables por comunidad a 1 año (mes a mes) (no cumple (< 85 %)); Gas natural (MIBGAS) a 1 año · entrada del precio, inestable (no cumple (< 85 %)); Eólica de España (tiempo) a 1 año · entrada del precio, inestable (no cumple (< 85 %)); Hidráulica de España (tiempo) a 1 año · entrada del precio, inestable (no cumple (< 85 %)); Precio de la luz a 1 año (evaluación retrospectiva) (no cumple (< 85 %)); Precio de la luz: media de 12 meses (no cumple (< 85 %)); Temperatura por provincia a 10 años (diagnóstico en °C: usar MAE, sesgo y cobertura); Reservas de agua a 10 años: año a año (no cumple (< 85 %)); Presencia actual de CPD (prob_cpd) (no cumple (< 85 %)); Riesgo sísmico: algún M ≥ 3 el año siguiente (no cumple (< 85 %)). Sus previsiones se enseñan solo como escenario, con el aviso, y no se usan como dato en el simulador.
 
 
 ## Cómo se ha buscado el menor error
@@ -597,6 +597,22 @@ desde 2015 (test) y previsión a 10 años con su intervalo 10-90 %. (b) Reserva 
 | Media de 10 años + tendencia de 30 | 0,37 | 0,71 | 97,4 % | 95,4 % |
 | Sin cambio (último año) | 0,44 | 0,49 | 97,0 % | 96,8 % |
 
+**Diagnóstico del test por horizonte.** La cobertura cuenta cuántas observaciones reales quedaron dentro de la banda
+10-90 %, calibrada exclusivamente con la validación; el sesgo es previsión menos real.
+
+| Horizonte (años) | Observaciones | MAE (°C) | Sesgo (°C) | Cobertura banda 10-90 % |
+|---|---|---|---|---|
+| 1 | 52 | 0,34 | -0,34 | 94 % |
+| 2 | 52 | 0,73 | -0,73 | 42 % |
+| 3 | 52 | 0,21 | -0,02 | 87 % |
+| 4 | 52 | 0,45 | -0,43 | 69 % |
+| 5 | 52 | 0,71 | -0,71 | 29 % |
+| 6 | 52 | 0,23 | -0,21 | 92 % |
+| 7 | 52 | 1,53 | -1,53 | 4 % |
+| 8 | 52 | 1,38 | -1,38 | 0 % |
+| 9 | 52 | 1,17 | -1,17 | 0 % |
+| 10 | 52 | 1,19 | -1,19 | 4 % |
+
 Elegido: **Combinación de los 3 mejores** (Media de 10 años, Media larga (30 años), Holt con tendencia amortiguada). Acierto **97,7 %** en validación y
 **94,8 %** en test (error medio 0,34 y 0,79 °C). El test es peor porque 2016-2025 se calentó más
 de lo que decía la historia: los modelos con tendencia habrían acertado algo más en el test, pero en la validación (que
@@ -644,15 +660,15 @@ empleo (puestos equivalentes a tiempo completo) y el VAB por euro producido de c
 Es el método estándar de la contabilidad nacional para efectos indirectos (recomendación, no viene de clase). Código:
 `src/cpd/modelos/socioeconomico.py`.
 
-- **Construcción (una vez):** el CAPEX del CPD de referencia (400 M€) repartido por productos
+- **Construcción (una vez):** el CAPEX del CPD de referencia (435 M€) repartido por productos
   (construcciones y trabajos de construcción 35 %, equipo eléctrico 30 %, maquinaria y equipo n.c.o.p. 20 %, servicios técnicos de arquitectura e ingeniería 8 %, servicios de reparación e instalación de maquinaria y equipos 7 %; **supuesto a calibrar** en `config/settings.yaml`). A cada producto se le quita su cuota de importación
-  real: de los 400 M€ se quedan en España **295 M€** (la mitad del equipo eléctrico y de la maquinaria se importa).
-  Genera **3.402 empleos-año**, 562 M€ de producción (**inversión inducida**, E40) y 217 M€ de VAB.
-- **Operación (cada año):** **60 empleos directos** (plantilla del simulador) y **217 indirectos** en los
-  proveedores de electricidad, agua y mantenimiento: **277 empleos** (multiplicador ×4,6). VAB directo
-  45,2 M€ (ingresos 91,9 M€ − compras 46,7 M€, con las fórmulas del VAN) e indirecto 33,0 M€: **78,2 M€ al año**.
+  real: de los 435 M€ se quedan en España **321 M€** (la mitad del equipo eléctrico y de la maquinaria se importa).
+  Genera **3.700 empleos-año**, 611 M€ de producción (**inversión inducida**, E40) y 236 M€ de VAB.
+- **Operación (cada año):** **60 empleos directos** (plantilla del simulador) y **224 indirectos** en los
+  proveedores de electricidad, agua y mantenimiento: **284 empleos** (multiplicador ×4,7). VAB directo
+  47,0 M€ (ingresos 94,4 M€ − compras 47,4 M€, con las fórmulas del VAN) e indirecto 33,5 M€: **80,5 M€ al año**.
 - **PIB (E41):** no hay PIB municipal; el VAB directo se compara con el PIB de cada provincia (INE, Contabilidad
-  Regional, 2024). Pesa más en las provincias pequeñas: Melilla (2,46 %), Ceuta (2,32 %), Soria (1,54 %), Ávila (1,15 %); menos en Madrid (0,01 %), Barcelona (0,02 %), Valencia/València (0,06 %).
+  Regional, 2024). Pesa más en las provincias pequeñas: Melilla (2,56 %), Ceuta (2,42 %), Soria (1,60 %), Ávila (1,20 %); menos en Madrid (0,01 %), Barcelona (0,02 %), Valencia/València (0,06 %).
 
 ![Impacto socioeconómico](../../docs/figuras/previsiones/18_impacto_socioeconomico.png)
 
