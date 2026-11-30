@@ -80,7 +80,7 @@ ha inventado ni se ha sustituido por un supuesto sin decirlo.
   - solicitud 4 (cobertura FTTH y 5G por provincia o municipio), en el sector «Ciencia y tecnología»;
   - solicitud 5 (SIU, clasificación y calificación del suelo), en el sector «Urbanismo e infraestructuras».
   El portal confirmó la creación de las dos peticiones y las asigna al organismo responsable. El nombre no se publica en el portal.
-- Solicitud 7 (JLL): formulario de contacto rellenado. Falta el teléfono, que es obligatorio y lo añade Marc antes de enviarla.
+- Solicitud 7 (JLL): enviada por su formulario de contacto el 01/12/2026, con los datos de contacto de Marc. La web confirmó el envío («Gracias por enviar el formulario»).
 - La 3 (Transportes) no se envía: no se ha encontrado un canal de contacto verificado.
 
 Los textos enviados son los de abajo, con pequeños retoques de redacción.
