@@ -227,6 +227,10 @@ def _historia(acta: Actualizacion, anio_fin: int) -> None:
     _paso(acta, "natura", lambda: natura.superficie_natura_por_provincia(geometria()))
     _paso(acta, "suelo_provincia", lambda: suelo.leer_precio_suelo(suelo.descargar()))
     _paso(acta, "peligrosidad_sismica", lambda: norma_sismica.leer_peligrosidad(norma_sismica.descargar()))
+    # Indicadores territoriales (E2, E3, E4, E10, E20) con lo ya descargado: GISCO, INE, OSM y NASA POWER.
+    from cpd.fuentes import indicadores_provincia
+
+    _paso(acta, "indicadores_provincia", lambda: indicadores_provincia.tabla_indicadores(acta.tablas))
 
 
 def _construir(acta: Actualizacion, carpeta: Path, *, permitir_demanda_incompleta: bool) -> None:

@@ -80,6 +80,8 @@ export interface ProvinciaPrediccion {
   municipios?: string[];
   /** Mano de obra de la provincia (SEPE y Censo del INE); igual para todos los tipos de CPD. */
   mano_obra?: ManoObra | null;
+  /** Territorio (cpd.fuentes.indicadores_provincia): superficie, densidad, población, envejecimiento, red y máxima. */
+  territorio?: Territorio | null;
   /** Cifras de cada tipo de CPD (escala): sustituyen a las de arriba al elegir el tipo (conTipo). */
   perfiles?: Record<string, PerfilProvincia>;
   /** Del tipo elegido: obreros en el pico de la obra, parados de construcción e industria y su cociente. */
@@ -130,6 +132,83 @@ export interface TipoCpd {
   peso_red_otorgada?: number;
   /** Puesto (1 = mejor de 52) y clase de las provincias con grandes campus anunciados. */
   proyectos_anunciados?: { provincia: string; proyectos: string; puesto: number; clase: string | null }[];
+  /** Ablación: cuánto cambia el mapa de este tipo sin cada modelo (o con otra entrada). */
+  importancia?: ImportanciaModelo[];
+  /** Dimensionado (D1, D3): potencia media por rack (kW), m² de sala por rack, racks y superficie de sala (m²). */
+  densidad_kw_rack?: number | null;
+  m2_sala_por_rack?: number | null;
+  racks?: number | null;
+  superficie_sala_m2?: number | null;
+}
+
+/** Indicadores territoriales de la provincia (E2, E3, E4, E10, E20), calculados con datos oficiales. */
+export interface Territorio {
+  superficie_km2: number | null;
+  densidad_hab_km2: number | null;
+  poblacion: number | null;
+  anio_poblacion: number | null;
+  variacion_poblacion_1_anio_pct: number | null;
+  variacion_poblacion_10_anios_pct: number | null;
+  pct_65_mas: number | null;
+  edad_media: number | null;
+  cambio_pct_65_mas_pp: number | null;
+  anio_demografia: number | null;
+  anio_demografia_base: number | null;
+  dist_subestacion_220_400_km: number | null;
+  dist_subestacion_400_km: number | null;
+  tmax_diaria_max_c: number | null;
+  fecha_tmax_max: string | null;
+  tmax_desde: string | null;
+  tmax_hasta: string | null;
+}
+
+const CAMPOS_TERRITORIO_TEXTO = ["fecha_tmax_max", "tmax_desde", "tmax_hasta"] as const;
+
+function leerTerritorio(v: unknown): Territorio | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Record<string, unknown>;
+  const salida = {} as Record<string, number | string | null>;
+  for (const [clave, valor] of Object.entries(r)) {
+    salida[clave] = (CAMPOS_TERRITORIO_TEXTO as readonly string[]).includes(clave) ? texto(valor) : numero(valor);
+  }
+  return salida as unknown as Territorio;
+}
+
+/** Resultado de repetir el cálculo del mapa quitando o cambiando una sola entrada (simular_provincias.py). */
+export interface ImportanciaModelo {
+  id: string;
+  nombre: string;
+  /** «modelo» (salida de un modelo) o «dato» (dato medido que pesa en la fórmula). */
+  tipo: "modelo" | "dato";
+  /** «decision»: entra en la clase publicada; «escenario»: solo en el VAN de los escenarios de la ficha. */
+  uso: "decision" | "escenario";
+  variante: string;
+  cambian_clase: number;
+  cambios: { codigo: string; provincia: string; de: string; a: string | null }[];
+  max_salto_puesto: number | null;
+  spearman: number | null;
+}
+
+function leerImportancia(v: unknown): ImportanciaModelo[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const filas = v.flatMap((x): ImportanciaModelo[] => {
+    const r = x as Record<string, unknown> | null;
+    const id = r ? texto(r.id) : null;
+    const cambian = r ? numero(r.cambian_clase) : null;
+    if (!r || !id || cambian == null || (r.uso !== "decision" && r.uso !== "escenario")) return [];
+    const cambios = Array.isArray(r.cambios) ? r.cambios.flatMap((c) => {
+      const y = c as Record<string, unknown> | null;
+      const provincia = y ? texto(y.provincia) : null;
+      const de = y ? texto(y.de) : null;
+      return y && provincia && de ? [{ codigo: texto(y.codigo) ?? "", provincia, de, a: texto(y.a) }] : [];
+    }) : [];
+    return [{
+      id, nombre: texto(r.nombre) ?? id, tipo: r.tipo === "dato" ? "dato" : "modelo", uso: r.uso,
+      variante: texto(r.variante) ?? "", cambian_clase: cambian, cambios,
+      max_salto_puesto: numero(r.max_salto_puesto), spearman: numero(r.spearman),
+    }];
+  });
+  return filas.length ? filas : undefined;
 }
 
 export interface ResumenModelos {
@@ -274,6 +353,7 @@ export function normalizarReal(
       van_eur_precio_ultimo_mes: numero(fila.van_eur_precio_ultimo_mes),
       faltan: Array.isArray(fila.faltan) ? fila.faltan.filter((m): m is string => typeof m === "string") : [],
       mano_obra: leerManoObra(fila.mano_obra),
+      territorio: leerTerritorio(fila.territorio),
       perfiles: leerPerfiles(fila.perfiles),
     });
   }
@@ -382,6 +462,11 @@ function leerTipos(v: unknown): TipoCpd[] | undefined {
         : undefined,
       cpd_existentes_total: numero(t.cpd_existentes_total) ?? undefined,
       peso_red_otorgada: numero(t.peso_red_otorgada) ?? 0,
+      importancia: leerImportancia(t.importancia),
+      densidad_kw_rack: numero(t.densidad_kw_rack),
+      m2_sala_por_rack: numero(t.m2_sala_por_rack),
+      racks: numero(t.racks),
+      superficie_sala_m2: numero(t.superficie_sala_m2),
       proyectos_anunciados: Array.isArray(t.proyectos_anunciados)
         ? t.proyectos_anunciados.flatMap((x) => {
             const r = x as Record<string, unknown> | null;

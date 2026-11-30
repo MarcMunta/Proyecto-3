@@ -286,6 +286,28 @@ def horas_free_cooling(temperaturas_horarias_c: Iterable[float], umbral_c: float
     return int(np.count_nonzero(temps < umbral_c))
 
 
+def dimensionado(potencia_ti_mw: float, densidad_kw_rack: float, m2_por_rack: float) -> dict[str, float]:
+    """Racks y superficie de sala de un CPD (D3 y D1, parte de la sala).
+
+    Fórmulas:
+        racks = ⌈potencia_ti_mw × 1.000 ÷ densidad_kw_rack⌉
+        superficie_sala_m2 = racks × m2_por_rack (con los pasillos)
+
+    Args:
+        potencia_ti_mw: potencia de TI (MW).
+        densidad_kw_rack: potencia media por rack (kW); supuesto con fuente en `config/settings.yaml`.
+        m2_por_rack: superficie de sala por rack con los pasillos (m²); supuesto a calibrar.
+
+    Returns:
+        racks (número) y superficie_sala_m2 (m²). La superficie construida total (oficinas, salas eléctricas,
+        refrigeración) depende del proyecto de arquitectura y no se estima.
+    """
+    if potencia_ti_mw <= 0 or densidad_kw_rack <= 0 or m2_por_rack <= 0:
+        raise ValueError("La potencia, la densidad por rack y los m² por rack deben ser positivos")
+    racks = float(np.ceil(potencia_ti_mw * 1000 / densidad_kw_rack))
+    return {"racks": racks, "superficie_sala_m2": racks * m2_por_rack}
+
+
 def pue_estimado(temp_media_c: float, tipo_refrigeracion: str) -> float:
     """Estimación heurística del PUE a partir de la temperatura media y el tipo de refrigeración.
 
