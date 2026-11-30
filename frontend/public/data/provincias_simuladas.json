@@ -1,6 +1,6 @@
 {
  "tipo": "simulacion",
- "generado": "2026-11-29T02:11:15+01:00",
+ "generado": "2026-11-30T18:50:01+01:00",
  "actualizado": "2026-11-13T21:15:00",
  "mes_referencia": "2026-10",
  "precio_luz_usado_eur_mwh": 80.46,
@@ -16,10 +16,10 @@
  ],
  "modelos": {
   "prob_cpd": {
-   "modelo": "poblacion_target_ccaa",
-   "roc_auc": 0.925,
+   "modelo": "poblacion_polinomica",
+   "roc_auc": 0.842,
    "provincias_con_cpd": 14,
-   "generado": "2026-11-18T22:22:38+01:00"
+   "generado": "2026-11-30T18:11:38+01:00"
   },
   "precio_luz": {
    "modelo": "combinacion",
@@ -36,12 +36,12 @@
    "mae_test_eur_mwh": 34.54,
    "mae_validacion_eur_mwh": 27.06,
    "futuro_gas_anio_eur_mwh": 68.77,
-   "generado": "2026-11-18T22:23:27+01:00"
+   "generado": "2026-11-30T18:12:28+01:00"
   },
   "demanda": {
    "modelo": "combinacion",
    "mape_test_pct": 4.39,
-   "generado": "2026-11-18T22:23:27+01:00"
+   "generado": "2026-11-30T18:12:28+01:00"
   }
  },
  "tipo_cpd_por_defecto": "colocation",
@@ -130,7 +130,495 @@
      "clase": "media"
     }
    ],
-   "cpd_existentes_total": 70
+   "cpd_existentes_total": 70,
+   "importancia": [
+    {
+     "id": "cobertura_renovable",
+     "nombre": "Sin la cobertura renovable prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Sin este indicador: el bloque de energía se calcula con la red y las subestaciones",
+     "cambian_clase": 0,
+     "cambios": [],
+     "max_salto_puesto": 2,
+     "spearman": 0.999
+    },
+    {
+     "id": "cobertura_renovable_real",
+     "nombre": "Cobertura renovable real en vez de prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con la cobertura real de los últimos 12 meses en lugar de la prevista",
+     "cambian_clase": 0,
+     "cambios": [],
+     "max_salto_puesto": 1,
+     "spearman": 1.0
+    },
+    {
+     "id": "pue_clima",
+     "nombre": "Sin el PUE según el clima (modelo de operación)",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con el mismo PUE (1.30) en todas las provincias, sin tener en cuenta el clima",
+     "cambian_clase": 4,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "31",
+       "provincia": "Navarra",
+       "de": "alta",
+       "a": "media"
+      }
+     ],
+     "max_salto_puesto": 4,
+     "spearman": 0.997
+    },
+    {
+     "id": "precio_luz_previsto",
+     "nombre": "Precio de la luz previsto: media prevista",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con la media prevista (136.9 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 0,
+     "cambios": [],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_inferior",
+     "nombre": "Precio de la luz previsto: límite bajo",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite bajo de la banda (90.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 0,
+     "cambios": [],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_superior",
+     "nombre": "Precio de la luz previsto: límite alto",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite alto de la banda (213.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 35,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "31",
+       "provincia": "Navarra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "alta",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "demanda_clientes",
+     "nombre": "Sin la demanda de clientes (población, INE)",
+     "tipo": "dato",
+     "uso": "decision",
+     "variante": "Sin la demanda: idoneidad = solo viabilidad técnica",
+     "cambian_clase": 28,
+     "cambios": [
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "31",
+       "provincia": "Navarra",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "alta",
+       "a": "media"
+      }
+     ],
+     "max_salto_puesto": 49,
+     "spearman": -0.303
+    }
+   ],
+   "densidad_kw_rack": 7.5,
+   "m2_sala_por_rack": 3.0,
+   "racks": 667,
+   "superficie_sala_m2": 2001
   },
   {
    "id": "colocation",
@@ -228,7 +716,1254 @@
      "clase": "media"
     }
    ],
-   "cpd_existentes_total": 70
+   "cpd_existentes_total": 70,
+   "importancia": [
+    {
+     "id": "cobertura_renovable",
+     "nombre": "Sin la cobertura renovable prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Sin este indicador: el bloque de energía se calcula con la red y las subestaciones",
+     "cambian_clase": 6,
+     "cambios": [
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "alta",
+       "a": "media"
+      }
+     ],
+     "max_salto_puesto": 4,
+     "spearman": 0.994
+    },
+    {
+     "id": "cobertura_renovable_real",
+     "nombre": "Cobertura renovable real en vez de prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con la cobertura real de los últimos 12 meses en lugar de la prevista",
+     "cambian_clase": 0,
+     "cambios": [],
+     "max_salto_puesto": 1,
+     "spearman": 1.0
+    },
+    {
+     "id": "pue_clima",
+     "nombre": "Sin el PUE según el clima (modelo de operación)",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con el mismo PUE (1.30) en todas las provincias, sin tener en cuenta el clima",
+     "cambian_clase": 6,
+     "cambios": [
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "baja"
+      }
+     ],
+     "max_salto_puesto": 5,
+     "spearman": 0.994
+    },
+    {
+     "id": "precio_luz_previsto",
+     "nombre": "Precio de la luz previsto: media prevista",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con la media prevista (136.9 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 49,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "15",
+       "provincia": "A Coruña",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "31",
+       "provincia": "Navarra",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "36",
+       "provincia": "Pontevedra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "39",
+       "provincia": "Cantabria",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "52",
+       "provincia": "Melilla",
+       "de": "baja",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_inferior",
+     "nombre": "Precio de la luz previsto: límite bajo",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite bajo de la banda (90.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 49,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "15",
+       "provincia": "A Coruña",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "31",
+       "provincia": "Navarra",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "36",
+       "provincia": "Pontevedra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "39",
+       "provincia": "Cantabria",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "52",
+       "provincia": "Melilla",
+       "de": "baja",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_superior",
+     "nombre": "Precio de la luz previsto: límite alto",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite alto de la banda (213.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 49,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "15",
+       "provincia": "A Coruña",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "31",
+       "provincia": "Navarra",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "36",
+       "provincia": "Pontevedra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "39",
+       "provincia": "Cantabria",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "52",
+       "provincia": "Melilla",
+       "de": "baja",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "demanda_clientes",
+     "nombre": "Sin la demanda de clientes (población, INE)",
+     "tipo": "dato",
+     "uso": "decision",
+     "variante": "Sin la demanda: idoneidad = solo viabilidad técnica",
+     "cambian_clase": 34,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "alta",
+       "a": "baja"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "alta"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "alta",
+       "a": "media"
+      }
+     ],
+     "max_salto_puesto": 49,
+     "spearman": -0.474
+    }
+   ],
+   "densidad_kw_rack": 7.5,
+   "m2_sala_por_rack": 3.0,
+   "racks": 6667,
+   "superficie_sala_m2": 20001
   },
   {
    "id": "hiperescala",
@@ -334,7 +2069,774 @@
      "clase": "media"
     }
    ],
-   "cpd_existentes_total": 70
+   "cpd_existentes_total": 70,
+   "importancia": [
+    {
+     "id": "cobertura_renovable",
+     "nombre": "Sin la cobertura renovable prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Sin este indicador: el bloque de energía se calcula con la red y las subestaciones",
+     "cambian_clase": 4,
+     "cambios": [
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "alta",
+       "a": "media"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "media",
+       "a": "alta"
+      }
+     ],
+     "max_salto_puesto": 15,
+     "spearman": 0.921
+    },
+    {
+     "id": "cobertura_renovable_real",
+     "nombre": "Cobertura renovable real en vez de prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con la cobertura real de los últimos 12 meses en lugar de la prevista",
+     "cambian_clase": 2,
+     "cambios": [
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "media",
+       "a": "baja"
+      }
+     ],
+     "max_salto_puesto": 3,
+     "spearman": 0.999
+    },
+    {
+     "id": "pue_clima",
+     "nombre": "Sin el PUE según el clima (modelo de operación)",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con el mismo PUE (1.30) en todas las provincias, sin tener en cuenta el clima",
+     "cambian_clase": 5,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "media",
+       "a": "baja"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "baja",
+       "a": "media"
+      }
+     ],
+     "max_salto_puesto": 9,
+     "spearman": 0.979
+    },
+    {
+     "id": "precio_luz_previsto",
+     "nombre": "Precio de la luz previsto: media prevista",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con la media prevista (136.9 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 50,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "15",
+       "provincia": "A Coruña",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "35",
+       "provincia": "Las Palmas",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "36",
+       "provincia": "Pontevedra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "38",
+       "provincia": "Santa Cruz de Tenerife",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "39",
+       "provincia": "Cantabria",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "52",
+       "provincia": "Melilla",
+       "de": "baja",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_inferior",
+     "nombre": "Precio de la luz previsto: límite bajo",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite bajo de la banda (90.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 0,
+     "cambios": [],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_superior",
+     "nombre": "Precio de la luz previsto: límite alto",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite alto de la banda (213.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 50,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "15",
+       "provincia": "A Coruña",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "35",
+       "provincia": "Las Palmas",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "36",
+       "provincia": "Pontevedra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "38",
+       "provincia": "Santa Cruz de Tenerife",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "39",
+       "provincia": "Cantabria",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "52",
+       "provincia": "Melilla",
+       "de": "baja",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "red_otorgada",
+     "nombre": "Sin la red ya otorgada a grandes consumos (REE)",
+     "tipo": "dato",
+     "uso": "decision",
+     "variante": "Sin la red otorgada: idoneidad = solo viabilidad técnica",
+     "cambian_clase": 2,
+     "cambios": [
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "baja",
+       "a": "media"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "media",
+       "a": "baja"
+      }
+     ],
+     "max_salto_puesto": 14,
+     "spearman": 0.973
+    }
+   ],
+   "densidad_kw_rack": 7.5,
+   "m2_sala_por_rack": 3.0,
+   "racks": 20000,
+   "superficie_sala_m2": 60000
   },
   {
    "id": "ia",
@@ -440,7 +2942,738 @@
      "clase": "media"
     }
    ],
-   "cpd_existentes_total": 70
+   "cpd_existentes_total": 70,
+   "importancia": [
+    {
+     "id": "cobertura_renovable",
+     "nombre": "Sin la cobertura renovable prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Sin este indicador: el bloque de energía se calcula con la red y las subestaciones",
+     "cambian_clase": 2,
+     "cambios": [
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "alta"
+      }
+     ],
+     "max_salto_puesto": 14,
+     "spearman": 0.914
+    },
+    {
+     "id": "cobertura_renovable_real",
+     "nombre": "Cobertura renovable real en vez de prevista",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con la cobertura real de los últimos 12 meses en lugar de la prevista",
+     "cambian_clase": 1,
+     "cambios": [
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "alta"
+      }
+     ],
+     "max_salto_puesto": 3,
+     "spearman": 0.999
+    },
+    {
+     "id": "pue_clima",
+     "nombre": "Sin el PUE según el clima (modelo de operación)",
+     "tipo": "modelo",
+     "uso": "decision",
+     "variante": "Con el mismo PUE (1.30) en todas las provincias, sin tener en cuenta el clima",
+     "cambian_clase": 2,
+     "cambios": [
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "baja",
+       "a": "media"
+      }
+     ],
+     "max_salto_puesto": 5,
+     "spearman": 0.988
+    },
+    {
+     "id": "precio_luz_previsto",
+     "nombre": "Precio de la luz previsto: media prevista",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con la media prevista (136.9 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 50,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "15",
+       "provincia": "A Coruña",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "35",
+       "provincia": "Las Palmas",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "36",
+       "provincia": "Pontevedra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "38",
+       "provincia": "Santa Cruz de Tenerife",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "39",
+       "provincia": "Cantabria",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "52",
+       "provincia": "Melilla",
+       "de": "baja",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_inferior",
+     "nombre": "Precio de la luz previsto: límite bajo",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite bajo de la banda (90.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 0,
+     "cambios": [],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "precio_luz_superior",
+     "nombre": "Precio de la luz previsto: límite alto",
+     "tipo": "modelo",
+     "uso": "escenario",
+     "variante": "VAN con el límite alto de la banda (213.7 €/MWh) en lugar de la media real de 12 meses (80.5 €/MWh)",
+     "cambian_clase": 50,
+     "cambios": [
+      {
+       "codigo": "01",
+       "provincia": "Araba/Álava",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "02",
+       "provincia": "Albacete",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "03",
+       "provincia": "Alicante/Alacant",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "04",
+       "provincia": "Almería",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "05",
+       "provincia": "Ávila",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "07",
+       "provincia": "Illes Balears",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "08",
+       "provincia": "Barcelona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "09",
+       "provincia": "Burgos",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "10",
+       "provincia": "Cáceres",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "11",
+       "provincia": "Cádiz",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "12",
+       "provincia": "Castellón/Castelló",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "13",
+       "provincia": "Ciudad Real",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "14",
+       "provincia": "Córdoba",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "15",
+       "provincia": "A Coruña",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "16",
+       "provincia": "Cuenca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "17",
+       "provincia": "Girona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "18",
+       "provincia": "Granada",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "19",
+       "provincia": "Guadalajara",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "20",
+       "provincia": "Gipuzkoa",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "21",
+       "provincia": "Huelva",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "22",
+       "provincia": "Huesca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "23",
+       "provincia": "Jaén",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "24",
+       "provincia": "León",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "25",
+       "provincia": "Lleida",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "26",
+       "provincia": "La Rioja",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "27",
+       "provincia": "Lugo",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "28",
+       "provincia": "Madrid",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "29",
+       "provincia": "Málaga",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "30",
+       "provincia": "Murcia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "32",
+       "provincia": "Ourense",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "33",
+       "provincia": "Asturias",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "34",
+       "provincia": "Palencia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "35",
+       "provincia": "Las Palmas",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "36",
+       "provincia": "Pontevedra",
+       "de": "alta",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "37",
+       "provincia": "Salamanca",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "38",
+       "provincia": "Santa Cruz de Tenerife",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "39",
+       "provincia": "Cantabria",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "40",
+       "provincia": "Segovia",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "41",
+       "provincia": "Sevilla",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "42",
+       "provincia": "Soria",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "43",
+       "provincia": "Tarragona",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "44",
+       "provincia": "Teruel",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "45",
+       "provincia": "Toledo",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "46",
+       "provincia": "Valencia/València",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "47",
+       "provincia": "Valladolid",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "49",
+       "provincia": "Zamora",
+       "de": "baja",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "50",
+       "provincia": "Zaragoza",
+       "de": "media",
+       "a": "no_rentable"
+      },
+      {
+       "codigo": "52",
+       "provincia": "Melilla",
+       "de": "baja",
+       "a": "no_rentable"
+      }
+     ],
+     "max_salto_puesto": 0,
+     "spearman": 1.0
+    },
+    {
+     "id": "red_otorgada",
+     "nombre": "Sin la red ya otorgada a grandes consumos (REE)",
+     "tipo": "dato",
+     "uso": "decision",
+     "variante": "Sin la red otorgada: idoneidad = solo viabilidad técnica",
+     "cambian_clase": 2,
+     "cambios": [
+      {
+       "codigo": "06",
+       "provincia": "Badajoz",
+       "de": "media",
+       "a": "alta"
+      },
+      {
+       "codigo": "48",
+       "provincia": "Bizkaia",
+       "de": "media",
+       "a": "baja"
+      }
+     ],
+     "max_salto_puesto": 14,
+     "spearman": 0.973
+    }
+   ],
+   "densidad_kw_rack": 120.0,
+   "m2_sala_por_rack": 3.0,
+   "racks": 2500,
+   "superficie_sala_m2": 7500
   }
  ],
  "provincias": [
@@ -476,7 +3709,7 @@
    "horas_free_cooling_anual": 6184.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.471,
-   "prob_cpd": 0.2605,
+   "prob_cpd": 0.0266,
    "demanda_ccaa_ultimos_12m_mwh": 14875858.0,
    "demanda_ccaa_prevision_12m_mwh": 15068387.0,
    "demanda_ccaa_prevision_inferior_mwh": 14612435.0,
@@ -650,6 +3883,25 @@
       "Mano de obra local corta para la obra: 2373 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 2967.74,
+    "poblacion": 342161.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.89,
+    "variacion_poblacion_10_anios_pct": 5.72,
+    "densidad_hab_km2": 115.29,
+    "pct_65_mas": 22.49,
+    "edad_media": 45.04,
+    "cambio_pct_65_mas_pp": 3.01,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.6,
+    "dist_subestacion_400_km": 6.6,
+    "tmax_diaria_max_c": 39.2,
+    "fecha_tmax_max": "2023-08-23",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -684,7 +3936,7 @@
    "horas_free_cooling_anual": 5217.0,
    "reserva_hidrica_pct": 52.0,
    "estres_hidrico": 0.853,
-   "prob_cpd": 0.0472,
+   "prob_cpd": 0.0949,
    "demanda_ccaa_ultimos_12m_mwh": 12243100.0,
    "demanda_ccaa_prevision_12m_mwh": 12328732.0,
    "demanda_ccaa_prevision_inferior_mwh": 11855222.0,
@@ -864,6 +4116,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Albacete tiene 178 MW y este CPD pide 438 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 14923.51,
+    "poblacion": 390406.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.47,
+    "variacion_poblacion_10_anios_pct": -1.06,
+    "densidad_hab_km2": 26.16,
+    "pct_65_mas": 20.88,
+    "edad_media": 44.37,
+    "cambio_pct_65_mas_pp": 2.28,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 7.1,
+    "dist_subestacion_400_km": 7.1,
+    "tmax_diaria_max_c": 42.8,
+    "fecha_tmax_max": "2021-08-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -898,7 +4169,7 @@
    "horas_free_cooling_anual": 4509.0,
    "reserva_hidrica_pct": 52.0,
    "estres_hidrico": 0.832,
-   "prob_cpd": 0.747,
+   "prob_cpd": 0.7183,
    "demanda_ccaa_ultimos_12m_mwh": 27717677.0,
    "demanda_ccaa_prevision_12m_mwh": 27769444.0,
    "demanda_ccaa_prevision_inferior_mwh": 26777662.0,
@@ -1076,6 +4347,25 @@
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 5817.0,
+    "poblacion": 2030037.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.95,
+    "variacion_poblacion_10_anios_pct": 9.43,
+    "densidad_hab_km2": 348.98,
+    "pct_65_mas": 20.81,
+    "edad_media": 43.89,
+    "cambio_pct_65_mas_pp": 1.94,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.2,
+    "dist_subestacion_400_km": 40.8,
+    "tmax_diaria_max_c": 41.3,
+    "fecha_tmax_max": "2026-07-23",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -1110,7 +4400,7 @@
    "horas_free_cooling_anual": 4697.0,
    "reserva_hidrica_pct": 63.2,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.2429,
+   "prob_cpd": 0.319,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -1299,6 +4589,25 @@
       "6 terremotos de magnitud ≥ 3 este año en la provincia"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 8774.71,
+    "poblacion": 773577.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.38,
+    "variacion_poblacion_10_anios_pct": 10.32,
+    "densidad_hab_km2": 88.16,
+    "pct_65_mas": 16.41,
+    "edad_media": 40.98,
+    "cambio_pct_65_mas_pp": 2.19,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 7.7,
+    "dist_subestacion_400_km": 28.6,
+    "tmax_diaria_max_c": 39.6,
+    "fecha_tmax_max": "2023-07-12",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -1333,7 +4642,7 @@
    "horas_free_cooling_anual": 6066.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.0144,
+   "prob_cpd": 0.0083,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -1530,6 +4839,25 @@
       "Mano de obra local corta para la obra: 838 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 8049.71,
+    "poblacion": 159887.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.56,
+    "variacion_poblacion_10_anios_pct": -3.05,
+    "densidad_hab_km2": 19.86,
+    "pct_65_mas": 26.87,
+    "edad_media": 47.83,
+    "cambio_pct_65_mas_pp": 2.96,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 39.1,
+    "dist_subestacion_400_km": 39.1,
+    "tmax_diaria_max_c": 38.1,
+    "fecha_tmax_max": "2022-07-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -1564,7 +4892,7 @@
    "horas_free_cooling_anual": 4798.0,
    "reserva_hidrica_pct": 71.9,
    "estres_hidrico": 0.668,
-   "prob_cpd": 0.1336,
+   "prob_cpd": 0.2214,
    "demanda_ccaa_ultimos_12m_mwh": 5080850.0,
    "demanda_ccaa_prevision_12m_mwh": 5100270.0,
    "demanda_ccaa_prevision_inferior_mwh": 4838849.0,
@@ -1737,6 +5065,25 @@
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 21767.11,
+    "poblacion": 663886.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": -0.16,
+    "variacion_poblacion_10_anios_pct": -3.33,
+    "densidad_hab_km2": 30.5,
+    "pct_65_mas": 21.41,
+    "edad_media": 44.58,
+    "cambio_pct_65_mas_pp": 2.85,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.7,
+    "dist_subestacion_400_km": 22.1,
+    "tmax_diaria_max_c": 45.1,
+    "fecha_tmax_max": "2017-07-13",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -1771,7 +5118,7 @@
    "horas_free_cooling_anual": 3916.0,
    "reserva_hidrica_pct": null,
    "estres_hidrico": 1.0,
-   "prob_cpd": 0.4124,
+   "prob_cpd": 0.4822,
    "demanda_ccaa_ultimos_12m_mwh": 6659466.0,
    "demanda_ccaa_prevision_12m_mwh": 6726063.0,
    "demanda_ccaa_prevision_inferior_mwh": 6516697.0,
@@ -1958,6 +5305,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Illes Balears tiene 113 MW y este CPD pide 451 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 4990.97,
+    "poblacion": 1237480.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.32,
+    "variacion_poblacion_10_anios_pct": 12.04,
+    "densidad_hab_km2": 247.94,
+    "pct_65_mas": 16.93,
+    "edad_media": 42.12,
+    "cambio_pct_65_mas_pp": 1.74,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 5.1,
+    "dist_subestacion_400_km": null,
+    "tmax_diaria_max_c": 34.4,
+    "fecha_tmax_max": "2022-08-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -1992,7 +5358,7 @@
    "horas_free_cooling_anual": 4770.0,
    "reserva_hidrica_pct": 74.0,
    "estres_hidrico": 0.69,
-   "prob_cpd": 0.8436,
+   "prob_cpd": 0.9748,
    "demanda_ccaa_ultimos_12m_mwh": 45352519.0,
    "demanda_ccaa_prevision_12m_mwh": 45689082.0,
    "demanda_ccaa_prevision_inferior_mwh": 44640656.0,
@@ -2175,6 +5541,25 @@
       "Barcelona ya tiene 517 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 7729.81,
+    "poblacion": 5983325.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.43,
+    "variacion_poblacion_10_anios_pct": 8.32,
+    "densidad_hab_km2": 774.06,
+    "pct_65_mas": 19.76,
+    "edad_media": 43.28,
+    "cambio_pct_65_mas_pp": 1.46,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.0,
+    "dist_subestacion_400_km": 13.9,
+    "tmax_diaria_max_c": 38.8,
+    "fecha_tmax_max": "2025-08-17",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -2209,7 +5594,7 @@
    "horas_free_cooling_anual": 6560.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.0695,
+   "prob_cpd": 0.051,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -2388,6 +5773,25 @@
       "Mano de obra local corta para la obra: 1967 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 14021.79,
+    "poblacion": 361556.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.73,
+    "variacion_poblacion_10_anios_pct": -0.67,
+    "densidad_hab_km2": 25.79,
+    "pct_65_mas": 25.4,
+    "edad_media": 46.9,
+    "cambio_pct_65_mas_pp": 3.45,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 5.3,
+    "dist_subestacion_400_km": 9.9,
+    "tmax_diaria_max_c": 38.6,
+    "fecha_tmax_max": "2022-07-16",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -2422,7 +5826,7 @@
    "horas_free_cooling_anual": 4771.0,
    "reserva_hidrica_pct": 53.0,
    "estres_hidrico": 0.668,
-   "prob_cpd": 0.0535,
+   "prob_cpd": 0.0858,
    "demanda_ccaa_ultimos_12m_mwh": 5080850.0,
    "demanda_ccaa_prevision_12m_mwh": 5100270.0,
    "demanda_ccaa_prevision_inferior_mwh": 4838849.0,
@@ -2596,6 +6000,25 @@
       "Mano de obra local corta para la obra: 2623 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 19868.7,
+    "poblacion": 387752.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": -0.02,
+    "variacion_poblacion_10_anios_pct": -4.56,
+    "densidad_hab_km2": 19.52,
+    "pct_65_mas": 25.13,
+    "edad_media": 47.06,
+    "cambio_pct_65_mas_pp": 3.37,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.5,
+    "dist_subestacion_400_km": 15.3,
+    "tmax_diaria_max_c": 44.3,
+    "fecha_tmax_max": "2017-07-13",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -2630,7 +6053,7 @@
    "horas_free_cooling_anual": 4086.0,
    "reserva_hidrica_pct": 74.8,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.4734,
+   "prob_cpd": 0.5539,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -2820,6 +6243,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Cádiz tiene 178 MW y este CPD pide 447 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 7436.61,
+    "poblacion": 1257041.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.22,
+    "variacion_poblacion_10_anios_pct": 1.35,
+    "densidad_hab_km2": 169.03,
+    "pct_65_mas": 19.19,
+    "edad_media": 43.24,
+    "cambio_pct_65_mas_pp": 3.88,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 12.1,
+    "dist_subestacion_400_km": 44.1,
+    "tmax_diaria_max_c": 39.0,
+    "fecha_tmax_max": "2025-08-17",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -2854,7 +6296,7 @@
    "horas_free_cooling_anual": 4565.0,
    "reserva_hidrica_pct": 52.0,
    "estres_hidrico": 0.832,
-   "prob_cpd": 0.7138,
+   "prob_cpd": 0.1946,
    "demanda_ccaa_ultimos_12m_mwh": 27717677.0,
    "demanda_ccaa_prevision_12m_mwh": 27769444.0,
    "demanda_ccaa_prevision_inferior_mwh": 26777662.0,
@@ -3041,6 +6483,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Castellón/Castelló tiene 0 MW y este CPD pide 445 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 6631.72,
+    "poblacion": 627173.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.84,
+    "variacion_poblacion_10_anios_pct": 7.7,
+    "densidad_hab_km2": 94.57,
+    "pct_65_mas": 20.13,
+    "edad_media": 43.72,
+    "cambio_pct_65_mas_pp": 1.94,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.2,
+    "dist_subestacion_400_km": 4.7,
+    "tmax_diaria_max_c": 37.0,
+    "fecha_tmax_max": "2026-08-19",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -3075,7 +6536,7 @@
    "horas_free_cooling_anual": 4938.0,
    "reserva_hidrica_pct": 71.9,
    "estres_hidrico": 0.853,
-   "prob_cpd": 0.0669,
+   "prob_cpd": 0.1435,
    "demanda_ccaa_ultimos_12m_mwh": 12243100.0,
    "demanda_ccaa_prevision_12m_mwh": 12328732.0,
    "demanda_ccaa_prevision_inferior_mwh": 11855222.0,
@@ -3258,6 +6719,25 @@
       "Ciudad Real ya tiene 673 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 19812.08,
+    "poblacion": 494407.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.36,
+    "variacion_poblacion_10_anios_pct": -3.76,
+    "densidad_hab_km2": 24.95,
+    "pct_65_mas": 21.84,
+    "edad_media": 44.72,
+    "cambio_pct_65_mas_pp": 2.49,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.8,
+    "dist_subestacion_400_km": 46.9,
+    "tmax_diaria_max_c": 43.6,
+    "fecha_tmax_max": "2017-07-13",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -3292,7 +6772,7 @@
    "horas_free_cooling_anual": 4595.0,
    "reserva_hidrica_pct": 68.7,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.2453,
+   "prob_cpd": 0.3182,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -3475,6 +6955,25 @@
       "1 terremoto de magnitud ≥ 3 este año en la provincia"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 13772.01,
+    "poblacion": 772153.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.0,
+    "variacion_poblacion_10_anios_pct": -2.95,
+    "densidad_hab_km2": 56.07,
+    "pct_65_mas": 21.47,
+    "edad_media": 44.41,
+    "cambio_pct_65_mas_pp": 3.21,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.5,
+    "dist_subestacion_400_km": 54.3,
+    "tmax_diaria_max_c": 44.5,
+    "fecha_tmax_max": "2021-08-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -3509,7 +7008,7 @@
    "horas_free_cooling_anual": 6487.0,
    "reserva_hidrica_pct": 47.7,
    "estres_hidrico": 0.312,
-   "prob_cpd": 0.2684,
+   "prob_cpd": 0.499,
    "demanda_ccaa_ultimos_12m_mwh": 15599061.0,
    "demanda_ccaa_prevision_12m_mwh": 16191188.0,
    "demanda_ccaa_prevision_inferior_mwh": 15124792.0,
@@ -3693,6 +7192,25 @@
       "A Coruña ya tiene 435 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 7948.36,
+    "poblacion": 1135612.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.65,
+    "variacion_poblacion_10_anios_pct": 0.75,
+    "densidad_hab_km2": 142.87,
+    "pct_65_mas": 26.23,
+    "edad_media": 47.64,
+    "cambio_pct_65_mas_pp": 2.68,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.0,
+    "dist_subestacion_400_km": 22.8,
+    "tmax_diaria_max_c": 37.4,
+    "fecha_tmax_max": "2026-06-23",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -3727,7 +7245,7 @@
    "horas_free_cooling_anual": 5849.0,
    "reserva_hidrica_pct": 53.0,
    "estres_hidrico": 0.853,
-   "prob_cpd": 0.014,
+   "prob_cpd": 0.0273,
    "demanda_ccaa_ultimos_12m_mwh": 12243100.0,
    "demanda_ccaa_prevision_12m_mwh": 12328732.0,
    "demanda_ccaa_prevision_inferior_mwh": 11855222.0,
@@ -3908,6 +7426,25 @@
       "Mano de obra local corta para la obra: 1205 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 17138.65,
+    "poblacion": 198216.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.31,
+    "variacion_poblacion_10_anios_pct": -2.76,
+    "densidad_hab_km2": 11.57,
+    "pct_65_mas": 23.58,
+    "edad_media": 46.02,
+    "cambio_pct_65_mas_pp": 1.17,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 16.8,
+    "dist_subestacion_400_km": 16.8,
+    "tmax_diaria_max_c": 38.4,
+    "fecha_tmax_max": "2021-08-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -3942,7 +7479,7 @@
    "horas_free_cooling_anual": 4739.0,
    "reserva_hidrica_pct": 74.0,
    "estres_hidrico": 0.69,
-   "prob_cpd": 0.2744,
+   "prob_cpd": 0.328,
    "demanda_ccaa_ultimos_12m_mwh": 45352519.0,
    "demanda_ccaa_prevision_12m_mwh": 45689082.0,
    "demanda_ccaa_prevision_inferior_mwh": 44640656.0,
@@ -4122,6 +7659,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Girona tiene 0 MW y este CPD pide 444 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 5909.08,
+    "poblacion": 832026.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.1,
+    "variacion_poblacion_10_anios_pct": 10.49,
+    "densidad_hab_km2": 140.8,
+    "pct_65_mas": 19.27,
+    "edad_media": 42.74,
+    "cambio_pct_65_mas_pp": 2.1,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 8.2,
+    "dist_subestacion_400_km": 10.3,
+    "tmax_diaria_max_c": 35.1,
+    "fecha_tmax_max": "2023-07-18",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -4156,7 +7712,7 @@
    "horas_free_cooling_anual": 4766.0,
    "reserva_hidrica_pct": 68.7,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.3191,
+   "prob_cpd": 0.4101,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -4345,6 +7901,25 @@
       "18 terremotos de magnitud ≥ 3 este año en la provincia"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 12645.93,
+    "poblacion": 942618.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.59,
+    "variacion_poblacion_10_anios_pct": 2.76,
+    "densidad_hab_km2": 74.54,
+    "pct_65_mas": 19.82,
+    "edad_media": 43.36,
+    "cambio_pct_65_mas_pp": 2.72,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 2.9,
+    "dist_subestacion_400_km": 14.8,
+    "tmax_diaria_max_c": 39.9,
+    "fecha_tmax_max": "2021-08-15",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -4379,7 +7954,7 @@
    "horas_free_cooling_anual": 5428.0,
    "reserva_hidrica_pct": 53.0,
    "estres_hidrico": 0.853,
-   "prob_cpd": 0.0316,
+   "prob_cpd": 0.0537,
    "demanda_ccaa_ultimos_12m_mwh": 12243100.0,
    "demanda_ccaa_prevision_12m_mwh": 12328732.0,
    "demanda_ccaa_prevision_inferior_mwh": 11855222.0,
@@ -4568,6 +8143,25 @@
       "Mano de obra local corta para la obra: 1527 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 12167.38,
+    "poblacion": 285390.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.98,
+    "variacion_poblacion_10_anios_pct": 12.5,
+    "densidad_hab_km2": 23.46,
+    "pct_65_mas": 16.77,
+    "edad_media": 42.09,
+    "cambio_pct_65_mas_pp": 2.33,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 15.6,
+    "dist_subestacion_400_km": 20.5,
+    "tmax_diaria_max_c": 41.3,
+    "fecha_tmax_max": "2022-07-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -4602,7 +8196,7 @@
    "horas_free_cooling_anual": 5370.0,
    "reserva_hidrica_pct": 54.8,
    "estres_hidrico": 0.471,
-   "prob_cpd": 0.6668,
+   "prob_cpd": 0.1642,
    "demanda_ccaa_ultimos_12m_mwh": 14875858.0,
    "demanda_ccaa_prevision_12m_mwh": 15068387.0,
    "demanda_ccaa_prevision_inferior_mwh": 14612435.0,
@@ -4776,6 +8370,25 @@
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 1908.12,
+    "poblacion": 733365.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.3,
+    "variacion_poblacion_10_anios_pct": 2.31,
+    "densidad_hab_km2": 384.34,
+    "pct_65_mas": 23.96,
+    "edad_media": 45.6,
+    "cambio_pct_65_mas_pp": 2.83,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 5.7,
+    "dist_subestacion_400_km": 5.7,
+    "tmax_diaria_max_c": 35.8,
+    "fecha_tmax_max": "2022-07-18",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -4810,7 +8423,7 @@
    "horas_free_cooling_anual": 4369.0,
    "reserva_hidrica_pct": 61.5,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.1588,
+   "prob_cpd": 0.1848,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -4999,6 +8612,25 @@
       "Huelva ya tiene 575 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 10127.73,
+    "poblacion": 535703.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.42,
+    "variacion_poblacion_10_anios_pct": 3.02,
+    "densidad_hab_km2": 52.89,
+    "pct_65_mas": 18.51,
+    "edad_media": 42.88,
+    "cambio_pct_65_mas_pp": 2.54,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.8,
+    "dist_subestacion_400_km": 10.3,
+    "tmax_diaria_max_c": 44.6,
+    "fecha_tmax_max": "2023-08-11",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -5033,7 +8665,7 @@
    "horas_free_cooling_anual": 5276.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.659,
-   "prob_cpd": 0.0195,
+   "prob_cpd": 0.0299,
    "demanda_ccaa_ultimos_12m_mwh": 11369027.0,
    "demanda_ccaa_prevision_12m_mwh": 11634835.0,
    "demanda_ccaa_prevision_inferior_mwh": 11148275.0,
@@ -5215,6 +8847,25 @@
       "Mano de obra local corta para la obra: 837 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 15627.83,
+    "poblacion": 230624.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.87,
+    "variacion_poblacion_10_anios_pct": 3.46,
+    "densidad_hab_km2": 14.76,
+    "pct_65_mas": 23.22,
+    "edad_media": 45.44,
+    "cambio_pct_65_mas_pp": 1.36,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 15.7,
+    "dist_subestacion_400_km": 54.0,
+    "tmax_diaria_max_c": 42.0,
+    "fecha_tmax_max": "2022-07-16",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -5249,7 +8900,7 @@
    "horas_free_cooling_anual": 4656.0,
    "reserva_hidrica_pct": 68.7,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.1898,
+   "prob_cpd": 0.2307,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -5438,6 +9089,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Jaén tiene 250 MW y este CPD pide 443 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 13486.21,
+    "poblacion": 617604.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": -0.17,
+    "variacion_poblacion_10_anios_pct": -5.59,
+    "densidad_hab_km2": 45.8,
+    "pct_65_mas": 21.4,
+    "edad_media": 44.53,
+    "cambio_pct_65_mas_pp": 3.06,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 2.8,
+    "dist_subestacion_400_km": 47.0,
+    "tmax_diaria_max_c": 45.1,
+    "fecha_tmax_max": "2021-08-13",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -5472,7 +9142,7 @@
    "horas_free_cooling_anual": 6512.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.0344,
+   "prob_cpd": 0.0809,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -5656,6 +9326,25 @@
       "Mano de obra local corta para la obra: 2614 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 15567.6,
+    "poblacion": 446771.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.07,
+    "variacion_poblacion_10_anios_pct": -6.81,
+    "densidad_hab_km2": 28.7,
+    "pct_65_mas": 29.3,
+    "edad_media": 49.62,
+    "cambio_pct_65_mas_pp": 3.7,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 5.3,
+    "dist_subestacion_400_km": 5.3,
+    "tmax_diaria_max_c": 38.7,
+    "fecha_tmax_max": "2022-07-17",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -5690,7 +9379,7 @@
    "horas_free_cooling_anual": 4936.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.69,
-   "prob_cpd": 0.1079,
+   "prob_cpd": 0.1207,
    "demanda_ccaa_ultimos_12m_mwh": 45352519.0,
    "demanda_ccaa_prevision_12m_mwh": 45689082.0,
    "demanda_ccaa_prevision_inferior_mwh": 44640656.0,
@@ -5870,6 +9559,25 @@
       "Mano de obra local corta para la obra: 2085 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 12167.71,
+    "poblacion": 456106.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.09,
+    "variacion_poblacion_10_anios_pct": 4.6,
+    "densidad_hab_km2": 37.48,
+    "pct_65_mas": 20.26,
+    "edad_media": 43.57,
+    "cambio_pct_65_mas_pp": 1.46,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.1,
+    "dist_subestacion_400_km": 27.5,
+    "tmax_diaria_max_c": 42.8,
+    "fecha_tmax_max": "2023-07-18",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -5904,7 +9612,7 @@
    "horas_free_cooling_anual": 6025.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.619,
-   "prob_cpd": 0.067,
+   "prob_cpd": 0.0582,
    "demanda_ccaa_ultimos_12m_mwh": 1539375.0,
    "demanda_ccaa_prevision_12m_mwh": 1549753.0,
    "demanda_ccaa_prevision_inferior_mwh": 1467112.0,
@@ -6084,6 +9792,25 @@
       "Mano de obra local corta para la obra: 2507 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 5028.09,
+    "poblacion": 327286.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.89,
+    "variacion_poblacion_10_anios_pct": 3.23,
+    "densidad_hab_km2": 65.09,
+    "pct_65_mas": 22.21,
+    "edad_media": 44.81,
+    "cambio_pct_65_mas_pp": 2.51,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.6,
+    "dist_subestacion_400_km": 17.4,
+    "tmax_diaria_max_c": 40.5,
+    "fecha_tmax_max": "2022-07-18",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -6118,7 +9845,7 @@
    "horas_free_cooling_anual": 6466.0,
    "reserva_hidrica_pct": 52.5,
    "estres_hidrico": 0.312,
-   "prob_cpd": 0.0342,
+   "prob_cpd": 0.0643,
    "demanda_ccaa_ultimos_12m_mwh": 15599061.0,
    "demanda_ccaa_prevision_12m_mwh": 16191188.0,
    "demanda_ccaa_prevision_inferior_mwh": 15124792.0,
@@ -6304,6 +10031,25 @@
       "Mano de obra local corta para la obra: 1319 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 9857.22,
+    "poblacion": 325759.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.28,
+    "variacion_poblacion_10_anios_pct": -4.02,
+    "densidad_hab_km2": 33.05,
+    "pct_65_mas": 30.01,
+    "edad_media": 49.87,
+    "cambio_pct_65_mas_pp": 1.83,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 17.6,
+    "dist_subestacion_400_km": 17.6,
+    "tmax_diaria_max_c": 40.9,
+    "fecha_tmax_max": "2022-07-13",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -6338,7 +10084,7 @@
    "horas_free_cooling_anual": 5395.0,
    "reserva_hidrica_pct": 53.0,
    "estres_hidrico": 0.939,
-   "prob_cpd": 0.9391,
+   "prob_cpd": 0.9836,
    "demanda_ccaa_ultimos_12m_mwh": 28956418.0,
    "demanda_ccaa_prevision_12m_mwh": 29205912.0,
    "demanda_ccaa_prevision_inferior_mwh": 28238424.0,
@@ -6536,6 +10282,25 @@
       "Madrid ya tiene 2245 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 8025.1,
+    "poblacion": 7137031.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.93,
+    "variacion_poblacion_10_anios_pct": 10.88,
+    "densidad_hab_km2": 889.34,
+    "pct_65_mas": 18.82,
+    "edad_media": 42.91,
+    "cambio_pct_65_mas_pp": 1.96,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.2,
+    "dist_subestacion_400_km": 11.3,
+    "tmax_diaria_max_c": 41.4,
+    "fecha_tmax_max": "2022-07-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -6570,7 +10335,7 @@
    "horas_free_cooling_anual": 4232.0,
    "reserva_hidrica_pct": 63.2,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.4463,
+   "prob_cpd": 0.7187,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -6755,6 +10520,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Málaga tiene 431 MW y este CPD pide 447 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 7308.45,
+    "poblacion": 1791092.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.01,
+    "variacion_poblacion_10_anios_pct": 9.95,
+    "densidad_hab_km2": 245.07,
+    "pct_65_mas": 19.02,
+    "edad_media": 43.04,
+    "cambio_pct_65_mas_pp": 2.45,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.0,
+    "dist_subestacion_400_km": 16.8,
+    "tmax_diaria_max_c": 34.4,
+    "fecha_tmax_max": "2023-07-19",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -6789,7 +10573,7 @@
    "horas_free_cooling_anual": 4337.0,
    "reserva_hidrica_pct": 48.8,
    "estres_hidrico": 1.0,
-   "prob_cpd": 0.5138,
+   "prob_cpd": 0.6164,
    "demanda_ccaa_ultimos_12m_mwh": 9359375.0,
    "demanda_ccaa_prevision_12m_mwh": 9415978.0,
    "demanda_ccaa_prevision_inferior_mwh": 9012609.0,
@@ -6977,6 +10761,25 @@
       "Ya hay 6 centros de datos en la provincia (ecosistema existente)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 11312.86,
+    "poblacion": 1589138.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.09,
+    "variacion_poblacion_10_anios_pct": 8.3,
+    "densidad_hab_km2": 140.47,
+    "pct_65_mas": 16.98,
+    "edad_media": 41.32,
+    "cambio_pct_65_mas_pp": 1.8,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.7,
+    "dist_subestacion_400_km": 6.7,
+    "tmax_diaria_max_c": 44.4,
+    "fecha_tmax_max": "2023-07-12",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -7011,7 +10814,7 @@
    "horas_free_cooling_anual": 6311.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.596,
-   "prob_cpd": 0.228,
+   "prob_cpd": 0.2285,
    "demanda_ccaa_ultimos_12m_mwh": 4838115.0,
    "demanda_ccaa_prevision_12m_mwh": 4885727.0,
    "demanda_ccaa_prevision_inferior_mwh": 4566649.0,
@@ -7196,6 +10999,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Navarra tiene 0 MW y este CPD pide 431 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 9801.26,
+    "poblacion": 683500.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.76,
+    "variacion_poblacion_10_anios_pct": 6.72,
+    "densidad_hab_km2": 69.74,
+    "pct_65_mas": 20.8,
+    "edad_media": 43.65,
+    "cambio_pct_65_mas_pp": 1.96,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.8,
+    "dist_subestacion_400_km": 16.8,
+    "tmax_diaria_max_c": 38.4,
+    "fecha_tmax_max": "2023-08-23",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -7230,7 +11052,7 @@
    "horas_free_cooling_anual": 6417.0,
    "reserva_hidrica_pct": 52.5,
    "estres_hidrico": 0.312,
-   "prob_cpd": 0.0346,
+   "prob_cpd": 0.0567,
    "demanda_ccaa_ultimos_12m_mwh": 15599061.0,
    "demanda_ccaa_prevision_12m_mwh": 16191188.0,
    "demanda_ccaa_prevision_inferior_mwh": 15124792.0,
@@ -7405,6 +11227,25 @@
       "Mano de obra local corta para la obra: 1873 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 7273.06,
+    "poblacion": 305573.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.32,
+    "variacion_poblacion_10_anios_pct": -4.03,
+    "densidad_hab_km2": 42.01,
+    "pct_65_mas": 31.53,
+    "edad_media": 50.49,
+    "cambio_pct_65_mas_pp": 2.12,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 2.2,
+    "dist_subestacion_400_km": 18.7,
+    "tmax_diaria_max_c": 40.7,
+    "fecha_tmax_max": "2023-08-22",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -7439,7 +11280,7 @@
    "horas_free_cooling_anual": 5757.0,
    "reserva_hidrica_pct": 55.9,
    "estres_hidrico": 0.323,
-   "prob_cpd": 0.3668,
+   "prob_cpd": 0.416,
    "demanda_ccaa_ultimos_12m_mwh": 8259494.0,
    "demanda_ccaa_prevision_12m_mwh": 8299670.0,
    "demanda_ccaa_prevision_inferior_mwh": 7839335.0,
@@ -7623,6 +11464,25 @@
       "Asturias ya tiene 691 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 10602.73,
+    "poblacion": 1013529.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.55,
+    "variacion_poblacion_10_anios_pct": -3.59,
+    "densidad_hab_km2": 95.59,
+    "pct_65_mas": 28.22,
+    "edad_media": 49.04,
+    "cambio_pct_65_mas_pp": 3.98,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 5.9,
+    "dist_subestacion_400_km": 5.9,
+    "tmax_diaria_max_c": 37.9,
+    "fecha_tmax_max": "2022-07-17",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -7657,7 +11517,7 @@
    "horas_free_cooling_anual": 6151.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.0177,
+   "prob_cpd": 0.0081,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -7839,6 +11699,25 @@
       "Mano de obra local corta para la obra: 642 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 8052.05,
+    "poblacion": 158687.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.36,
+    "variacion_poblacion_10_anios_pct": -4.43,
+    "densidad_hab_km2": 19.71,
+    "pct_65_mas": 27.87,
+    "edad_media": 48.4,
+    "cambio_pct_65_mas_pp": 4.66,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 2.8,
+    "dist_subestacion_400_km": 7.0,
+    "tmax_diaria_max_c": 39.3,
+    "fecha_tmax_max": "2022-07-15",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -7873,7 +11752,7 @@
    "horas_free_cooling_anual": 1589.0,
    "reserva_hidrica_pct": null,
    "estres_hidrico": 0.541,
-   "prob_cpd": 0.7498,
+   "prob_cpd": 0.423,
    "demanda_ccaa_ultimos_12m_mwh": 9137148.0,
    "demanda_ccaa_prevision_12m_mwh": 9196621.0,
    "demanda_ccaa_prevision_inferior_mwh": 9162926.0,
@@ -8065,6 +11944,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Las Palmas tiene 43 MW y este CPD pide 452 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 4065.69,
+    "poblacion": 1167555.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.13,
+    "variacion_poblacion_10_anios_pct": 6.3,
+    "densidad_hab_km2": 287.17,
+    "pct_65_mas": 17.5,
+    "edad_media": 43.59,
+    "cambio_pct_65_mas_pp": 3.52,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 6.2,
+    "dist_subestacion_400_km": null,
+    "tmax_diaria_max_c": 31.4,
+    "fecha_tmax_max": "2026-09-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -8099,7 +11997,7 @@
    "horas_free_cooling_anual": 6172.0,
    "reserva_hidrica_pct": 47.7,
    "estres_hidrico": 0.312,
-   "prob_cpd": 0.1866,
+   "prob_cpd": 0.4006,
    "demanda_ccaa_ultimos_12m_mwh": 15599061.0,
    "demanda_ccaa_prevision_12m_mwh": 16191188.0,
    "demanda_ccaa_prevision_inferior_mwh": 15124792.0,
@@ -8273,6 +12171,25 @@
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 4493.62,
+    "poblacion": 946225.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.07,
+    "variacion_poblacion_10_anios_pct": -0.12,
+    "densidad_hab_km2": 210.57,
+    "pct_65_mas": 24.65,
+    "edad_media": 46.81,
+    "cambio_pct_65_mas_pp": 3.38,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.9,
+    "dist_subestacion_400_km": 33.5,
+    "tmax_diaria_max_c": 37.6,
+    "fecha_tmax_max": "2022-07-12",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -8307,7 +12224,7 @@
    "horas_free_cooling_anual": 5897.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.054,
+   "prob_cpd": 0.0413,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -8487,6 +12404,25 @@
       "Mano de obra local corta para la obra: 1365 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 12348.44,
+    "poblacion": 328779.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.33,
+    "variacion_poblacion_10_anios_pct": -3.13,
+    "densidad_hab_km2": 26.63,
+    "pct_65_mas": 28.13,
+    "edad_media": 48.58,
+    "cambio_pct_65_mas_pp": 3.26,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.2,
+    "dist_subestacion_400_km": 58.6,
+    "tmax_diaria_max_c": 41.4,
+    "fecha_tmax_max": "2022-07-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -8521,7 +12457,7 @@
    "horas_free_cooling_anual": 2444.0,
    "reserva_hidrica_pct": null,
    "estres_hidrico": 0.541,
-   "prob_cpd": 0.7288,
+   "prob_cpd": 0.3852,
    "demanda_ccaa_ultimos_12m_mwh": 9137148.0,
    "demanda_ccaa_prevision_12m_mwh": 9196621.0,
    "demanda_ccaa_prevision_inferior_mwh": 9162926.0,
@@ -8713,6 +12649,25 @@
       "Red insuficiente: el nudo con más capacidad libre de Santa Cruz de Tenerife tiene 53 MW y este CPD pide 451 MW (habría que ampliar la red o comprar capacidad ya otorgada)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 3380.85,
+    "poblacion": 1082421.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.75,
+    "variacion_poblacion_10_anios_pct": 8.04,
+    "densidad_hab_km2": 320.16,
+    "pct_65_mas": 19.1,
+    "edad_media": 44.34,
+    "cambio_pct_65_mas_pp": 2.94,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 2.5,
+    "dist_subestacion_400_km": null,
+    "tmax_diaria_max_c": 29.8,
+    "fecha_tmax_max": "2026-09-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -8747,7 +12702,7 @@
    "horas_free_cooling_anual": 5475.0,
    "reserva_hidrica_pct": 55.9,
    "estres_hidrico": 0.44,
-   "prob_cpd": 0.1732,
+   "prob_cpd": 0.1796,
    "demanda_ccaa_ultimos_12m_mwh": 3740548.0,
    "demanda_ccaa_prevision_12m_mwh": 3846163.0,
    "demanda_ccaa_prevision_inferior_mwh": 3673486.0,
@@ -8921,6 +12876,25 @@
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 5257.88,
+    "poblacion": 593964.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.41,
+    "variacion_poblacion_10_anios_pct": 1.5,
+    "densidad_hab_km2": 112.97,
+    "pct_65_mas": 24.3,
+    "edad_media": 46.46,
+    "cambio_pct_65_mas_pp": 3.85,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.3,
+    "dist_subestacion_400_km": 21.8,
+    "tmax_diaria_max_c": 36.4,
+    "fecha_tmax_max": "2024-08-11",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -8955,7 +12929,7 @@
    "horas_free_cooling_anual": 6021.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.0167,
+   "prob_cpd": 0.0081,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -9138,6 +13112,25 @@
       "Mano de obra local corta para la obra: 397 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 6852.82,
+    "poblacion": 158470.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.07,
+    "variacion_poblacion_10_anios_pct": 0.57,
+    "densidad_hab_km2": 23.12,
+    "pct_65_mas": 23.75,
+    "edad_media": 46.15,
+    "cambio_pct_65_mas_pp": 2.36,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.9,
+    "dist_subestacion_400_km": 3.9,
+    "tmax_diaria_max_c": 38.5,
+    "fecha_tmax_max": "2022-07-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -9172,7 +13165,7 @@
    "horas_free_cooling_anual": 4369.0,
    "reserva_hidrica_pct": 68.7,
    "estres_hidrico": 0.929,
-   "prob_cpd": 0.5123,
+   "prob_cpd": 0.7578,
    "demanda_ccaa_ultimos_12m_mwh": 41573389.0,
    "demanda_ccaa_prevision_12m_mwh": 41628498.0,
    "demanda_ccaa_prevision_inferior_mwh": 40232010.0,
@@ -9351,6 +13344,25 @@
       "Pendiente de verificar: faltan datos de zona inundable, Red Natura 2000, distancia a subestación"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 14036.7,
+    "poblacion": 1976624.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.45,
+    "variacion_poblacion_10_anios_pct": 1.81,
+    "densidad_hab_km2": 140.82,
+    "pct_65_mas": 18.32,
+    "edad_media": 42.52,
+    "cambio_pct_65_mas_pp": 2.82,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 2.9,
+    "dist_subestacion_400_km": 20.1,
+    "tmax_diaria_max_c": 45.6,
+    "fecha_tmax_max": "2023-08-11",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -9385,7 +13397,7 @@
    "horas_free_cooling_anual": 6674.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.0044,
+   "prob_cpd": 0.0023,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -9567,6 +13579,25 @@
       "Mano de obra local corta para la obra: 417 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 10302.31,
+    "poblacion": 90234.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.09,
+    "variacion_poblacion_10_anios_pct": -0.85,
+    "densidad_hab_km2": 8.76,
+    "pct_65_mas": 25.67,
+    "edad_media": 47.15,
+    "cambio_pct_65_mas_pp": 2.02,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 26.7,
+    "dist_subestacion_400_km": 35.9,
+    "tmax_diaria_max_c": 36.6,
+    "fecha_tmax_max": "2022-07-17",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -9601,7 +13632,7 @@
    "horas_free_cooling_anual": 4487.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.69,
-   "prob_cpd": 0.3224,
+   "prob_cpd": 0.352,
    "demanda_ccaa_ultimos_12m_mwh": 45352519.0,
    "demanda_ccaa_prevision_12m_mwh": 45689082.0,
    "demanda_ccaa_prevision_inferior_mwh": 44640656.0,
@@ -9784,6 +13815,25 @@
       "Tarragona ya tiene 828 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 6302.97,
+    "poblacion": 874808.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.54,
+    "variacion_poblacion_10_anios_pct": 10.02,
+    "densidad_hab_km2": 138.79,
+    "pct_65_mas": 20.03,
+    "edad_media": 43.27,
+    "cambio_pct_65_mas_pp": 2.2,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 2.7,
+    "dist_subestacion_400_km": 33.2,
+    "tmax_diaria_max_c": 36.5,
+    "fecha_tmax_max": "2022-08-13",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -9818,7 +13868,7 @@
    "horas_free_cooling_anual": 6117.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.659,
-   "prob_cpd": 0.0067,
+   "prob_cpd": 0.0104,
    "demanda_ccaa_ultimos_12m_mwh": 11369027.0,
    "demanda_ccaa_prevision_12m_mwh": 11634835.0,
    "demanda_ccaa_prevision_inferior_mwh": 11148275.0,
@@ -10006,6 +14056,25 @@
       "Mano de obra local corta para la obra: 502 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 14796.68,
+    "poblacion": 136197.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.4,
+    "variacion_poblacion_10_anios_pct": -1.97,
+    "densidad_hab_km2": 9.2,
+    "pct_65_mas": 24.22,
+    "edad_media": 45.99,
+    "cambio_pct_65_mas_pp": 1.67,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 10.4,
+    "dist_subestacion_400_km": 10.4,
+    "tmax_diaria_max_c": 37.9,
+    "fecha_tmax_max": "2021-08-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -10040,7 +14109,7 @@
    "horas_free_cooling_anual": 5013.0,
    "reserva_hidrica_pct": 53.0,
    "estres_hidrico": 0.853,
-   "prob_cpd": 0.1382,
+   "prob_cpd": 0.2792,
    "demanda_ccaa_ultimos_12m_mwh": 12243100.0,
    "demanda_ccaa_prevision_12m_mwh": 12328732.0,
    "demanda_ccaa_prevision_inferior_mwh": 11855222.0,
@@ -10223,6 +14292,25 @@
       "Toledo ya tiene 649 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 15367.46,
+    "poblacion": 750815.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.44,
+    "variacion_poblacion_10_anios_pct": 8.28,
+    "densidad_hab_km2": 48.86,
+    "pct_65_mas": 18.64,
+    "edad_media": 42.57,
+    "cambio_pct_65_mas_pp": 1.4,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 16.6,
+    "dist_subestacion_400_km": 46.2,
+    "tmax_diaria_max_c": 43.0,
+    "fecha_tmax_max": "2021-08-13",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -10257,7 +14345,7 @@
    "horas_free_cooling_anual": 4657.0,
    "reserva_hidrica_pct": 52.0,
    "estres_hidrico": 0.832,
-   "prob_cpd": 0.8043,
+   "prob_cpd": 0.8276,
    "demanda_ccaa_ultimos_12m_mwh": 27717677.0,
    "demanda_ccaa_prevision_12m_mwh": 27769444.0,
    "demanda_ccaa_prevision_inferior_mwh": 26777662.0,
@@ -10445,6 +14533,25 @@
       "Ya hay 6 centros de datos en la provincia (ecosistema existente)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 10806.22,
+    "poblacion": 2758633.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.82,
+    "variacion_poblacion_10_anios_pct": 8.47,
+    "densidad_hab_km2": 255.28,
+    "pct_65_mas": 19.81,
+    "edad_media": 43.55,
+    "cambio_pct_65_mas_pp": 1.8,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.2,
+    "dist_subestacion_400_km": 8.2,
+    "tmax_diaria_max_c": 43.1,
+    "fecha_tmax_max": "2023-08-10",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -10479,7 +14586,7 @@
    "horas_free_cooling_anual": 5861.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.1013,
+   "prob_cpd": 0.1156,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -10659,6 +14766,25 @@
       "Mano de obra local corta para la obra: 2723 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 8110.35,
+    "poblacion": 528841.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.66,
+    "variacion_poblacion_10_anios_pct": 0.49,
+    "densidad_hab_km2": 65.21,
+    "pct_65_mas": 25.06,
+    "edad_media": 46.69,
+    "cambio_pct_65_mas_pp": 3.73,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 3.5,
+    "dist_subestacion_400_km": 23.3,
+    "tmax_diaria_max_c": 40.5,
+    "fecha_tmax_max": "2022-07-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -10693,7 +14819,7 @@
    "horas_free_cooling_anual": 5274.0,
    "reserva_hidrica_pct": 71.4,
    "estres_hidrico": 0.471,
-   "prob_cpd": 0.7942,
+   "prob_cpd": 0.402,
    "demanda_ccaa_ultimos_12m_mwh": 14875858.0,
    "demanda_ccaa_prevision_12m_mwh": 15068387.0,
    "demanda_ccaa_prevision_inferior_mwh": 14612435.0,
@@ -10871,6 +14997,25 @@
       "Bizkaia ya tiene 742 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 2212.28,
+    "poblacion": 1166816.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.58,
+    "variacion_poblacion_10_anios_pct": 1.57,
+    "densidad_hab_km2": 527.43,
+    "pct_65_mas": 24.61,
+    "edad_media": 46.48,
+    "cambio_pct_65_mas_pp": 2.87,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 1.9,
+    "dist_subestacion_400_km": 9.3,
+    "tmax_diaria_max_c": 35.4,
+    "fecha_tmax_max": "2024-08-11",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -10905,7 +15050,7 @@
    "horas_free_cooling_anual": 5939.0,
    "reserva_hidrica_pct": 47.1,
    "estres_hidrico": 0.75,
-   "prob_cpd": 0.0167,
+   "prob_cpd": 0.0089,
    "demanda_ccaa_ultimos_12m_mwh": 13335541.0,
    "demanda_ccaa_prevision_12m_mwh": 13436707.0,
    "demanda_ccaa_prevision_inferior_mwh": 13025704.0,
@@ -11085,6 +15230,25 @@
       "Mano de obra local corta para la obra: 727 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 10560.13,
+    "poblacion": 165275.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": -0.34,
+    "variacion_poblacion_10_anios_pct": -9.9,
+    "densidad_hab_km2": 15.65,
+    "pct_65_mas": 32.43,
+    "edad_media": 51.26,
+    "cambio_pct_65_mas_pp": 4.06,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.1,
+    "dist_subestacion_400_km": 32.4,
+    "tmax_diaria_max_c": 40.9,
+    "fecha_tmax_max": "2022-07-14",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -11119,7 +15283,7 @@
    "horas_free_cooling_anual": 4963.0,
    "reserva_hidrica_pct": 45.2,
    "estres_hidrico": 0.659,
-   "prob_cpd": 0.1958,
+   "prob_cpd": 0.4051,
    "demanda_ccaa_ultimos_12m_mwh": 11369027.0,
    "demanda_ccaa_prevision_12m_mwh": 11634835.0,
    "demanda_ccaa_prevision_inferior_mwh": 11148275.0,
@@ -11299,6 +15463,25 @@
       "Zaragoza ya tiene 2777 MW de red otorgados a nuevos grandes consumos: allí se concentran los proyectos de CPD que ya han reservado la red"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 17275.22,
+    "poblacion": 991991.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.86,
+    "variacion_poblacion_10_anios_pct": 3.76,
+    "densidad_hab_km2": 57.42,
+    "pct_65_mas": 21.98,
+    "edad_media": 44.68,
+    "cambio_pct_65_mas_pp": 1.82,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": 4.8,
+    "dist_subestacion_400_km": 14.7,
+    "tmax_diaria_max_c": 43.6,
+    "fecha_tmax_max": "2015-07-07",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -11333,7 +15516,7 @@
    "horas_free_cooling_anual": 4179.0,
    "reserva_hidrica_pct": null,
    "estres_hidrico": 0.588,
-   "prob_cpd": 0.0075,
+   "prob_cpd": 0.0035,
    "demanda_ccaa_ultimos_12m_mwh": 208544.0,
    "demanda_ccaa_prevision_12m_mwh": 212890.0,
    "demanda_ccaa_prevision_inferior_mwh": 202781.0,
@@ -11532,6 +15715,25 @@
       "Mano de obra local corta para la obra: 600 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 19.78,
+    "poblacion": 83595.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 0.44,
+    "variacion_poblacion_10_anios_pct": -0.79,
+    "densidad_hab_km2": 4226.88,
+    "pct_65_mas": 13.9,
+    "edad_media": 39.0,
+    "cambio_pct_65_mas_pp": 2.5,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": null,
+    "dist_subestacion_400_km": null,
+    "tmax_diaria_max_c": 36.4,
+    "fecha_tmax_max": "2022-07-25",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   },
   {
@@ -11567,7 +15769,7 @@
    "horas_free_cooling_anual": 3737.0,
    "reserva_hidrica_pct": null,
    "estres_hidrico": 0.588,
-   "prob_cpd": 0.0073,
+   "prob_cpd": 0.0038,
    "demanda_ccaa_ultimos_12m_mwh": 238243.0,
    "demanda_ccaa_prevision_12m_mwh": 242796.0,
    "demanda_ccaa_prevision_inferior_mwh": 241675.0,
@@ -11756,6 +15958,25 @@
       "Mano de obra local corta para la obra: 587 parados en construcción e industria para 3000 trabajadores en el pico (habrá que traer personal de fuera)"
      ]
     }
+   },
+   "territorio": {
+    "superficie_km2": 13.93,
+    "poblacion": 86780.0,
+    "anio_poblacion": 2025.0,
+    "variacion_poblacion_1_anio_pct": 1.13,
+    "variacion_poblacion_10_anios_pct": 1.4,
+    "densidad_hab_km2": 6230.76,
+    "pct_65_mas": 13.0,
+    "edad_media": 37.4,
+    "cambio_pct_65_mas_pp": 3.1,
+    "anio_demografia": 2024.0,
+    "anio_demografia_base": 2015.0,
+    "dist_subestacion_220_400_km": null,
+    "dist_subestacion_400_km": null,
+    "tmax_diaria_max_c": 36.1,
+    "fecha_tmax_max": "2025-08-18",
+    "tmax_desde": "2015-01-01",
+    "tmax_hasta": "2026-11-10"
    }
   }
  ]
