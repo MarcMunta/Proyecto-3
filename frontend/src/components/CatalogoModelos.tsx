@@ -36,6 +36,7 @@ function GraficoAcierto({ filas }: { filas: EvaluacionModelo[] }) {
 }
 
 import { EvaluacionesModelos } from "./EvaluacionesModelos";
+import { ComoSeDecide, ImportanciaModelos, ListaFichas, tipoActivo } from "./FichasModelos";
 
 function EscenariosCalculados({ previsiones }: { previsiones: Previsiones }) {
   const escenario = previsiones.escenarioDemanda;
@@ -79,31 +80,42 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, volve
   const [busqueda, setBusqueda] = useState("");
   useEffect(() => { titulo.current?.focus({ preventScroll: true }); }, []);
   const control = previsiones?.control ?? [];
+  const fichas = previsiones?.fichas ?? [];
+  const tipo = tipoActivo(prediccion);
   const consulta = normalizar(busqueda.trim());
   const coincide = (fila: EvaluacionModelo) => normalizar(fila.modelo).includes(consulta);
   const filas = [...control.filter((f) => coincide(f) && f.modelo.startsWith("Precio de la luz")),
     ...control.filter((f) => coincide(f) && !f.modelo.startsWith("Precio de la luz"))];
+  const fichasVisibles = fichas.filter((f) => normalizar(f.nombre).includes(consulta) || f.filas.some((x) => normalizar(x).includes(consulta)));
+  const hayFichas = fichas.length > 0;
+  const total = hayFichas ? fichas.length : control.length;
+  const visibles = hayFichas ? fichasVisibles.length : filas.length;
   return (
     <section className="modelos" aria-labelledby="titulo-modelos">
       <a className="volver" href={volver}><Flecha /> {zona ? `Ficha de ${zona}` : "Todas las provincias"}</a>
       <header className="ficha-cab">
         <h2 id="titulo-modelos" tabIndex={-1} ref={titulo}>Modelos y cálculos</h2>
-        <p className="sub">Evaluación general de los modelos publicados. Abre una fila para ver su método y cálculo.</p>
+        <p className="sub">Con qué datos trabaja cada modelo, cómo calcula, con qué acierto y cuánto decide en el mapa.</p>
       </header>
       {cargando && <p role="status">Cargando modelos…</p>}
       {!cargando && !control.length && <p role="status">No hay evaluaciones disponibles para esta versión.</p>}
+      {previsiones && hayFichas && <ComoSeDecide tipo={tipo} fichas={fichas} control={control} prediccion={prediccion} />}
+      <ImportanciaModelos tipo={tipo} fichas={fichas} />
       {control.length > 0 && <GraficoAcierto filas={control} />}
-      {previsiones && control.length > 0 && (
+      {previsiones && total > 0 && (
         <section aria-labelledby="modelos-evaluacion">
           <div className="modelos-controles">
-            <h3 id="modelos-evaluacion">Evaluaciones <span>({control.length})</span></h3>
+            <h3 id="modelos-evaluacion">{hayFichas ? "Ficha de cada modelo" : "Evaluaciones"} <span>({total})</span></h3>
             <label className="buscador modelos-buscador">
               <span className="sr-only">Buscar modelo</span>
               <input type="search" placeholder="Buscar modelo" value={busqueda}
                 onChange={(evento) => setBusqueda(evento.target.value)} />
             </label>
           </div>
-          {filas.length === 0 ? <p role="status">Ningún modelo coincide con «{busqueda}».</p> : (
+          {hayFichas && <p className="dato-linea modelos-ayuda">Abre una fila: pregunta, para qué se usa, datos con su periodo, método, cálculo, evaluación, candidatos probados y limitaciones.</p>}
+          {visibles === 0 ? <p role="status">Ningún modelo coincide con «{busqueda}».</p> : hayFichas ? (
+            <ListaFichas fichas={fichasVisibles} control={control} previsiones={previsiones} prediccion={prediccion} tipo={tipo} />
+          ) : (
             <EvaluacionesModelos filas={filas} previsiones={previsiones} prediccion={prediccion} />
           )}
         </section>

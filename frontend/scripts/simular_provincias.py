@@ -39,7 +39,7 @@ import pandas as pd  # noqa: E402
 
 from cpd.config import cargar_settings  # noqa: E402
 from cpd.scoring import evaluar, normalizar_min_max, pesos_normalizados  # noqa: E402
-from cpd.simulator import CPDParams, latencia_rtt_ms  # noqa: E402
+from cpd.simulator import CPDParams, dimensionado, latencia_rtt_ms  # noqa: E402
 
 CURADO = RAIZ / "data" / "curated"
 SALIDA = RAIZ / "frontend" / "public" / "data" / "provincias_simuladas.json"
@@ -140,14 +140,77 @@ def _redondeo(v: Any, d: int = 6) -> float | None:
     return None if x is None else round(x, d)
 
 
-def cobertura_renovable(curado: Path = CURADO) -> dict[str, float]:
-    """Cobertura renovable prevista por comunidad (%, generación renovable / demanda de los próximos 12 meses), del
-    modelo de `python -m cpd.modelos`. Sin ese fichero, vacío: el indicador queda sin dato (no se inventa)."""
+def cobertura_renovable(curado: Path = CURADO, clave: str = "cobertura_prevista_pct") -> dict[str, float]:
+    """Cobertura renovable por comunidad (%, generación renovable / demanda), de `python -m cpd.modelos`.
+
+    Args:
+        curado: carpeta de datos curados.
+        clave: «cobertura_prevista_pct» (próximos 12 meses, la que usa el mapa) o «cobertura_actual_pct» (últimos 12
+            meses reales, para medir cuánto cambia el mapa por usar la previsión).
+
+    Returns:
+        Código de comunidad → cobertura (%). Sin el fichero, vacío: el indicador queda sin dato (no se inventa).
+    """
     ruta = curado / "modelos" / "previsiones_1_anio.json"
     if not ruta.exists():
         return {}
     ccaa = json.loads(ruta.read_text(encoding="utf-8")).get("cobertura_renovable", {}).get("ccaa", {})
-    return {codigo: c["cobertura_prevista_pct"] for codigo, c in ccaa.items() if c.get("cobertura_prevista_pct") is not None}
+    return {codigo: c[clave] for codigo, c in ccaa.items() if c.get(clave) is not None}
+
+
+def dimension_tipo(ficha: dict[str, Any], settings: dict[str, Any]) -> dict[str, Any]:
+    """Densidad por rack, racks y superficie de sala de un tipo de CPD (D1, D3); vacío si falta la densidad."""
+    densidad = _num(ficha.get("densidad_kw_rack"))
+    m2 = _num((settings.get("tipos_cpd") or {}).get("m2_sala_por_rack"))
+    potencia = _num(ficha.get("potencia_ti_mw"))
+    if not densidad or not m2 or not potencia:
+        return {}
+    d = dimensionado(potencia, densidad, m2)
+    return {"densidad_kw_rack": densidad, "m2_sala_por_rack": m2, "racks": int(d["racks"]),
+            "superficie_sala_m2": round(d["superficie_sala_m2"])}
+
+
+def indicadores_territorio(curado: Path = CURADO) -> dict[str, dict[str, Any]]:
+    """Indicadores territoriales por provincia (`cpd.fuentes.indicadores_provincia`): superficie, densidad, población y
+    su evolución, envejecimiento, subestación más cercana y máxima diaria. Sin la tabla, vacío (no se inventa)."""
+    ruta = curado / "tablas" / "indicadores_provincia.parquet"
+    if not ruta.exists():
+        return {}
+    tabla = pd.read_parquet(ruta).astype({"codigo_provincia": str}).set_index("codigo_provincia")
+    salida: dict[str, dict[str, Any]] = {}
+    for codigo, fila in tabla.iterrows():
+        salida[codigo] = {
+            columna: (None if pd.isna(valor) else (valor if isinstance(valor, str) else _redondeo(valor, 2)))
+            for columna, valor in fila.items()
+        }
+    return salida
+
+
+def comparar_clases(base: dict[str, str], idon_base: pd.Series, variante: dict[str, str], idon_variante: pd.Series,
+                    nombres: dict[str, str]) -> dict[str, Any]:
+    """Cuánto cambia el mapa entre el cálculo publicado y una variante (sin un modelo o con otra entrada).
+
+    Args:
+        base, variante: provincia → clase de idoneidad (alta, media, baja, no_rentable).
+        idon_base, idon_variante: idoneidad 0-100 por provincia (para comparar el orden).
+        nombres: provincia → nombre.
+
+    Returns:
+        cambian_clase (nº de provincias con otra clase), cambios (de qué clase a cuál), max_salto_puesto (mayor cambio
+        de puesto en la lista de 52) y spearman (correlación de orden entre los dos cálculos; 1 = mismo orden).
+    """
+    cambios = [{"codigo": c, "provincia": nombres.get(c, c), "de": base[c], "a": variante.get(c)}
+               for c in sorted(base) if variante.get(c) != base[c]]
+    puestos_b = idon_base.rank(ascending=False, method="min")
+    puestos_v = idon_variante.reindex(idon_base.index).rank(ascending=False, method="min")
+    saltos = (puestos_b - puestos_v).abs().dropna()
+    rho = idon_base.corr(idon_variante.reindex(idon_base.index), method="spearman")
+    return {
+        "cambian_clase": len(cambios),
+        "cambios": cambios,
+        "max_salto_puesto": int(saltos.max()) if len(saltos) else None,
+        "spearman": None if pd.isna(rho) else round(float(rho), 3),
+    }
 
 
 def entradas(actual: pd.DataFrame, panel: pd.DataFrame, curado: Path = CURADO) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -522,6 +585,66 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                                              list(r["estado"]), [red_base[c] for c in orden],
                                              [obra_base[c] for c in orden])))
 
+    nombres_prov = dict(zip(df["codigo_provincia"], df["provincia"]))
+    cobertura_real = df["codigo_provincia"].map(ccaa_de).map(cobertura_renovable(curado, "cobertura_actual_pct"))
+
+    def clases_de(df_x: pd.DataFrame, params_x: CPDParams, ajustes_x: dict[str, Any], pesos_x: dict[str, float] | None,
+                  peso: float, peso_ot: float, obreros: float | None) -> tuple[dict[str, str], pd.Series]:
+        """Clase de idoneidad e idoneidad de cada provincia con unas entradas dadas (mismas reglas que el mapa)."""
+        r_x = evaluar(df_x, params_x, ajustes_x, pesos_x).set_index("codigo_provincia", drop=False)
+        red_x = red_suficiente(r_x, params_x.potencia_ti_mw)
+        obra_x = obra_suficiente(r_x, obreros)
+        idon_x = idoneidad(r_x, peso, peso_ot)
+        clase_x = dict(zip(list(r_x.index), clases_idoneidad(
+            [_num(idon_x.get(c)) for c in r_x.index], [_num(v) for v in r_x["van_eur"]], list(r_x["estado"]),
+            [red_x[c] for c in r_x.index], [obra_x[c] for c in r_x.index])))
+        return clase_x, idon_x
+
+    def importancia_tipo(clase_t: dict[str, str], idon_t: pd.Series, params_t: CPDParams, ajustes_t: dict[str, Any],
+                         pesos_t: dict[str, float] | None, peso_t: float, peso_ot_t: float,
+                         obreros: float | None) -> list[dict[str, Any]]:
+        """Importancia de cada modelo (y de los datos que pesan en la fórmula) para un tipo de CPD.
+
+        Se repite el cálculo completo del mapa quitando o cambiando una sola entrada y se cuenta cuántas de las 52
+        provincias cambian de clase. Es un análisis de ablación: mide lo que el modelo decide de verdad, no su acierto.
+        """
+        def variante(id_: str, nombre: str, tipo: str, uso: str, texto: str, *, df_x: pd.DataFrame = df,
+                     params_x: CPDParams = params_t, ajustes_x: dict[str, Any] = ajustes_t, peso: float = peso_t,
+                     peso_ot: float = peso_ot_t) -> dict[str, Any]:
+            clase_x, idon_x = clases_de(df_x, params_x, ajustes_x, pesos_t, peso, peso_ot, obreros)
+            return {"id": id_, "nombre": nombre, "tipo": tipo, "uso": uso, "variante": texto,
+                    **comparar_clases(clase_t, idon_t, clase_x, idon_x, nombres_prov)}
+
+        filas = [
+            variante("cobertura_renovable", "Sin la cobertura renovable prevista", "modelo",
+                     "decision", "Sin este indicador: el bloque de energía se calcula con la red y las subestaciones",
+                     df_x=df.assign(cobertura_renovable_pct=np.nan)),
+            variante("cobertura_renovable_real", "Cobertura renovable real en vez de prevista", "modelo",
+                     "decision", "Con la cobertura real de los últimos 12 meses en lugar de la prevista",
+                     df_x=df.assign(cobertura_renovable_pct=cobertura_real.to_numpy())),
+            variante("pue_clima", "Sin el PUE según el clima (modelo de operación)", "modelo", "decision",
+                     f"Con el mismo PUE ({params_t.pue:.2f}) en todas las provincias, sin tener en cuenta el clima",
+                     params_x=replace(params_t, usar_pue_estimado=False)),
+        ]
+        if precio_luz:
+            for clave, precio, etiqueta, corto in (
+                    ("previsto", precio_luz["media_prevista_eur_mwh"], "la media prevista", "media prevista"),
+                    ("inferior", precio_luz["inferior_eur_mwh"], "el límite bajo de la banda", "límite bajo"),
+                    ("superior", precio_luz["superior_eur_mwh"], "el límite alto de la banda", "límite alto")):
+                escenario = copy.deepcopy(ajustes_t)
+                escenario["precios"]["precio_electricidad_eur_mwh"] = precio
+                filas.append(variante(
+                    f"precio_luz_{clave}", f"Precio de la luz previsto: {corto}", "modelo", "escenario",
+                    f"VAN con {etiqueta} ({precio:.1f} €/MWh) en lugar de la media real de 12 meses "
+                    f"({meta['precio_12m']:.1f} €/MWh)", ajustes_x=escenario))
+        if peso_t > 0:
+            filas.append(variante("demanda_clientes", "Sin la demanda de clientes (población, INE)", "dato", "decision",
+                                  "Sin la demanda: idoneidad = solo viabilidad técnica", peso=0.0))
+        if peso_ot_t > 0:
+            filas.append(variante("red_otorgada", "Sin la red ya otorgada a grandes consumos (REE)", "dato", "decision",
+                                  "Sin la red otorgada: idoneidad = solo viabilidad técnica", peso_ot=0.0))
+        return filas
+
     # Tipos de CPD (escala): misma simulación con la potencia, la inversión, el personal, la latencia y los pesos de
     # cada tipo. El tipo por defecto coincide con cpd_por_defecto, así que sus cifras son las de arriba.
     tipo_defecto, tipos = tipos_cpd(settings)
@@ -529,6 +652,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     perfiles: dict[str, dict[str, dict[str, Any]]] = {}
     validacion: dict[str, dict[str, float | None]] = {}
     anunciados: dict[str, list[dict[str, Any]]] = {}
+    importancia: dict[str, list[dict[str, Any]]] = {}
     for clave_tipo, ficha in tipos.items():
         campos = {k: ficha[k] for k in ("potencia_ti_mw", "inversion_eur", "personal", "latencia_max_ms") if k in ficha}
         params_t = replace(params, **campos)
@@ -552,6 +676,8 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         clase_t = dict(zip(list(r_t.index), clases_idoneidad(
             [_num(idon_t.get(c)) for c in r_t.index], [_num(v) for v in r_t["van_eur"]], list(r_t["estado"]),
             [red_t[c] for c in r_t.index], [obra_t[c] for c in r_t.index])))
+        importancia[clave_tipo] = importancia_tipo(
+            clase_t, idon_t, params_t, ajustes_t, pesos_t, peso_t, peso_ot_t, _num(ficha.get("trabajadores_obra_pico")))
         van_t: dict[str, pd.Series] = {}
         if precio_luz:
             for clave, precio in escenarios:
@@ -597,6 +723,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "motivos": motivos_t,
             }
 
+    territorio = indicadores_territorio(curado)
     provincias = []
     for codigo in sorted(r.index):
         fila = r.loc[codigo]
@@ -665,6 +792,7 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                     if codigo in trabajo.index else None
                 ),
                 "perfiles": perfiles.get(codigo, {}),
+                "territorio": territorio.get(codigo),
             }
         )
 
@@ -700,6 +828,8 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                     for x in anunciados.get(clave_tipo, [])
                 ],
                 "cpd_existentes_total": int(cpd_reales.sum()),
+                "importancia": importancia.get(clave_tipo, []),
+                **dimension_tipo(ficha, settings),
             }
             for clave_tipo, ficha in tipos.items()
         ],
@@ -734,6 +864,11 @@ def copiar_previsiones(curado: Path = CURADO, salida: Path = SALIDA.parent / "pr
     control = curado / "modelos" / "control_acierto.csv"
     if control.exists():
         datos["control_acierto"] = pd.read_csv(control).round(1).astype(object).where(lambda d: d.notna(), None).to_dict("records")
+    # Fichas técnicas de los modelos (cpd.modelos.fichas): datos con su periodo, método, cálculo y candidatos. Se
+    # regeneran aquí para que el periodo de los datos sea el de esta publicación.
+    from cpd.modelos import fichas
+
+    datos["fichas_modelos"] = fichas.construir(curado)
     salida.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return salida
 

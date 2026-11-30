@@ -1828,6 +1828,9 @@ def main() -> None:
     anual_res["sismico"] = ejecutar_sismico()
     print("Control de acierto")
     control = control_de_acierto(anual_res, diez, prob, anual_res["medio_plazo"])
+    from cpd.modelos import fichas
+
+    print(f"Fichas de los modelos -> {fichas.escribir()}")
 
     print("Informes")
     _escribir(informe.informe_anual(anual_res, fecha, diez, control), RUTA_DOCS / "analisis" / "previsiones_1_anio.md")
