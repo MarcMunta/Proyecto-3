@@ -26,12 +26,12 @@ Las filas marcadas con `C1`…`C5` son técnicas de las clases (ver [[Clase_2026
 | B. Objetivos específicos (1-10) | 5 | 5 | 0 | 10 |
 | C. Preguntas funcionales (P1-P8) | 5 | 3 | 0 | 8 |
 | D. Variables del CPD (enunciado) | 16 | 4 | 6 | 26 |
-| E. Variables del entorno territorial (enunciado) | 22 | 15 | 11 | 48 |
+| E. Variables del entorno territorial (enunciado) | 24 | 15 | 9 | 48 |
 | F. Entregables y evidencias | 5 | 4 | 0 | 9 |
 | G. Rúbrica (nivel 6) | 1 | 2 | 0 | 3 |
 | H. Resultados de aprendizaje (RA) | 0 | 4 | 5 | 9 |
 | I. Técnicas de clase y de calidad de datos | 65 | 13 | 13 | 91 |
-| **Total** | **120** | **52** | **35** | **207** |
+| **Total** | **122** | **52** | **33** | **207** |
 
 Conteos verificados el 30/11/2026 contando las celdas de estado de cada fila (con un script). Si se añaden filas, recalcular.
 
@@ -139,7 +139,7 @@ Conteos verificados el 30/11/2026 contando las celdas de estado de cada fila (co
 | E15 | Embalses cercanos | 🟡 | Reserva por ámbito hidrográfico (MITECO) | | Asociar embalse al municipio o provincia |
 | E16 | Estrés hídrico | ✅ | `estres_hidrico_wri_0_1` (WRI Aqueduct) | | — |
 | E17 | Sequías históricas | 🟡 | `indice_sequia_12m` (suma de 12 meses, no índice oficial) | | Documentar que no es SPI oficial |
-| E18 | Calidad del agua | ❌ | — | | Sin dato abierto por provincia: SINAC solo en PDF por comunidad; MITECO (masas de agua) sin descarga operativa. Propuesta y solicitud 6 en `docs/entrega/propuestas_datos.md` |
+| E18 | Calidad del agua | ✅ | % de masas de agua en buen estado global por provincia (superficiales y subterráneas), planes hidrológicos 2022-2027. MITECO, WFS oficial (CC BY 4.0), `cpd.fuentes.masas_agua`; cada masa cuenta en todas las provincias que toca. Ficha de provincia, bloque «Población y territorio». Tests: `tests/test_masas_agua.py` | | Dato, no entra en el score. La calidad del agua de consumo (SINAC) sigue sin dato por provincia: solicitud 6 enviada a Sanidad el 30/11/2026 (`docs/entrega/propuestas_datos.md`) |
 
 ### E.4 Climatología (fuentes: AEMET en el enunciado; NASA POWER y Open-Meteo en el repo)
 
@@ -175,8 +175,8 @@ Conteos verificados el 30/11/2026 contando las celdas de estado de cada fila (co
 
 | ID | Variable | Estado | Evidencia | Responsable | Siguiente acción |
 |---|---|---|---|---|---|
-| E34 | Precio del suelo industrial | 🟡 | `precio_suelo_urbano_eur_m2` (Ministerio de Transportes, «Precios de suelo», tabla 4; mediana de 4 trimestres; `src/cpd/fuentes/suelo.py`), en el bloque de suelo del score | | Proxy oficial posible: edificios de uso industrial del Catastro INSPIRE (plan técnico en `docs/entrega/propuestas_datos.md`) |
-| E35 | Disponibilidad de parcelas | ❌ | — | | No existe estadística oficial de suelo industrial disponible; proxy del Catastro INSPIRE (plan técnico en `docs/entrega/propuestas_datos.md`) |
+| E34 | Precio del suelo industrial | 🟡 | `precio_suelo_urbano_eur_m2` (Transportes) en el score; además, inmuebles de uso industrial y su valor catastral medio por provincia. Catastro, estadística por municipio de 2026 (`URBANA2026.xls` y `PARCELAS2026.xls`, datos a 31/12/2025) agregada en `cpd.fuentes.indicadores_provincia.catastro_suelo`; bloque «Población y territorio» de la ficha; `tests/test_indicadores_provincia.py` | | El valor catastral no es precio de mercado por m²: no hay precio de suelo industrial abierto |
+| E35 | Disponibilidad de parcelas | ✅ | Solares urbanos sin edificar por provincia: de 1 ha o más, de 0,1 a 1 ha y superficie total (ha). Catastro, estadística por municipio de 2026 (`URBANA2026.xls` y `PARCELAS2026.xls`, datos a 31/12/2025) agregada en `cpd.fuentes.indicadores_provincia.catastro_suelo`; bloque «Población y territorio» de la ficha; `tests/test_indicadores_provincia.py` | | Son solares urbanos de cualquier uso (no solo industrial); sin País Vasco ni Navarra (catastro foral) |
 | E36 | Calificación urbanística | ❌ | — | | SIU del Ministerio de Vivienda con la descarga caída: solicitud 5 en `docs/entrega/propuestas_datos.md` |
 | E37 | Riesgos de inundación | 🟡 | Filtro «zona inundable» en `scoring.py`; solo con valores en la demo; fuente oficial verificada: SNCZI de MITECO (`docs/entrega/informe_origen_datos.md`) | | Integrar el SNCZI por emplazamiento |
 | E38 | Riesgo sísmico | ✅ | `aceleracion_sismica_capital_g`, `aceleracion_sismica_max_g`, `municipios_ab_008_o_mas` (norma NCSE-02, BOE, anejo 1; `src/cpd/fuentes/norma_sismica.py`) en el filtro de 0,16 g y el bloque de riesgos; `n_terremotos`, `magnitud_max`, `n_terremotos_m3_plus` (EMSC) | | Mapa del IGN 2015 si se publica por municipio |

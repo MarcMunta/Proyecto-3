@@ -10,7 +10,7 @@ ha inventado ni se ha sustituido por un supuesto sin decirlo.
 |---|---|---|---|
 | Licencias de REE, SEPE, EEA, BOE, Transportes y PeeringDB | Confirmadas SEPE, EEA y BOE; REE y PeeringDB piden permiso; Transportes sin ficha propia | Atribución de cada fuente en el pie del mapa; PeeringDB solo como recuento por provincia | Enviar las solicitudes 1, 2 y 3 |
 | Fibra (FTTH) y 5G por provincia (E25, E29) | El informe de SETELECO solo trae cifras nacionales en PDF; los Excel por municipio y provincia de datos.gob.es dan error | Nada: no se inventa | Enviar la solicitud 4 |
-| Parcelas y suelo industrial (E34, E35) | No existe estadística oficial de suelo industrial disponible. El Catastro INSPIRE (edificios con uso «industrial») sí se descarga | Plan técnico listo (abajo) | Decidir si se ejecuta la descarga del Catastro |
+| Parcelas y suelo industrial (E34, E35) | **Integrado el 30/11/2026** con la estadística municipal del Catastro: solares sin edificar (también de 1 ha o más) e inmuebles industriales por provincia | En la ficha («Población y territorio») | Nada; el Catastro INSPIRE completo queda como mejora opcional |
 | Calificación urbanística (E36) | SIU del Ministerio de Vivienda: enlace de descarga caído | Nada | Enviar la solicitud 5 |
 | Calidad del agua (E18) | SINAC (Sanidad): solo PDF, casi todo por comunidad autónoma. MITECO (estado de las masas de agua): la descarga devuelve una página, no el fichero | Nada | Enviar la solicitud 6; reintentar la descarga de MITECO desde un navegador |
 | Alquiler mayorista de un CPD en Madrid (€/kW·mes) | Ninguna cifra pública para Madrid; solo referencias de Londres y Fráncfort | Se mantiene la calibración (125 €/kW·mes, el mínimo con el que Madrid es rentable) y se dice | Enviar la solicitud 7 o comprar el informe |
@@ -34,6 +34,8 @@ ha inventado ni se ha sustituido por un supuesto sin decirlo.
 
 ## 3. Parcelas y suelo industrial (E34, E35)
 
+- **Hecho (30/11/2026):** se descargó la estadística por municipio del Catastro de 2026 ([URBANA2026.xls](https://www.catastro.hacienda.gob.es/documentos/estadisticas/URBANA2026.xls), 4 MB, y [PARCELAS2026.xls](https://www.catastro.hacienda.gob.es/documentos/estadisticas/PARCELAS2026.xls), 2 MB; campos en [DetalleCampos.pdf](https://www.catastro.hacienda.gob.es/documentos/estadisticas/DetalleCampos.pdf)) a `data/raw/catastro/`. `cpd.fuentes.indicadores_provincia.catastro_suelo` suma por provincia los solares sin edificar (también los de 1 ha o más), su superficie y los inmuebles de uso industrial con su valor catastral medio. Lo muestra la ficha. Sin País Vasco ni Navarra (catastro foral). Lo de abajo queda como mejora opcional.
+
 - **No existe** una estadística oficial abierta de suelo industrial disponible por provincia.
 - **Mejor aproximación con datos oficiales:** los **edificios del Catastro (INSPIRE)**. Cada municipio tiene un ZIP con los edificios y su uso (`currentUse = 3_industrial`), por ejemplo [Ajalvir](https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/28/28002-AJALVIR/A.ES.SDGC.BU.28002.zip): 595 edificios industriales de 1.296. Se lista por provincia con el [feed ATOM](https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/28/ES.SDGC.bu.atom_28.xml).
 - **Licencia:** la [licencia INSPIRE del Catastro](https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf) permite el uso propio y los productos transformados, pero **no redistribuir los GML originales**: se procesan en local y solo se publican los resultados por provincia.
@@ -49,8 +51,12 @@ ha inventado ni se ha sustituido por un supuesto sin decirlo.
 ## 5. Calidad del agua (E18)
 
 - **SINAC (Ministerio de Sanidad):** [tablas del informe de 2024](https://www.sanidad.gob.es/areas/sanidadAmbiental/calidadAguas/aguasConsumoHumano/publicaciones/docs/2024_INFORME_ANUAL_AGUA_DE_CONSUMO_TABLAS.pdf). Solo en PDF, casi todo por comunidad autónoma. No indica licencia.
-- **MITECO, estado de las masas de agua (planes 2022-2027):** [página de descargas](https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/estado-masas-agua-phc-2022-2027.html). Los enlaces de descarga devuelven una página HTML, no el shapefile; hay que reintentarlo desde un navegador. Si se consigue, se cruza cada masa de agua con las provincias (por superficie) y sale el % de masas en buen estado.
-- **Propuesta:** solicitud 6 a Sanidad (conformidad de los análisis por provincia) y reintentar MITECO a mano. Para un CPD, lo más relevante es el estado de las masas de agua de las que tomaría agua; el SINAC mide el agua de consumo.
+- **MITECO, estado de las masas de agua (planes 2022-2027): integrado (01/12/2026).**
+  - La [página de descargas](https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/estado-masas-agua-phc-2022-2027.html) pide un CAPTCHA.
+  - El mismo dato se obtiene sin CAPTCHA en el servicio WFS oficial de la IDE del MITECO (`cpd.fuentes.masas_agua`), con licencia CC BY 4.0.
+  - Se cruza cada masa con las provincias que toca y sale el % de masas en buen estado global, por un lado las superficiales y por otro las subterráneas.
+  - Aparece en la ficha de la provincia, en el bloque «Población y territorio».
+- **Pendiente:** la solicitud 6 a Sanidad, enviada el 30/11/2026, para la calidad del agua de consumo por provincia. Para un CPD, lo más relevante es el estado de las masas de agua de las que tomaría agua, y eso ya está; el SINAC mide el agua de consumo.
 
 ## 6. Alquiler mayorista de un CPD en Madrid
 
@@ -64,7 +70,20 @@ ha inventado ni se ha sustituido por un supuesto sin decirlo.
 
 ## 7. Borradores de solicitud (para que los envíe el equipo)
 
-No se ha enviado nada. Rellenar los nombres entre corchetes antes de enviar.
+**Estado (30/11/2026).**
+
+- Enviadas por correo el 30/11/2026, firmadas «Marc, en nombre del equipo del Proyecto 3 (Máster FP IA y Big Data, Stucom)»:
+  - solicitud 1 (REE), a digame@redeia.com;
+  - solicitud 2 (PeeringDB), a support@peeringdb.com, en inglés;
+  - solicitud 6 (Sanidad), a aguas@sanidad.gob.es.
+- Enviadas por el formulario de datos.gob.es el 30/11/2026, como «Datos abiertos»:
+  - solicitud 4 (cobertura FTTH y 5G por provincia o municipio), en el sector «Ciencia y tecnología»;
+  - solicitud 5 (SIU, clasificación y calificación del suelo), en el sector «Urbanismo e infraestructuras».
+  El portal confirmó la creación de las dos peticiones y las asigna al organismo responsable. El nombre no se publica en el portal.
+- Solicitud 7 (JLL): formulario de contacto rellenado. Falta el teléfono, que es obligatorio y lo añade Marc antes de enviarla.
+- La 3 (Transportes) no se envía: no se ha encontrado un canal de contacto verificado.
+
+Los textos enviados son los de abajo, con pequeños retoques de redacción.
 
 **Solicitud 1 · Red Eléctrica (autorización de uso académico).** Por el formulario de contacto de ree.es:
 
