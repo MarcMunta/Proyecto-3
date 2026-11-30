@@ -1,5 +1,7 @@
 # Datos del proyecto · Informe de origen de datos (borrador)
 
+Informe completo de fuentes, licencias, calidad de los datos y justificación de las fuentes sustituidas: [`docs/entrega/informe_origen_datos.md`](../entrega/informe_origen_datos.md).
+
 Fase actual: **ingesta** (la "E" de ETL). Los datos se descargan **tal cual** de fuentes oficiales y se
 guardan en `data/raw/` (capa *raw* del Data Lake). No se limpian ni se transforman en esta fase.
 

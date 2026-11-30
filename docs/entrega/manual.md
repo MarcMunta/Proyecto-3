@@ -2,7 +2,11 @@
 
 ## Instalación local
 
-La instalación se verificó en entornos nuevos con Python 3.13 y Node 24. Ejecuta los comandos desde la raíz del proyecto en PowerShell.
+Versiones probadas en un clon limpio el 30/11/2026 (Windows 11 Pro, PowerShell): Python 3.13.15, Node 24.20.0, npm 11.19.0 y Git 2.55.0. Resultados completos en [Prueba en un clon limpio (30/11/2026)](#prueba-en-un-clon-limpio-30112026).
+
+**Clona el repositorio en una ruta corta**, por ejemplo `C:\p3-cpd`. Con una ruta larga, `pip install` falla con `OSError: No such file or directory` en los tests de `statsmodels` (en la prueba, la ruta del fichero que fallaba tenía 375 caracteres). La alternativa es activar las rutas largas de Windows (`LongPathsEnabled`), que exige permisos de administrador (recomendación, no viene de clase).
+
+Ejecuta los comandos desde la raíz del proyecto en PowerShell:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -12,7 +16,19 @@ npm ci
 cd ..
 ```
 
-Restaura `data/raw`, `data/curated` y `data/clean` en la raíz a partir de la release de datos aprobada por el equipo. Comprueba los hashes de su manifiesto. El código y la demo territorial se pueden probar sin descargar esa copia.
+`npm ci` muestra avisos de los scripts de instalación de `better-sqlite3` y `msgpackr-extract` que npm no ha aprobado. En la prueba no impidieron ni los tests ni el build.
+
+Restaura `data/raw`, `data/curated` y `data/clean` en la raíz a partir de la release de datos aprobada por el equipo. Comprueba los hashes de su manifiesto. El código y la demo territorial se pueden probar sin descargar esa copia: en la prueba, `pytest`, `npm test` y `npm run build` pasaron sin ella. Lo que sí necesita esa copia se indica en [Diagnóstico](#diagnóstico).
+
+Tests (desde la raíz; el frontend en `frontend/`):
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+cd frontend
+npm test
+npm run build
+cd ..
+```
 
 ## Generar y abrir el mapa
 
@@ -22,25 +38,96 @@ cd frontend
 npm run dev
 ```
 
-Abre la URL que indica Vite. Si el control rechaza cobertura insuficiente de demanda y se necesita reproducir la instantánea documentada de octubre de 2026, usa `--permitir-demanda-incompleta`. El mapa señalará esa carencia. `--reentrenar` recalcula las previsiones y los informes en un espacio temporal. El proceso completo puede tardar varios minutos.
+Abre la URL que indique Vite. Si el puerto 5173 está ocupado, Vite usa el siguiente libre (en la prueba, 5174); no supongas el 5173.
 
-`npm run build` genera `frontend/dist` después de activar el lote que se vaya a distribuir. Conserva la carpeta completa al copiar la compilación.
+`cpd.publicar` necesita la copia de `data/curated`. Sin ella termina con código 1 y el mensaje `Publicación rechazada: …\data\curated\panel_provincia_mes.parquet`. No modifica nada: el mapa sigue usando la versión que está en git.
 
-## Interpretar el resultado
+Si el control rechaza cobertura insuficiente de demanda y se necesita reproducir la instantánea documentada de octubre de 2026, usa `--permitir-demanda-incompleta`. El mapa señalará esa carencia. `--reentrenar` recalcula las previsiones y los informes en un espacio temporal. El proceso completo puede tardar varios minutos.
 
-1. Selecciona una provincia en el ranking o en el mapa. Los límites municipales permiten orientarte geográficamente.
-2. Consulta el estado técnico y su cobertura. **Pendiente de verificar** indica que uno o más filtros críticos carecen de datos.
-3. Compara el VAN, el coste y el precio eléctrico de equilibrio. El precio de equilibrio es el precio al que el VAN del escenario llega a cero.
-4. Revisa la fecha del panel y los avisos. Los ficheros de una publicación comparten versión. Las series se cargan al abrir la ficha.
-5. En **Modelos de la zona**, revisa las cifras del panel derecho. Despliega cada fila para ver su gráfico o cálculo y la evaluación general del modelo. La luz es peninsular, la demanda y el mix son autonómicos y las reservas se muestran por ámbito hidrográfico.
-6. **Todas las evaluaciones** abre el catálogo en el mismo panel y conserva la provincia seleccionada. En el precio de la luz se distingue el acierto mensual del acierto del precio medio de doce meses.
-7. Usa **Toda España** o `Esc` para volver desde la ficha a la vista nacional.
+`npm run build` genera `frontend/dist` después de activar el lote que se vaya a distribuir. Conserva la carpeta completa al copiar la compilación. En la prueba, el build funcionó también sin publicar ningún lote.
+
+## Interpretar el resultado (manual de usuario, F9)
+
+1. **Elige el tipo de CPD.** El selector «Tipo de CPD», en el ranking y en la ficha, cambia a la vez el mapa, la lista y la ficha. Cada botón indica la potencia de TI en MW. Debajo, «Qué tiene en cuenta un CPD» (con el nombre del tipo) resume los supuestos: potencia, inversión, personal, latencia máxima y cómo se ordenan las provincias. El tipo elegido se recuerda en este navegador.
+2. **Selecciona una provincia** en el ranking o en el mapa. Los límites municipales te ayudan a orientarte. La ficha muestra la comunidad autónoma, el número de municipios y la superficie.
+3. **Consulta el estado técnico y su cobertura.** **Pendiente de verificar** indica que uno o más filtros críticos carecen de datos. No es una aprobación.
+4. **Compara el VAN, el coste y el precio eléctrico de equilibrio.** El precio de equilibrio, en €/MWh, es el precio de la luz al que el VAN del escenario llega a cero.
+5. **Revisa la fecha del panel y los avisos.** La cabecera muestra «Luz nacional ahora» (precio del mercado nacional en directo, o «sin conexión»). Aparece un sello de demostración cuando no hay predicción real: en ese caso los indicadores municipales son sintéticos, y los límites, la luz y el tiempo son reales. Si la publicación tiene más de siete días, aparece un aviso. Los ficheros de una publicación comparten versión, y las series se cargan al abrir la ficha.
+6. **Panel «Modelos».** Se abre con «Modelos» en la cabecera o con «Modelos de [zona]» en la ficha de la provincia.
+   - **«Cómo se decide el color del mapa»**: seis pasos (datos medidos, modelos, viabilidad técnica, idoneidad, rentabilidad y clase) con los pesos y el precio de la luz del tipo de CPD elegido.
+   - **«Cuánto decide cada modelo»**: barras con las provincias que cambian de clase si se quita o se cambia cada modelo (ablación) y, al desplegar «Qué provincias cambian», de qué clase a cuál.
+   - **«Acierto de cada modelo»**: una barra por evaluación con su peor acierto de validación y de prueba, y una marca en el mínimo del 85 %.
+   - **«Ficha de cada modelo»** (con buscador): cada modelo se despliega con su pregunta, para qué se usa, los datos (fuente, periodo, valores y series), el método y el elegido, el cálculo, la evaluación, los candidatos probados y las limitaciones.
+   - **«Cálculos por escenario»**: demanda adicional por acceso a la red y empleo. En la ficha de la provincia, **«Evaluación general del modelo»** muestra los resultados de prueba.
+   - En el precio de la luz se distinguen dos cifras: el error mensual de la evaluación retrospectiva (MAE mensual) y el acierto del precio medio de doce meses.
+   - En la ficha de la provincia, **«Población y territorio»** da la densidad, la población y su evolución, el envejecimiento y la subestación de 220-400 kV más cercana a la capital, y «Clima y agua» añade la máxima diaria más alta de la serie. «Qué tiene en cuenta un CPD» muestra también los racks y la superficie de la sala de TI del tipo elegido.
+7. **«Todas las evaluaciones»** (enlace de la ficha) abre el panel de modelos y conserva la provincia seleccionada. Desde el panel, **«Ficha de [zona]»** vuelve a la ficha.
+8. **Panel «Datos»** (enlace «Datos» de la cabecera): «Datos, APIs y base de datos». Muestra cómo viajan los datos (API → Bronze → Silver → Gold → DuckDB → mapa), las fuentes y APIs con sus descargas, la base de datos, la frescura de cada tabla y los datos originales por carpeta. Es solo de lectura: no descarga ni calcula nada.
+9. **Modo daltónico.** El botón «Modo daltónico» de la cabecera (pulsado = activo) pinta el mapa con un solo tono que cambia solo de claridad. Se recuerda en este navegador.
+10. **Volver.** `Esc` o el botón «Toda España» de la ficha devuelve a la vista nacional. Desde el panel «Modelos» o «Datos», `Esc` vuelve a la ficha de la provincia. `Esc` no actúa mientras escribes en un buscador.
 
 El simulador parametrizable en Streamlit se abre con `.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py`. Prueba allí potencia, CAPEX, refrigeración o una subida de luz. Sus indicadores municipales están marcados como demostración sintética.
 
 ## Diagnóstico
 
-- El comando `python -m cpd.almacen --publicado` indica la ruta de DuckDB del mismo lote que el mapa.
+- **Ruta de DuckDB del lote publicado.** `python -m cpd.almacen --publicado` no existe: la CLI solo admite `--ui`. Para ver la ruta del mismo lote que el mapa usa:
+  ```powershell
+  .\.venv\Scripts\python.exe -c "from cpd.publicar import ruta_almacen_publicado as r; print(r())"
+  ```
+  Sin publicación previa falla con `FileNotFoundError` sobre `frontend\public\data\publicacion.json`.
 - Una publicación rechazada mantiene activa la versión anterior. Revisa el mensaje de cobertura y el manifiesto.
+- Si no hay `publicacion.json`, la app usa la fuente de respaldo y muestra un aviso (según el código de `frontend/src/data/useDatos.ts`). En la prueba, Vite respondió 200 con el HTML de la app en lugar de 404; no se ha comprobado en un navegador.
 - Si el tiempo en directo o la geometría municipal fallan, la ficha conserva los indicadores provinciales y muestra el aviso.
+- **`npm run geo`** necesita `data/raw/municipios/gisco_lau_2024_4326.shp.zip` (o `--lau <ruta>`). Sin él termina con código 1 y sugiere `scripts\descargar_datos_raw.ps1`.
+- **`npm run data`** termina con código 0, pero reescribe `frontend/public/data/viabilidad.json`, que está versionado, con datos sintéticos, y avisa de que la capa provincial no se ha simulado. Revisa `git status` antes de hacer commit.
+- **`python -m cpd.modelos --sin-eda`** necesita `data/curated/panel_provincia_mes.parquet`. Sin él falla con `FileNotFoundError` y código 1.
 - Las previsiones son escenarios y cada ficha indica sus unidades y periodo. La elegibilidad por parcela requiere datos de emplazamiento.
+
+## Prueba en un clon limpio (30/11/2026)
+
+**Alcance y límites.** Se clonó `p3-cpd` en una carpeta temporal nueva con `git clone` (rama `feature/explicacion-modelos`, commit `b1abd74`). Es un clon de la misma máquina, así que la caché de pip y de npm sigue existiendo: no reproduce un equipo sin Python ni Node. El clon solo tiene lo versionado: no tiene `data/raw`, `data/curated` ni `data/clean`, y no tiene el trabajo sin commit (por ejemplo, `frontend/src/components/FichasModelos.tsx`, sin trackear). Por eso la parte de F9 de esos paneles no se probó en el clon. No se descargó nada: ni REData ni la release de datos.
+
+**Entorno.**
+
+| Elemento | Valor |
+|---|---|
+| Sistema | Windows 11 Pro 10.0.26300, PowerShell |
+| Python | 3.13.15 (`py -3.13`) |
+| Node / npm | 24.20.0 / 11.19.0 |
+| Git | 2.55.0 |
+
+**Resultado de cada paso** (salida resumida; tiempos aproximados).
+
+| Paso | Comando | Resultado |
+|---|---|---|
+| Entorno virtual | `py -3.13 -m venv .venv` | OK |
+| Dependencias Python (1.er intento, ruta de 375 caracteres) | `pip install -r requirements.txt -e .` | Falla: `OSError` en `statsmodels\tsa\vector_ar\tests\JMulTi_results\…`. Unos 2 min |
+| Dependencias Python (ruta corta) | mismo comando | OK: `Successfully installed …` y `p3-cpd` editable. 118 s |
+| Dependencias de frontend | `npm ci` | OK: 283 paquetes, 0 vulnerabilidades. 9 s |
+| Tests Python | `python -m pytest -q` | 214 pasados, 1 omitido. 29 s |
+| Tests frontend | `npm test` | 7 ficheros, 37 tests pasados |
+| Build frontend | `npm run build` | OK (`tsc --noEmit` y `vite build`) |
+| Publicación | `python -m cpd.publicar` | Rechazada, código 1: falta `data/curated/panel_provincia_mes.parquet`. Nada cambia |
+| Ruta de DuckDB | `python -m cpd.almacen --publicado` | Falla, código 2: argumento no reconocido |
+| Ruta de DuckDB (función) | `ruta_almacen_publicado()` | Falla: falta `frontend/public/data/publicacion.json` |
+| Servidor de desarrollo | `npm run dev` | OK en 228 ms; 5173 ocupado, usa 5174 |
+| Peticiones HTTP | `GET /`, `/src/main.tsx` y `/data/…` | `/`, `/src/main.tsx`, `datos.json`, `previsiones.json`, `viabilidad.json`, `provincias.geojson` y `municipios/01.geojson` responden 200. `publicacion.json` responde 200 pero es el HTML de la app (fallback) |
+| Simulador Streamlit | `python -m streamlit run app/streamlit_app.py --server.headless true` | OK: `/_stcore/health` responde 200 |
+| Datos del frontend | `npm run data` | Código 0. Reescribe `viabilidad.json` (demo) y avisa de que falta la capa provincial |
+| Geometría | `npm run geo` | Falla, código 1: falta `data/raw/municipios/gisco_lau_2024_4326.shp.zip` |
+| Modelos | `python -m cpd.modelos --sin-eda` | Falla, código 1: falta `data/curated/panel_provincia_mes.parquet` |
+
+No se ejecutaron, por necesitar descargas o datos que no están en el clon: `cpd.etl.ree`, `scripts\descargar_datos_raw.ps1`, `cpd.fuentes.actualizar`, las ingestas `src\ingesta\0*.py`, y `cpd.publicar --actualizar` o `--reentrenar`.
+
+**Problemas encontrados y solución.**
+
+1. **`pip install` falla en rutas largas.** Solución: clonar en una ruta corta (`C:\p3-cpd`), o activar `LongPathsEnabled` (recomendación, no viene de clase).
+2. **`cpd.almacen --publicado` no existe.** Corregido en [Diagnóstico](#diagnóstico) con `ruta_almacen_publicado()`.
+3. **`cpd.publicar` rechaza la publicación sin `data/curated`.** Solución: restaurar la release de datos aprobada. Sin ella, el mapa se sirve con la versión de `frontend/public/data`.
+4. **Puerto 5173 ocupado.** Vite usa el siguiente libre. Corregido en [Generar y abrir el mapa](#generar-y-abrir-el-mapa).
+5. **`npm run data` reescribe un fichero versionado** (`frontend/public/data/viabilidad.json`) con datos sintéticos. Solución: no ejecutarlo salvo que se quiera regenerar la demo, y revisar `git status` después.
+6. **`npm run geo` y `cpd.modelos` dependen de datos que no están en git.** Documentado en [Diagnóstico](#diagnóstico).
+7. **Avisos de `npm ci` sobre scripts de instalación** de `better-sqlite3` y `msgpackr-extract`. No bloquean tests ni build.
+8. **Parte de F9 sin commit en la prueba.** El panel «Cómo se decide», «Cuánto decide cada modelo» y las fichas técnicas se añadieron después del commit probado; se comprobaron en el navegador del repositorio de trabajo (escritorio y móvil) el 30/11/2026.
+
+**Pendiente.** No se ha abierto el mapa en un navegador: la comprobación del servidor es por HTTP, y el comportamiento de respaldo se ha leído en el código, no observado en pantalla.
