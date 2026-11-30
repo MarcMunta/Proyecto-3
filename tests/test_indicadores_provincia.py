@@ -73,3 +73,18 @@ def test_temperatura_maxima_con_su_fecha_y_periodo():
     r = ip.temperatura_maxima(clima).loc["41"]
     assert r["tmax_diaria_max_c"] == 45.6 and r["fecha_tmax_max"] == "2020-07-10"
     assert r["tmax_desde"] == "2015-01-01" and r["tmax_hasta"] == "2026-11-10"
+
+def test_catastro_suelo_suma_por_provincia_y_media_solo_con_valor(tmp_path, monkeypatch):
+    """Suma por provincia; el valor medio solo usa los municipios que publican el valor (≥ 3 inmuebles)."""
+    (tmp_path / "URBANA2026.xls").write_bytes(b"")
+    (tmp_path / "PARCELAS2026.xls").write_bytes(b"")
+    urbana = pd.DataFrame({"AREF": [2026, 2026, 2026], "COD_INE_PROV": ["2", "02", "28"],
+                           "UU_INDUSTRIAL": [10, 2, 5], "V_CAT_INDUSTRIAL": [1_000_000.0, None, 500_000.0]})
+    parcelas = pd.DataFrame({"COD_INE_PROV": ["02", "02", "28"], "SOLAR_URB": [100, 50, 7], "SOLARREST": [3, 1, 0],
+                             "SOLAR10000": [10, 5, 1], "SUP_SOLAR": [200_000.0, 100_000.0, 5_000.0]})
+    monkeypatch.setattr(pd, "read_excel", lambda ruta, **_: (urbana if "URBANA" in str(ruta) else parcelas).copy())
+    r = ip.catastro_suelo(tmp_path)
+    assert r.loc["02", "inmuebles_industriales"] == 12
+    assert r.loc["02", "valor_catastral_medio_industrial_eur"] == pytest.approx(100_000.0)  # 1.000.000 ÷ 10
+    assert r.loc["02", "solares_1_ha_o_mas"] == 4 and r.loc["02", "superficie_solares_ha"] == pytest.approx(30.0)
+    assert r.loc["28", "solares_urbanos"] == 7 and r.loc["02", "anio_catastro"] == 2026

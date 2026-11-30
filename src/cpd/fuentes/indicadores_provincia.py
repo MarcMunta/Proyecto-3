@@ -22,6 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 from cpd.config import RUTA_RAIZ, RUTA_RAW
+from cpd.fuentes.masas_agua import estado_por_provincia
 from cpd.fuentes.peeringdb import distancia_km
 from cpd.fuentes.territorio import _numero_ine, leer_superficie_gisco
 
@@ -164,6 +165,55 @@ def temperatura_maxima(clima_diario: pd.DataFrame) -> pd.DataFrame:
     })
 
 
+RUTA_CATASTRO: Path = RUTA_RAW / "catastro"
+
+
+def catastro_suelo(carpeta: Path = RUTA_CATASTRO, anio: int | None = None) -> pd.DataFrame:
+    """Suelo e inmuebles industriales por provincia (E34, E35) con la estadística catastral por municipio.
+
+    Fuente: Dirección General del Catastro, «Estadísticas catastrales · Datos municipios» (ficheros URBANAaaaa.xls y
+    PARCELASaaaa.xls, datos a 31 de diciembre del año anterior). No incluye País Vasco ni Navarra (catastro foral): esas
+    provincias quedan vacías. El valor catastral no se publica si hay menos de 3 inmuebles; la media se calcula solo con
+    los municipios que lo publican.
+
+    Returns:
+        inmuebles_industriales (nº de bienes de uso industrial), valor_catastral_medio_industrial_eur (€ por inmueble),
+        solares_urbanos (parcelas urbanas sin edificar), solares_1_ha_o_mas (de más de 1 ha), solares_01_a_1_ha
+        (0,1-1 ha), superficie_solares_ha y anio_catastro. Vacío si no están los ficheros.
+    """
+    import warnings
+
+    def leer(prefijo: str) -> pd.DataFrame | None:
+        rutas = sorted(carpeta.glob(f"{prefijo}*.xls"))
+        if anio is not None:
+            rutas = [r for r in rutas if r.stem == f"{prefijo}{anio}"]
+        if not rutas:
+            return None
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            tabla = pd.read_excel(rutas[-1], dtype={"COD_INE_PROV": str})
+        tabla["codigo_provincia"] = tabla["COD_INE_PROV"].astype(str).str.zfill(2)
+        return tabla
+
+    urbana, parcelas = leer("URBANA"), leer("PARCELAS")
+    salida = pd.DataFrame()
+    if urbana is not None:
+        g = urbana.groupby("codigo_provincia")
+        con_valor = urbana.dropna(subset=["V_CAT_INDUSTRIAL"]).groupby("codigo_provincia")
+        salida["inmuebles_industriales"] = g["UU_INDUSTRIAL"].sum()
+        salida["valor_catastral_medio_industrial_eur"] = con_valor["V_CAT_INDUSTRIAL"].sum() / con_valor["UU_INDUSTRIAL"].sum()
+        salida["anio_catastro"] = int(urbana["AREF"].max())
+    if parcelas is not None:
+        g = parcelas.groupby("codigo_provincia")
+        salida = salida.join(pd.DataFrame({
+            "solares_urbanos": g["SOLAR_URB"].sum(),
+            "solares_1_ha_o_mas": g["SOLARREST"].sum(),
+            "solares_01_a_1_ha": g["SOLAR10000"].sum(),
+            "superficie_solares_ha": g["SUP_SOLAR"].sum() / 10_000,
+        }), how="outer")
+    return salida
+
+
 def tabla_indicadores(tablas: dict[str, pd.DataFrame] | None = None) -> pd.DataFrame:
     """Una fila por provincia con densidad, evolución demográfica, envejecimiento, subestación más cercana y máxima.
 
@@ -182,6 +232,7 @@ def tabla_indicadores(tablas: dict[str, pd.DataFrame] | None = None) -> pd.DataF
     base = base.join(superficie_provincias()).join(evolucion_poblacion(poblacion))
     base["densidad_hab_km2"] = base["poblacion"] / base["superficie_km2"]
     base = base.join(envejecimiento()).join(distancia_subestaciones(provincias)).join(temperatura_maxima(clima))
+    base = base.join(catastro_suelo()).join(estado_por_provincia())
     return base.reset_index().rename(columns={"index": "codigo_provincia"})
 
 
