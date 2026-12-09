@@ -4,12 +4,14 @@ import type { ProvinciaMeta } from "./data/types";
 import { useDatos, usePrevisiones } from "./data/useDatos";
 import { useDatosApis } from "./data/datosApis";
 import { conTipo } from "./data/prediccion";
-import { aplicarPaleta, paletaActiva, type Paleta } from "./model/colores";
+import { aplicarPaleta, paletaActiva, paletaValida, type Paleta } from "./model/colores";
+import { aplicarIdioma, idiomaActivo, t, type Idioma } from "./i18n";
 import { demanda as pedirDemanda, mix as pedirMix, precios as pedirPrecios } from "./live/redata";
 import { tiempoCapitales } from "./live/openmeteo";
 import { usePolling } from "./live/usePolling";
 import { Ficha } from "./components/Ficha";
 import { Franja } from "./components/Franja";
+import { GlosarioFlotante } from "./components/Glosario";
 import { Ranking } from "./components/Ranking";
 import { useMovimientoReducido } from "./components/useMovimientoReducido";
 
@@ -70,21 +72,24 @@ function useRuta(): [Ruta, (r: Ruta) => void] {
 export function App() {
   const { datos, error } = useDatos();
   const [tipoCpd, setTipoCpd] = useState<string | null>(() => leerPreferencia("cpd-tipo"));
-  const [paleta, setPaleta] = useState<Paleta>(() => (leerPreferencia("cpd-paleta") === "daltonico" ? "daltonico" : "normal"));
-  // La paleta se aplica antes de pintar: los componentes leen los colores de clase durante el render.
+  const [paleta, setPaleta] = useState<Paleta>(() => paletaValida(leerPreferencia("cpd-paleta")));
+  // Idioma: el guardado en el navegador o ?lang=en en la dirección (útil para enseñar la web en inglés).
+  const [idioma, setIdioma] = useState<Idioma>(() => {
+    const pedido = new URLSearchParams(window.location.search).get("lang") ?? leerPreferencia("cpd-idioma");
+    return pedido === "en" ? "en" : "es";
+  });
+  // Paleta e idioma se aplican antes de pintar: los componentes leen colores y textos durante el render.
   if (paletaActiva() !== paleta) aplicarPaleta(paleta);
+  if (idiomaActivo() !== idioma) aplicarIdioma(idioma);
   const elegirTipo = useCallback((tipo: string) => { setTipoCpd(tipo); guardarPreferencia("cpd-tipo", tipo); }, []);
-  const cambiarPaleta = useCallback(() => setPaleta((actual) => {
-    const nueva: Paleta = actual === "daltonico" ? "normal" : "daltonico";
-    guardarPreferencia("cpd-paleta", nueva);
-    return nueva;
-  }), []);
+  const cambiarPaleta = useCallback((nueva: Paleta) => { setPaleta(nueva); guardarPreferencia("cpd-paleta", nueva); }, []);
+  const cambiarIdioma = useCallback((nuevo: Idioma) => { setIdioma(nuevo); guardarPreferencia("cpd-idioma", nuevo); }, []);
   // Cifras del tipo de CPD elegido (escala): el mapa, la lista y la ficha usan esta vista.
   const vista = useMemo(() => (datos ? conTipo(datos.prediccion, tipoCpd) : null), [datos, tipoCpd]);
   const reducir = useMovimientoReducido();
   const [ruta, ir] = useRuta();
   const fichaAbierta = Boolean(ruta.provincia) && !ruta.modelos && !ruta.datos;
-  const previsiones = usePrevisiones(datos?.publicacion, fichaAbierta || ruta.modelos === true);
+  const previsiones = usePrevisiones(datos?.publicacion, fichaAbierta || ruta.modelos === true || ruta.datos === true);
   const panelDatos = useDatosApis(datos?.publicacion, ruta.datos === true);
   const [resaltado, setResaltado] = useState<string | null>(null);
   const panel = useRef<HTMLElement>(null);
@@ -132,19 +137,75 @@ export function App() {
   const enlaceModelos = hashRuta({ ...ruta, modelos: true, datos: false });
   const enlaceDatos = hashRuta({ ...ruta, modelos: false, datos: true });
   const enPanel = ruta.modelos || ruta.datos;
+  // Las tres secciones siempre visibles; la provincia elegida se conserva al cambiar de una a otra.
   const enlaces = [
-    ...(enPanel ? [{ href: enlaceDetalle, etiqueta: meta ? "Ficha de zona" : "Provincias" }] : []),
-    ...(ruta.modelos ? [] : [{ href: enlaceModelos, etiqueta: "Modelos" }]),
-    ...(ruta.datos ? [] : [{ href: enlaceDatos, etiqueta: "Datos" }]),
+    { href: enlaceDetalle, etiqueta: t("Mapa", "Map"), activa: !enPanel },
+    { href: enlaceModelos, etiqueta: t("Modelos", "Models"), activa: ruta.modelos === true },
+    { href: enlaceDatos, etiqueta: t("Datos", "Data"), activa: ruta.datos === true },
   ];
+
+  const errorCarga = error && (
+    <div className="error-carga" role="alert">
+      <h2>{t("No se han podido cargar los datos del mapa", "The map data could not be loaded")}</h2>
+      <p>{error}</p>
+      <p>
+        {t("Genera los ficheros con", "Generate the files with")} <code>npm run data</code> {t("y", "and")} <code>npm run geo</code>{" "}
+        {t("dentro de", "inside")} <code>frontend/</code> {t("y recarga.", "and reload.")}
+      </p>
+    </div>
+  );
+  const creditos = datos && (
+    <footer className="creditos">
+      <p>
+        {t(
+          "Límites © EuroGeographics, Eurostat GISCO LAU 2024 · Luz, demanda, mix y capacidad de acceso: Red Eléctrica de España (REE), uso informativo y no comercial, con la fecha de cada dato · Tiempo: Open-Meteo (CC BY 4.0)",
+          "Boundaries © EuroGeographics, Eurostat GISCO LAU 2024 · Electricity price, demand, mix and grid access capacity: Red Eléctrica de España (REE), informative and non-commercial use, with the date of each value · Weather: Open-Meteo (CC BY 4.0)",
+        )}
+      </p>
+      <p>
+        {t(
+          "Fuentes de los modelos: INE · SEPE · MITECO · NASA POWER (CC BY 4.0) · MIBGAS · Natura 2000: Agencia Europea de Medio Ambiente (CC BY 4.0) · NCSE-02: Agencia Estatal Boletín Oficial del Estado · Subestaciones: © colaboradores de OpenStreetMap (ODbL) · Centros de datos: PeeringDB (solo agregados por provincia) · Sismos: EMSC (CC BY 4.0). Detalle de cada fuente en el panel «Datos».",
+          "Model sources: INE · SEPE · MITECO · NASA POWER (CC BY 4.0) · MIBGAS · Natura 2000: European Environment Agency (CC BY 4.0) · NCSE-02: Agencia Estatal Boletín Oficial del Estado · Substations: © OpenStreetMap contributors (ODbL) · Data centres: PeeringDB (province totals only) · Earthquakes: EMSC (CC BY 4.0). Details of each source in the «Data» panel.",
+        )}
+      </p>
+    </footer>
+  );
+
+  // Modelos y Datos no necesitan el mapa: ocupan toda la pantalla.
+  if (enPanel) {
+    return (
+      <div className="app">
+        <Franja precios={precios} demo={demo} publicacion={datos?.publicacion ?? null} enlaces={enlaces}
+          paleta={paleta} onPaleta={cambiarPaleta} idioma={idioma} onIdioma={cambiarIdioma} />
+        <main className="pagina" ref={panel} aria-label={ruta.datos ? t("Datos, APIs y base de datos", "Data, APIs and database") : t("Modelos y cálculos", "Models and calculations")}>
+          {errorCarga}
+          {ruta.datos ? (
+            <Suspense fallback={<p role="status">{t("Cargando datos…", "Loading data…")}</p>}>
+              <CatalogoDatos datos={panelDatos.datos} cargando={!error && panelDatos.estado === "cargando"}
+                zona={meta?.nombre} volver={enlaceDetalle} prediccion={vista ?? datos?.prediccion}
+                previsiones={previsiones.datos} codigo={ruta.provincia} onTipo={elegirTipo} />
+            </Suspense>
+          ) : (
+            <Suspense fallback={<p role="status">{t("Cargando modelos…", "Loading models…")}</p>}>
+              <CatalogoModelos previsiones={previsiones.datos} prediccion={vista ?? datos?.prediccion}
+                cargando={!error && previsiones.estado === "cargando"} zona={meta?.nombre} codigo={ruta.provincia}
+                volver={enlaceDetalle} onTipo={elegirTipo} />
+            </Suspense>
+          )}
+          {creditos}
+        </main>
+        <GlosarioFlotante />
+      </div>
+    );
+  }
 
   return (
     <div className="app">
       <Franja precios={precios} demo={demo} publicacion={datos?.publicacion ?? null} enlaces={enlaces}
-        paleta={paleta} onPaleta={cambiarPaleta} />
+        paleta={paleta} onPaleta={cambiarPaleta} idioma={idioma} onIdioma={cambiarIdioma} />
       <main className="escena">
         {datos ? (
-          <Suspense fallback={<div className="mapa-marco mapa-espera"><p>Cargando mapa…</p></div>}>
+          <Suspense fallback={<div className="mapa-marco mapa-espera"><p>{t("Cargando mapa…", "Loading map…")}</p></div>}>
             <MapaEspana
               geo={datos.geo}
               contexto={datos.contexto}
@@ -155,34 +216,17 @@ export function App() {
               resaltado={resaltado}
               reducirMovimiento={reducir}
               paleta={paleta}
+              idioma={idioma}
               onProvincia={elegirProvincia}
               onSitio={elegirSitio}
             />
           </Suspense>
         ) : (
-          <div className="mapa-marco mapa-espera">{error ? null : <p>Cargando mapa…</p>}</div>
+          <div className="mapa-marco mapa-espera">{error ? null : <p>{t("Cargando mapa…", "Loading map…")}</p>}</div>
         )}
-        <aside className="panel" ref={panel} aria-label="Detalle">
-          {error && (
-            <div className="error-carga" role="alert">
-              <h2>No se han podido cargar los datos del mapa</h2>
-              <p>{error}</p>
-              <p>
-                Genera los ficheros con <code>npm run data</code> y <code>npm run geo</code> dentro de <code>frontend/</code> y recarga.
-              </p>
-            </div>
-          )}
-          {ruta.datos ? (
-            <Suspense fallback={<p role="status">Cargando datos…</p>}>
-              <CatalogoDatos datos={panelDatos.datos} cargando={!error && panelDatos.estado === "cargando"}
-                zona={meta?.nombre} volver={enlaceDetalle} />
-            </Suspense>
-          ) : ruta.modelos ? (
-            <Suspense fallback={<p role="status">Cargando modelos…</p>}>
-              <CatalogoModelos previsiones={previsiones.datos} prediccion={vista ?? datos?.prediccion}
-                cargando={!error && previsiones.estado === "cargando"} zona={meta?.nombre} volver={enlaceDetalle} />
-            </Suspense>
-          ) : datos && meta ? (
+        <aside className="panel" ref={panel} aria-label={t("Detalle", "Details")}>
+          {errorCarga}
+          {datos && meta ? (
             <Ficha
               key={meta.codigo}
               meta={meta}
@@ -205,22 +249,10 @@ export function App() {
             <Ranking meta={META} prediccion={vista ?? datos.prediccion} onProvincia={elegirProvincia} onResaltar={setResaltado}
               onTipo={elegirTipo} />
           ) : null}
-          {datos && (
-            <footer className="creditos">
-              <p>
-                Límites © EuroGeographics, Eurostat GISCO LAU 2024 · Luz, demanda, mix y capacidad de acceso: Red Eléctrica de
-                España (REE), uso informativo y no comercial, con la fecha de cada dato · Tiempo: Open-Meteo (CC BY 4.0)
-              </p>
-              <p>
-                Fuentes de los modelos: INE · SEPE · MITECO · NASA POWER (CC BY 4.0) · MIBGAS · Natura 2000: Agencia Europea de
-                Medio Ambiente (CC BY 4.0) · NCSE-02: Agencia Estatal Boletín Oficial del Estado · Subestaciones: © colaboradores
-                de OpenStreetMap (ODbL) · Centros de datos: PeeringDB (solo agregados por provincia) · Sismos: EMSC (CC BY 4.0).
-                Detalle de cada fuente en el panel «Datos».
-              </p>
-            </footer>
-          )}
+          {creditos}
         </aside>
       </main>
+      <GlosarioFlotante />
     </div>
   );
 }

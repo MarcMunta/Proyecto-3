@@ -1,9 +1,9 @@
 # Model card · Demanda eléctrica mensual por comunidad autónoma
 
-> Generado por `python -m cpd.modelos` el 30/11/2026. No editar a mano: se sobrescribe al volver a ejecutar.
+> Generado por `python -m cpd.modelos` el 01/12/2026. No editar a mano: se sobrescribe al volver a ejecutar.
 
 > Esta ficha evalúa la demanda a 1 y a 12 meses vista con un único periodo de test. **La previsión a 1 año que usa el
-> mapa** (combinación de modelos elegida con 24 orígenes de backtesting) está en
+> mapa** (combinación de modelos elegida con 48 orígenes de backtesting) está en
 > [previsiones_1_anio.md](../analisis/previsiones_1_anio.md).
 
 ## Datos
@@ -115,4 +115,4 @@ terminan en junio de 2026 porque REData aún no publica el saldo de intercambios
 
 `.\.venv\Scripts\python.exe -m cpd.modelos` (semilla 42; versiones en `requirements.txt`).
 Salidas en `data/curated/modelos/` y modelo guardado en `models/demanda_ccaa_h1.joblib` (fuera de git).
-Entrenado el 30/11/2026.
+Entrenado el 01/12/2026.

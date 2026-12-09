@@ -53,6 +53,15 @@ cpd_por_defecto:             # coinciden con los valores por defecto de CPDParam
 terreno:
   superficie_ha_por_mw: 0.1    # ~5 ha para un CPD de 50 MW de TI (supuesto, a calibrar)
 
+fases_cpd:                     # Vida del CPD por fases (cpd.fases): qué separa a las provincias en cada año
+  obra_anios: 2                # supuesto, a calibrar: años de obra antes de empezar a operar
+  reparto_inversion: [0.4, 0.6]   # supuesto, a calibrar: parte de la inversión pagada cada año de obra (suma 1)
+  obreros_por_anio: [0.6, 1.0]    # supuesto, a calibrar: obreros de cada año de obra frente al pico del tipo de CPD
+  # Dieta completa por trabajador desplazado y día: convenio colectivo de la construcción de la provincia de Cáceres,
+  # tablas de 2025 (DOE 23/12/2025, «otros conceptos económicos»). El de A Coruña fija 37 € para 2026.
+  dieta_desplazado_eur_dia: 49.48
+  arranque_ocupacion: [0.5, 0.75] # supuesto, a calibrar: ocupación de los dos primeros años (después, precios.ocupacion)
+
 escenarios_demanda:            # P5: nuevos grandes consumos sobre la previsión tendencial (cpd.modelos.escenarios)
   factor_utilizacion: 0.8      # energía = MW de acceso × 8.760 h × factor (factor de carga del CPD de referencia; supuesto, a calibrar)
   realizaciones: [0.25, 0.5, 1.0]   # parte de la capacidad otorgada que llega a consumir en 10 años (sin dato abierto)

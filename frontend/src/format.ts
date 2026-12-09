@@ -1,15 +1,17 @@
-// Formato de números y fechas en español (España).
+// Formato de números y fechas en el idioma activo: español (España) o inglés (Reino Unido).
+import { idiomaActivo, localeActivo } from "./i18n";
 
-const formatos = new Map<number, Intl.NumberFormat>();
+const formatos = new Map<string, Intl.NumberFormat>();
 function nf(decimales: number): Intl.NumberFormat {
-  let f = formatos.get(decimales);
+  const clave = `${localeActivo()}|${decimales}`;
+  let f = formatos.get(clave);
   if (!f) {
-    f = new Intl.NumberFormat("es-ES", {
+    f = new Intl.NumberFormat(localeActivo(), {
       minimumFractionDigits: decimales,
       maximumFractionDigits: decimales,
       useGrouping: "always",
     } as unknown as Intl.NumberFormatOptions);
-    formatos.set(decimales, f);
+    formatos.set(clave, f);
   }
   return f;
 }
@@ -31,7 +33,8 @@ export function millones(v: number | null | undefined): string {
 
 /** Fracción 0-1 como porcentaje. */
 export function pct(v: number | null | undefined, decimales = 0): string {
-  return vacio(v) ? SIN_VALOR : `${num(v * 100, decimales)} %`;
+  // En español va un espacio antes del signo (12 %); en inglés, pegado (12%).
+  return vacio(v) ? SIN_VALOR : `${num(v * 100, decimales)}${idiomaActivo() === "en" ? "%" : " %"}`;
 }
 
 const zona = "Europe/Madrid";
@@ -53,10 +56,12 @@ export function cuartoDelDia(t: number): number {
   return h * 4 + Math.floor(m / 15);
 }
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 /** "2026-10" -> "octubre de 2026". */
 export function mesLegible(aaaamm: string): string {
   const [a, m] = aaaamm.split("-").map(Number) as [number, number];
+  if (idiomaActivo() === "en") return MONTHS[m - 1] ? `${MONTHS[m - 1]} ${a}` : aaaamm;
   return MESES[m - 1] ? `${MESES[m - 1]} de ${a}` : aaaamm;
 }
 

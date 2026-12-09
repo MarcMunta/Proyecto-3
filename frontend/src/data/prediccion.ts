@@ -88,6 +88,45 @@ export interface ProvinciaPrediccion {
   trabajadores_obra_pico?: number | null;
   parados_construccion_industria?: number | null;
   cobertura_mano_obra_obra?: number | null;
+  /** Del tipo elegido: si la red llega para su potencia (si no, la clase se queda como mucho en «baja»). */
+  red_suficiente?: boolean | null;
+  /** Del tipo elegido, piezas del cálculo (0-100): idoneidad, demanda (población), red otorgada y cada bloque. */
+  score_idoneidad?: number | null;
+  score_demanda?: number | null;
+  score_red_otorgada?: number | null;
+  sub_scores?: Record<string, number | null>;
+  /** Del tipo elegido: desglose anual del flujo de caja (€) y consumo eléctrico (MWh). */
+  finanzas?: Finanzas | null;
+}
+
+/** Un año del CPD en euros (salida de cpd.scoring.simular_municipio); el flujo se repite cada año de vida útil. */
+export interface Finanzas {
+  ingresos_alquiler_eur: number | null;
+  ingresos_energia_eur: number | null;
+  opex_energia_eur: number | null;
+  opex_agua_eur: number | null;
+  opex_personal_eur: number | null;
+  opex_mantenimiento_eur: number | null;
+  opex_impuestos_eur: number | null;
+  flujo_caja_anual_eur: number | null;
+  consumo_mwh: number | null;
+  coste_suelo_eur: number | null;
+}
+
+/** Supuestos del cálculo financiero (config/settings.yaml), comunes a todos los tipos de CPD. */
+export interface SupuestosFinancieros {
+  tasa_descuento: number | null;
+  vida_util_anos: number | null;
+  ocupacion: number | null;
+  repercusion_energia_pct: number | null;
+  factor_carga: number | null;
+  precio_luz_eur_mwh: number | null;
+}
+
+/** Un bloque de la viabilidad técnica y sus indicadores (cpd.scoring.INDICADORES_POR_BLOQUE). */
+export interface BloqueScore {
+  id: string;
+  indicadores: { columna: string; nombre: string; mejor: "mayor" | "menor"; conDatos: boolean }[];
 }
 
 export interface ManoObra {
@@ -108,7 +147,131 @@ export type PerfilProvincia = Pick<ProvinciaPrediccion,
   Partial<Pick<ProvinciaPrediccion, "precio_equilibrio_electricidad_eur_mwh" | "filtros_evaluados" | "filtros_totales" |
     "cobertura_filtros_pct" | "cobertura_score_pct" | "filtros_pendientes" | "pue" | "van_eur_precio_previsto" |
     "van_eur_precio_inferior" | "van_eur_precio_superior" | "van_eur_precio_ultimo_mes" | "trabajadores_obra_pico" |
-    "parados_construccion_industria" | "cobertura_mano_obra_obra">>;
+    "parados_construccion_industria" | "cobertura_mano_obra_obra" | "red_suficiente" | "score_idoneidad" | "score_demanda" |
+    "score_red_otorgada" | "sub_scores" | "finanzas">>;
+
+/**
+ * Regresión lineal del VAN (€) de las provincias sobre la salida de un modelo (cpd.modelos.significancia):
+ * VAN = ordenada + pendiente × salida. p-valor bilateral de la pendiente; `motivo` si no se puede calcular.
+ */
+export interface RegresionVan {
+  n: number | null;
+  pendiente: number | null;
+  ordenada: number | null;
+  r2: number | null;
+  pValor: number | null;
+  ic95: [number, number] | null;
+  significativo: boolean;
+  nota: string | null;
+  motivo: string | null;
+}
+
+/** Un año de la vida del CPD (cpd.fases): obra, arranque u operación. */
+export interface FaseAnio { t: number; fase: "obra" | "arranque" | "operacion"; etiqueta: string }
+
+/** Aporte de un factor al flujo de un año: único (contraste F, con los demás factores) y solo (R² del factor). */
+export interface AporteFactor { r2Unico: number | null; r2Simple: number | null; pValor: number | null; significativo: boolean }
+
+export interface RangoCifra { media: number | null; min: number | null; max: number | null }
+
+/** Vida del CPD por fases para un tipo: flujo por año, qué separa a las provincias cada año, VAN y supuestos. */
+export interface FasesTipo {
+  calendario: FaseAnio[];
+  flujo: RangoCifra[];
+  /** R² de los factores juntos, por año (null si ese año el flujo es igual en todas las provincias). */
+  r2: (number | null)[];
+  /** Filas: las que mueven el flujo entre provincias (con su aporte de cada año) y el resto de modelos con su motivo. */
+  factores: { id: string; nombre: string; unidad: string; porAnio: (AporteFactor | null)[]; motivo: string | null }[];
+  van: RangoCifra;
+  recuperacionAnios: RangoCifra;
+  provinciasConDesplazados: number | null;
+  supuestos: {
+    obraAnios: number | null; repartoInversion: number[]; obrerosPico: number | null; obrerosPorAnio: number[];
+    dietaDesplazadoEurDia: number | null; arranqueOcupacion: number[]; ocupacion: number | null; superficieM2: number | null;
+  };
+}
+
+const numeros = (v: unknown): number[] => (Array.isArray(v) ? v.flatMap((x) => (numero(x) == null ? [] : [numero(x)!])) : []);
+const rangoCifra = (v: unknown): RangoCifra => {
+  const r = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return { media: numero(r.media), min: numero(r.min), max: numero(r.max) };
+};
+
+function leerFases(v: unknown): FasesTipo | null {
+  if (!v || typeof v !== "object") return null;
+  const f = v as Record<string, unknown>;
+  const calendario = Array.isArray(f.calendario) ? f.calendario.flatMap((a): FaseAnio[] => {
+    const x = a as Record<string, unknown> | null;
+    const fase = x?.fase;
+    return x && (fase === "obra" || fase === "arranque" || fase === "operacion") && numero(x.t) != null
+      ? [{ t: numero(x.t)!, fase, etiqueta: texto(x.etiqueta) ?? "" }] : [];
+  }) : [];
+  if (!calendario.length) return null;
+  const factores = Array.isArray(f.factores) ? f.factores.flatMap((c) => {
+    const x = c as Record<string, unknown> | null;
+    const id = x ? texto(x.id) : null;
+    if (!id) return [];
+    const porAnio = Array.isArray(x!.por_anio) ? x!.por_anio.map((a): AporteFactor | null => {
+      if (!a || typeof a !== "object") return null;
+      const y = a as Record<string, unknown>;
+      return { r2Unico: numero(y.r2_unico), r2Simple: numero(y.r2_simple), pValor: numero(y.p_valor), significativo: y.significativo === true };
+    }) : [];
+    return [{ id, nombre: texto(x!.nombre) ?? id, unidad: texto(x!.unidad) ?? "", porAnio, motivo: texto(x!.motivo) }];
+  }) : [];
+  const s = (f.supuestos && typeof f.supuestos === "object" ? f.supuestos : {}) as Record<string, unknown>;
+  return {
+    calendario,
+    flujo: Array.isArray(f.flujo) ? f.flujo.map(rangoCifra) : [],
+    r2: Array.isArray(f.r2) ? f.r2.map((x) => numero(x)) : [],
+    factores, van: rangoCifra(f.van), recuperacionAnios: rangoCifra(f.recuperacion_anios),
+    provinciasConDesplazados: numero(f.provincias_con_desplazados),
+    supuestos: {
+      obraAnios: numero(s.obra_anios), repartoInversion: numeros(s.reparto_inversion), obrerosPico: numero(s.obreros_pico),
+      obrerosPorAnio: numeros(s.obreros_por_anio), dietaDesplazadoEurDia: numero(s.dieta_desplazado_eur_dia),
+      arranqueOcupacion: numeros(s.arranque_ocupacion), ocupacion: numero(s.ocupacion), superficieM2: numero(s.superficie_m2),
+    },
+  };
+}
+
+/** Salida de un modelo en cada provincia: el eje x de su regresión del VAN. */
+export interface SalidaModelo {
+  variable: string;
+  unidad: string;
+  valores: Map<string, number>;
+}
+
+function leerRegresiones(v: unknown): Record<string, RegresionVan> | undefined {
+  if (!v || typeof v !== "object") return undefined;
+  const salida: Record<string, RegresionVan> = {};
+  for (const [modelo, crudo] of Object.entries(v as Record<string, unknown>)) {
+    if (!crudo || typeof crudo !== "object") continue;
+    const r = crudo as Record<string, unknown>;
+    const ic = Array.isArray(r.ic95) && r.ic95.length === 2 ? [numero(r.ic95[0]), numero(r.ic95[1])] : null;
+    salida[modelo] = {
+      n: numero(r.n), pendiente: numero(r.pendiente), ordenada: numero(r.ordenada), r2: numero(r.r2), pValor: numero(r.p_valor),
+      ic95: ic && ic[0] != null && ic[1] != null ? [ic[0], ic[1]] : null, significativo: r.significativo === true,
+      nota: texto(r.nota), motivo: texto(r.motivo),
+    };
+  }
+  return salida;
+}
+
+function leerSalidas(v: unknown): Map<string, SalidaModelo> {
+  const salida = new Map<string, SalidaModelo>();
+  if (!v || typeof v !== "object") return salida;
+  for (const [modelo, crudo] of Object.entries(v as Record<string, unknown>)) {
+    const s = crudo as Record<string, unknown> | null;
+    const variable = s ? texto(s.variable) : null;
+    if (!variable || !s!.valores || typeof s!.valores !== "object") continue;
+    const valores = new Map<string, number>();
+    for (const [codigo, x] of Object.entries(s!.valores as Record<string, unknown>)) {
+      const n = numero(x);
+      if (/^\d{2}$/.test(codigo) && n != null) valores.set(codigo, n);
+    }
+    salida.set(modelo, { variable, unidad: texto(s!.unidad) ?? "", valores });
+  }
+  return salida;
+}
 
 /** Un tipo de CPD (escala) que se puede elegir en el mapa: qué supone y qué modelos y bloques tiene en cuenta. */
 export interface TipoCpd {
@@ -120,6 +283,8 @@ export interface TipoCpd {
   personal: number | null;
   latencia_max_ms: number | null;
   trabajadores_obra_pico: number | null;
+  /** Alquiler de la capacidad de TI (€/kW/mes): supuesto a calibrar. */
+  precio_venta_eur_kw_mes?: number | null;
   /** Peso de cada bloque del score (suman 1). */
   pesos: Record<string, number>;
   modelos: { id: string; nombre: string }[];
@@ -134,6 +299,10 @@ export interface TipoCpd {
   proyectos_anunciados?: { provincia: string; proyectos: string; puesto: number; clase: string | null }[];
   /** Ablación: cuánto cambia el mapa de este tipo sin cada modelo (o con otra entrada). */
   importancia?: ImportanciaModelo[];
+  /** Regresión lineal del VAN de este tipo sobre la salida de cada modelo (id de la ficha → regresión). */
+  regresion_van?: Record<string, RegresionVan>;
+  /** Vida del CPD por fases (obra, arranque, operación) y qué separa a las provincias cada año. */
+  fases?: FasesTipo | null;
   /** Dimensionado (D1, D3): potencia media por rack (kW), m² de sala por rack, racks y superficie de sala (m²). */
   densidad_kw_rack?: number | null;
   m2_sala_por_rack?: number | null;
@@ -268,6 +437,65 @@ export interface Prediccion {
   tipoPorDefecto?: string | null;
   /** Tipo cuyas cifras lleva esta predicción (lo fija conTipo). */
   tipoActivo?: string | null;
+  /** Supuestos del VAN (tasa, vida útil, ocupación, repercusión de la energía) y precio de la luz usado. */
+  supuestosFinancieros?: SupuestosFinancieros;
+  /** Indicadores de cada bloque de la viabilidad técnica. */
+  bloques?: BloqueScore[];
+  /** Salida de cada modelo por provincia (id de la ficha → valores), para la regresión del VAN. */
+  salidasModelos?: Map<string, SalidaModelo>;
+}
+
+function leerSupuestos(v: unknown): SupuestosFinancieros | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const s = v as Record<string, unknown>;
+  return {
+    tasa_descuento: numero(s.tasa_descuento),
+    vida_util_anos: numero(s.vida_util_anos),
+    ocupacion: numero(s.ocupacion),
+    repercusion_energia_pct: numero(s.repercusion_energia_pct),
+    factor_carga: numero(s.factor_carga),
+    precio_luz_eur_mwh: numero(s.precio_luz_eur_mwh),
+  };
+}
+
+function leerBloques(v: unknown): BloqueScore[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const bloques = v.flatMap((crudo): BloqueScore[] => {
+    const b = crudo as Record<string, unknown> | null;
+    const id = b ? texto(b.id) : null;
+    if (!id) return [];
+    const indicadores = Array.isArray(b!.indicadores) ? b!.indicadores.flatMap((x) => {
+      const i = x as Record<string, unknown> | null;
+      const columna = i ? texto(i.columna) : null;
+      return columna
+        ? [{ columna, nombre: texto(i!.nombre) ?? columna, mejor: i!.mejor === "menor" ? "menor" as const : "mayor" as const, conDatos: i!.con_datos === true }]
+        : [];
+    }) : [];
+    return [{ id, indicadores }];
+  });
+  return bloques.length ? bloques : undefined;
+}
+
+function leerFinanzas(v: unknown): Finanzas | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const f = v as Record<string, unknown>;
+  return {
+    ingresos_alquiler_eur: numero(f.ingresos_alquiler_eur),
+    ingresos_energia_eur: numero(f.ingresos_energia_eur),
+    opex_energia_eur: numero(f.opex_energia_eur),
+    opex_agua_eur: numero(f.opex_agua_eur),
+    opex_personal_eur: numero(f.opex_personal_eur),
+    opex_mantenimiento_eur: numero(f.opex_mantenimiento_eur),
+    opex_impuestos_eur: numero(f.opex_impuestos_eur),
+    flujo_caja_anual_eur: numero(f.flujo_caja_anual_eur),
+    consumo_mwh: numero(f.consumo_mwh),
+    coste_suelo_eur: numero(f.coste_suelo_eur),
+  };
+}
+
+function leerSubScores(v: unknown): Record<string, number | null> | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([b, x]) => [b, numero(x)]));
 }
 
 const numero = (v: unknown): number | null => {
@@ -389,6 +617,9 @@ export function normalizarReal(
     tipos: leerTipos(cabecera?.tipos_cpd),
     tipoPorDefecto: texto(cabecera?.tipo_cpd_por_defecto),
     tipoActivo: texto(cabecera?.tipo_cpd_por_defecto),
+    supuestosFinancieros: leerSupuestos(cabecera?.supuestos_financieros),
+    bloques: leerBloques(cabecera?.bloques),
+    salidasModelos: leerSalidas(cabecera?.salidas_modelos),
   };
 }
 
@@ -440,6 +671,12 @@ function leerPerfiles(v: unknown): Record<string, PerfilProvincia> | undefined {
       trabajadores_obra_pico: numero(f.trabajadores_obra_pico),
       parados_construccion_industria: numero(f.parados_construccion_industria),
       cobertura_mano_obra_obra: numero(f.cobertura_mano_obra_obra),
+      red_suficiente: typeof f.red_suficiente === "boolean" ? f.red_suficiente : null,
+      score_idoneidad: numero(f.score_idoneidad),
+      score_demanda: numero(f.score_demanda),
+      score_red_otorgada: numero(f.score_red_otorgada),
+      sub_scores: leerSubScores(f.sub_scores),
+      finanzas: leerFinanzas(f.finanzas),
     };
   }
   return Object.keys(salida).length ? salida : undefined;
@@ -469,6 +706,7 @@ function leerTipos(v: unknown): TipoCpd[] | undefined {
       personal: numero(t.personal),
       latencia_max_ms: numero(t.latencia_max_ms),
       trabajadores_obra_pico: numero(t.trabajadores_obra_pico),
+      precio_venta_eur_kw_mes: numero(t.precio_venta_eur_kw_mes),
       peso_demanda: numero(t.peso_demanda) ?? 0,
       validacion: t.validacion && typeof t.validacion === "object"
         ? {
@@ -479,6 +717,8 @@ function leerTipos(v: unknown): TipoCpd[] | undefined {
       cpd_existentes_total: numero(t.cpd_existentes_total) ?? undefined,
       peso_red_otorgada: numero(t.peso_red_otorgada) ?? 0,
       importancia: leerImportancia(t.importancia),
+      regresion_van: leerRegresiones(t.regresion_van),
+      fases: leerFases(t.fases),
       densidad_kw_rack: numero(t.densidad_kw_rack),
       m2_sala_por_rack: numero(t.m2_sala_por_rack),
       racks: numero(t.racks),
@@ -511,13 +751,15 @@ function leerTipos(v: unknown): TipoCpd[] | undefined {
  * Si el tipo no existe o la provincia no tiene perfil, se quedan las cifras base (las del tipo por defecto).
  */
 export function conTipo(p: Prediccion, tipo: string | null | undefined): Prediccion {
-  if (!tipo || !p.tipos?.some((t) => t.id === tipo)) return { ...p, tipoActivo: p.tipoPorDefecto ?? null };
+  // Sin elección válida se usa el tipo por defecto: sus cifras son las de la fila base, y su perfil añade el desglose.
+  const efectivo = tipo && p.tipos?.some((t) => t.id === tipo) ? tipo : p.tipoPorDefecto ?? null;
+  if (!efectivo) return { ...p, tipoActivo: null };
   const provincias = new Map<string, ProvinciaPrediccion>();
   for (const [codigo, d] of p.provincias) {
-    const perfil = d.perfiles?.[tipo];
+    const perfil = d.perfiles?.[efectivo];
     provincias.set(codigo, perfil ? { ...d, ...perfil } : d);
   }
-  return { ...p, provincias, tipoActivo: tipo };
+  return { ...p, provincias, tipoActivo: efectivo };
 }
 
 /** Valida el bloque `modelos` de la cabecera (lo que falte queda sin definir o en null). */

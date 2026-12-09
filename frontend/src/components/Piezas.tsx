@@ -1,5 +1,7 @@
 import type { Punto } from "../live/redata";
 import { cuartoDelDia, hora, num } from "../format";
+import { t } from "../i18n";
+import { conGlosario } from "./Glosario";
 
 /** Flecha de «volver», a trazo de 1,5 px. */
 export function Flecha() {
@@ -15,7 +17,7 @@ export function Vivo({ momento, fuente }: { momento?: number | null; fuente?: st
   return (
     <span className="vivo-marca">
       <i aria-hidden="true" />
-      en directo{momento ? ` ${hora(momento)}` : ""}
+      {t("en directo", "live")}{momento ? ` ${hora(momento)}` : ""}
       {fuente ? ` · ${fuente}` : ""}
     </span>
   );
@@ -35,14 +37,14 @@ export function Barra({ etiqueta, valor, max, texto, umbral, etiquetaUmbral, not
   return (
     <div className="barra">
       <div className="barra-cab">
-        <span>{etiqueta}</span>
+        <span>{conGlosario(etiqueta)}</span>
         <strong>{texto}</strong>
       </div>
       <div className="barra-pista" role="meter" aria-label={etiqueta} aria-valuemin={0} aria-valuemax={max} aria-valuenow={valor ?? undefined} aria-valuetext={texto}>
         <span className="barra-relleno" style={{ width: `${f * 100}%` }} />
         {umbral != null && <i className="barra-umbral" style={{ left: `${(umbral / max) * 100}%` }} title={etiquetaUmbral} />}
       </div>
-      {nota && <span className="barra-nota">{nota}</span>}
+      {nota && <span className="barra-nota">{conGlosario(nota)}</span>}
     </div>
   );
 }
@@ -65,7 +67,7 @@ export function Comparativa({ items, unidad, decimales = 0 }: { items: ItemCompa
       {visibles.map((i) => (
         <li key={i.etiqueta} className={i.vivo ? "es-vivo" : ""}>
           <span className="comparativa-et">
-            {i.etiqueta}
+            {conGlosario(i.etiqueta)}
             {i.vivo && <Vivo momento={i.momento} />}
           </span>
           <span className="comparativa-pista" aria-hidden="true">
@@ -92,7 +94,7 @@ export function GraficoPrecio({ serie, referencia, etiquetaReferencia, ahora }: 
   const actual = serie.reduce<Punto | null>((a, p) => (p.t <= ahora ? p : a), null);
   return (
     <figure className="grafico-precio">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Precio spot de hoy cada 15 minutos${referencia != null ? `; ${etiquetaReferencia} ${num(referencia)} €/MWh` : ""}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${t("Precio spot de hoy cada 15 minutos", "Today's spot price every 15 minutes")}${referencia != null ? `; ${etiquetaReferencia} ${num(referencia)} €/MWh` : ""}`}>
         {serie.map((p) => {
           const i = cuartoDelDia(p.t);
           const yy = y(p.v);
@@ -115,7 +117,7 @@ export function GraficoPrecio({ serie, referencia, etiquetaReferencia, ahora }: 
         ))}
       </svg>
       <figcaption>
-        Spot de hoy, cada 15 min{referencia != null && <> · línea: {etiquetaReferencia} ({num(referencia)} €/MWh)</>}
+        {t("Spot de hoy, cada 15 min", "Today's spot, every 15 min")}{referencia != null && <> · {t("línea", "line")}: {etiquetaReferencia} ({num(referencia)} €/MWh)</>}
       </figcaption>
     </figure>
   );

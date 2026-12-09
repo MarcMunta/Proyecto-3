@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { td } from "../i18n";
 import metaJson from "./provincias.json";
 import type { GeoContexto, GeoProvincias, ProvinciaMeta, Viabilidad } from "./types";
 import { desdeDemo, normalizarReal, type Prediccion } from "./prediccion";
@@ -123,5 +124,6 @@ export function useDatos(): { datos: Datos | null; error: string | null } {
       vivo = false;
     };
   }, []);
-  return { datos, error };
+  // El error se guarda en español y se traduce al devolverlo: cambia de idioma sin recargar.
+  return { datos, error: error ? td(error) : null };
 }

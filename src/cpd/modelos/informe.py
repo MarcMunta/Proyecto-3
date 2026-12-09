@@ -335,8 +335,74 @@ Modelo elegido con la validación: **{NOMBRES_MODELO.get(e['modelo'], e['modelo'
 Es lo que usa el simulador: el precio medio del año siguiente. Detalle en la [ficha del modelo](../modelos/precio_luz.md)."""
 
 
-def informe_metricas(demanda: dict[str, Any], prob: dict[str, Any], fecha: str, precio: dict[str, Any] | None = None) -> str:
-    """Tabla de métricas de todos los modelos y baselines (`docs/analisis/metricas.md`)."""
+NOMBRES_CONTRASTE = {
+    "anual/demanda": "Demanda por comunidad a 1 año",
+    "anual/temperatura": "Temperatura a 1 año",
+    "anual/reservas": "Reservas de agua a 1 año",
+    "anual/renovables": "% renovable a 1 año",
+    "anual/generacion_renovable": "Generación renovable a 1 año",
+    "anual/eolica": "Eólica a 1 año",
+    "anual/solar": "Solar a 1 año",
+    "anual/hidraulica": "Hidráulica a 1 año",
+    "anual/empresas": "Empresas a 1 año",
+    "diez": "Demanda nacional a 10 años",
+    "medio/temperatura": "Temperatura a 10 años",
+    "medio/reservas": "Reservas de agua a 10 años",
+    "operacion": "Operación del CPD (PUE, consumo y agua)",
+    "impacto_local": "Impacto local",
+    "prob_cpd": "Probabilidad de CPD",
+    "sismico": "Riesgo sísmico",
+}
+
+
+def _texto_p(p: float | None) -> str:
+    """p-valor con coma decimal; «< 0,001» si es menor."""
+    if p is None:
+        return "—"
+    return "< 0,001" if p < 0.001 else _n(p, 3)
+
+
+def _seccion_significancia(contrastes: dict[str, Any]) -> str:
+    """Tabla de la regla «o significativo, o la referencia» con los contrastes de `significancia_modelos.json`."""
+    if not contrastes:
+        return ""
+    filas = []
+    for clave, c in sorted(contrastes.items(), key=lambda kv: list(NOMBRES_CONTRASTE).index(kv[0]) if kv[0] in NOMBRES_CONTRASTE else 99):
+        if not c:
+            continue
+        if "usa_referencia" in c:
+            decision = "no lo supera: se usa la referencia" if c["usa_referencia"] else "significativo: se usa el modelo"
+        else:
+            decision = "significativo: se usa el modelo" if c["significativo"] else "no supera al azar"
+        candidato = c.get("candidato")
+        filas.append(
+            {
+                "Modelo": NOMBRES_CONTRASTE.get(clave, clave),
+                "Candidato": NOMBRES_MODELO.get(candidato, candidato) if candidato else "—",
+                "Prueba": c["prueba"],
+                "Referencia": NOMBRES_MODELO.get(c["referencia"], c["referencia"]),
+                "Orígenes / casos": "—" if c.get("n") is None else str(c["n"]),
+                "Menos error": "—" if c.get("mejora_pct") is None else f"{_n(c['mejora_pct'], 1)} %",
+                "p-valor": _texto_p(c.get("p_valor")),
+                "Decisión": decision + ("" if c.get("p_valor") is not None else f" — {c.get('motivo', 'sin contraste')}"),
+            }
+        )
+    return f"""## Significancia estadística: o significativo, o la referencia
+
+Cada candidato elegido por la validación se contrasta con su referencia ingenua (Diebold-Mariano con corrección HLN y
+varianza HAC sobre el error de cada origen; Mann-Whitney, equivalente a AUC > 0,5, en los clasificadores). Nivel: 5 %.
+**Si no es significativo, el mapa usa la referencia**: un modelo que no demuestra mejorar a la regla simple no se pone.
+Cuando el mejor candidato ya es la referencia (precio de la luz y gas: «último valor»), no hay contraste. Validación a
+1 año: 48 orígenes. Detalle en [la metodología](../metodologia/03_Flujo_de_trabajo.md) (fase 8, paso 10).
+
+{_tabla(pd.DataFrame(filas))}
+"""
+
+
+def informe_metricas(
+    demanda: dict[str, Any], prob: dict[str, Any], fecha: str, precio: dict[str, Any] | None = None, contrastes: dict[str, Any] | None = None
+) -> str:
+    """Tabla de métricas de todos los modelos y baselines (`docs/analisis/metricas.md`), con la significancia de cada uno."""
     secciones = []
     for h, resultado in demanda["resultados"].items():
         e = resultado["elegido"]
@@ -411,6 +477,7 @@ Validación cruzada estratificada repetida (5 × 20); cada provincia se evalúa 
 
 Modelo elegido (menor log-loss): **{NOMBRES_MODELO.get(prob['elegido'], prob['elegido'])}**.
 
+{_seccion_significancia(contrastes or {})}
 {_seccion_precio(precio) if precio else ""}
 """
 
@@ -841,7 +908,7 @@ def _seccion_empresas(empresas: dict[str, Any], figura: str) -> str:
 
 Indicador con datos reales: **sociedades mercantiles constituidas** cada mes en cada provincia (INE, Estadística de
 Sociedades Mercantiles, tabla 6295, desde 2008; dato nuevo, último mes {r['hasta']}). Se prevén los 12 meses siguientes con el
-mismo protocolo que el resto (24 orígenes de validación, test de un año, combinación salvo mejora clara) y los mismos
+mismo protocolo que el resto (48 orígenes de validación, test de un año, combinación salvo mejora clara) y los mismos
 candidatos que la generación renovable en MWh. Para comparar provincias se expresa **por cada 10.000 habitantes**. Es un
 indicador de dinamismo empresarial (recomendación, no viene de clase): no mide qué empresas llegan por el CPD. Código:
 `src/cpd/modelos/empresas.py`.
@@ -1213,7 +1280,7 @@ evaluaciones; este informe es el que alimenta el mapa.
 
 ## Cómo se ha buscado el menor error
 
-1. **Backtesting a 1 año con 24 orígenes** (dos años). En cada origen, cada modelo se entrena solo con lo que se sabía
+1. **Backtesting a 1 año con 48 orígenes** (cuatro años; eran 24 hasta el 01/12/2026). En cada origen, cada modelo se entrena solo con lo que se sabía
    entonces y prevé los 12 meses siguientes. Se compara con lo que pasó. Así el error medido es el de una previsión a
    1 año de verdad, y no el de un único periodo.
 2. **Candidatos:** baselines (mismo mes del año anterior, último mes, media de 12 meses), un modelo estadístico de
@@ -1353,7 +1420,7 @@ def ficha_precio(precio: dict[str, Any], fecha: str) -> str:
 {AVISO.format(fecha=fecha)}
 
 > Esta ficha es la primera evaluación del precio (un solo periodo de validación y sin el precio del gas). **La
-> previsión a 1 año que usa el mapa** (combinación con el gas de MIBGAS, elegida con 24 orígenes de backtesting) está
+> previsión a 1 año que usa el mapa** (combinación con el gas de MIBGAS, elegida con 48 orígenes de backtesting) está
 > en [previsiones_1_anio.md](../analisis/previsiones_1_anio.md).
 
 ## Datos
@@ -1477,7 +1544,7 @@ def ficha_demanda(demanda: dict[str, Any], fecha: str) -> str:
 {AVISO.format(fecha=fecha)}
 
 > Esta ficha evalúa la demanda a 1 y a 12 meses vista con un único periodo de test. **La previsión a 1 año que usa el
-> mapa** (combinación de modelos elegida con 24 orígenes de backtesting) está en
+> mapa** (combinación de modelos elegida con 48 orígenes de backtesting) está en
 > [previsiones_1_anio.md](../analisis/previsiones_1_anio.md).
 
 ## Datos
