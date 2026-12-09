@@ -8,7 +8,9 @@ actualizado: 2026-12-09
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
 
-## Idioma, daltonismo y presentación en inglés (09/12/2026, rama `feature/web-explicativa`, sin commit)
+## Idioma, daltonismo y presentación en inglés (09/12/2026, PR #16 fusionada en `main`)
+
+- **Git:** cuatro commits en `feature/web-explicativa` (modelos `ab34375`, web `b7de59f`, documentación `7357d33` y controles `bec0eaf`), PR #16 con la CI en verde (frontend y python) y fusionada en `main` el 09/12/2026 (`1e6d8ef`).
 
 - **Selector de idioma (I92):** botones ES | EN en la cabecera. Toda la web (mapa, ficha, Modelos, Datos, glosario y avisos) cambia al inglés sin recargar; los textos que vienen de los JSON se traducen con diccionarios (`frontend/src/i18n/datos-*.ts`); los números y los meses siguen el idioma. Los nombres propios (provincias, fuentes) no se traducen.
 - **Selector de colores (I90):** cuatro opciones en lugar del botón: normal, rojo-verde, azul-amarillo y un solo tono. Las dos nuevas se buscaron y validaron con el validador de paletas para daltonismo.
