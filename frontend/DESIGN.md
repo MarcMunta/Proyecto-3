@@ -171,7 +171,7 @@ Ambas se cargan desde `@fontsource-variable` (martian-mono y archivo, variante `
 
 **Escena de escritorio:** la aplicación ocupa `100dvh`. Arriba, la cabecera a todo el ancho; debajo, una escena de dos columnas: el mapa en `minmax(0, 1.75fr)` y el panel de detalle en `minmax(23rem, 1fr)` (≈ 64 / 36). El mapa llena su columna (`position: absolute; inset: 0` dentro de un marco con margen de 0,75 rem a la izquierda y abajo). El panel hace su propio scroll; el mapa no.
 
-**Cabecera:** rejilla con hairline inferior. Desde 1.441 px, una fila: marca (sigla «CPD» y título, enlace al mapa), las secciones «Mapa · Modelos · Datos» como control segmentado (pista `superficie`, la activa en `texto` con texto `suelo`, `aria-current="page"`) y, a la derecha, «Luz nacional» en directo, la píldora «Panel AAAA-MM» con su número de avisos (se despliega en una caja `superficie` con la sombra del tooltip) y «Daltónico». Entre 901 y 1.440 px, las secciones bajan a una segunda fila. En 900 px o menos, tres filas: marca, secciones a todo el ancho y los datos en directo. Padding 0,65 rem / 1,25 rem.
+**Cabecera:** rejilla con hairline inferior. Desde 1.441 px, una fila: marca (sigla «CPD» y título, enlace al mapa), las secciones «Mapa · Modelos · Datos» como control segmentado (pista `superficie`, la activa en `texto` con texto `suelo`, `aria-current="page"`) y, a la derecha, «Luz nacional» en directo, la píldora «Panel AAAA-MM» con su número de avisos (se despliega en una caja `superficie` con la sombra del tooltip), el idioma (ES | EN) y la lista de colores para daltonismo. Entre 901 y 1.440 px, las secciones bajan a una segunda fila. En 900 px o menos, tres filas: marca, secciones a todo el ancho y los datos en directo. Padding 0,65 rem / 1,25 rem.
 
 **Panel:** padding 1,75 rem (1,75 rem arriba, 1,25 rem abajo). Entre bloques de la ficha y entre secciones del ranking hay 1,6 rem; dentro de un bloque, 0,85 rem.
 
@@ -275,7 +275,7 @@ Cada componente se lee como una pieza del mapa o de la ficha, sin fondo decorati
 ### Ranking por clase (`.ranking`)
 - **Cabecera:** título 1,6 rem 700, subtítulo 0,9 rem `texto-2` (predicción con su hora, o «Demostración con datos sintéticos · N de M provincias»).
 - **Reparto:** barra de 0,7 rem de alto, radio 3 px, con tramos proporcionales al número de provincias de cada clase en su color; el tramo «sin datos» va rayado. Bajo ella, la leyenda del reparto con icono, cifra en mono y nombre.
-- **Buscador:** sin fondo; solo una línea inferior de 1 px en `linea` que pasa a `texto-2` al enfocarse; marcador en `texto-3`.
+- **Buscador:** el campo común de búsqueda (ver «Controles»).
 - **Grupos:** un grupo por clase en el orden alta, media, baja, no rentable. Encabezado 0,95 rem 650 con icono de 15 px, nombre y cuenta en Martian Mono a la derecha (`texto-3`). Dentro, provincias ordenadas por VAN.
 - **Sin datos:** un bloque colapsado («Sin datos todavía», con muestra rayada y cuenta), que se abre al buscar.
 
@@ -323,6 +323,13 @@ Cada componente se lee como una pieza del mapa o de la ficha, sin fondo decorati
 
 ### Números que giran (`Flap`)
 - Cifras sin casillas ni fondos: cada carácter va en un hueco con `overflow: hidden` y la cifra nueva entra desde arriba. Es el único gesto de movimiento del dato.
+
+### Controles: buscador y lista desplegable (`Controles.tsx`, 09/12/2026)
+- **Buscador** (`Buscador`): campo tonal de 2,5 rem de alto, fondo `superficie`, borde de 1 px `linea` y radio 6 px. Lupa dibujada en SVG (trazo 1,5) en `texto-3`, texto en `texto`, marcador en `texto-3` (contraste ≥ 4,5:1 sobre `superficie`). Hover: borde `texto-3`. Foco: fondo `suelo` y anillo de 2 px en `texto` (borde más sombra interior), sin desplazamiento. Con texto, un botón redondo de borrar (cruz SVG) a la derecha; Esc también borra. Se oculta el botón nativo de borrar de los campos de búsqueda. Se usa en el ranking, en Modelos y en Datos.
+- **Lista desplegable** (`Desplegable`): sustituye al `<select>` nativo, que en Windows abre una lista del sistema con otra letra y otros colores. El botón es una píldora de 2,5 rem (2,35 rem y sin relleno en la cabecera, como «Panel AAAA-MM») con el valor en Archivo 650 y un chevrón que gira al abrir. La lista abierta es una caja `superficie` con borde `linea`, radio 10 px y la sombra del tooltip, que entra en 160 ms (opacidad y 4 px); sin animación con movimiento reducido. Opciones de 2,5 rem: la activa (teclado o puntero) con fondo `linea`, la elegida en `texto` 650 con una marca SVG; una segunda línea opcional en 0,8 rem `texto-3`. Si no cabe por un lado se alinea con el otro borde del botón; si no cabe debajo se abre hacia arriba y, si tampoco cabe entera, ajusta su alto al sitio visible.
+- **Teclado y lectores** (patrón combobox de WAI-ARIA): ↓ ↑ Intro y Espacio abren; ↓ ↑ Inicio Fin y Re/Av Pág mueven; Intro o Espacio eligen; Esc cierra y devuelve el foco; teclear salta a la opción que empieza por esas letras (sin tildes). Con `buscar`, la lista lleva un campo de filtro sin tildes (las 52 provincias de Modelos).
+- **Colores para daltonismo:** cada opción enseña sus cuatro colores de clase, de alta a no rentable, en una muestra de 1,35 × 0,75 rem con 1 px entre tramos. Es la única excepción a la regla del color de clase fuera de la clase: la muestra es la paleta misma.
+- **Tipo de CPD:** grupo de radio con un solo punto de tabulación; las flechas pasan al tipo siguiente o anterior y lo eligen.
 
 ### Buscador, avisos y errores
 - **Aviso** (`.aviso-vivo`): 0,86 rem `texto-2`; el botón «Reintentar» es una píldora de `superficie`.

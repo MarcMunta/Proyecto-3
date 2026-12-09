@@ -3,6 +3,7 @@ import type { ProvinciaMeta } from "../data/types";
 import { rangoVanClasificadas, type ClaseRentabilidad, type Prediccion, type ProvinciaPrediccion } from "../data/prediccion";
 import { diaHora, millones, normalizar, num, pct } from "../format";
 import { t, td } from "../i18n";
+import { Buscador } from "./Controles";
 import { COLOR_CLASE, nombreClaseDe, ORDEN_CLASE } from "../model/colores";
 import { IconoClase } from "./IconoClase";
 import { conGlosario } from "./Glosario";
@@ -201,10 +202,7 @@ export function Ranking({ meta, prediccion, onProvincia, onResaltar, onTipo }: P
             {t("Verificación territorial", "Territorial verification")} · {pendientes} {t("pendientes", "pending")} · {descartes} {t("descartes técnicos", "technical rejections")}
           </p>
         )}
-        <label className="buscador">
-          <span className="sr-only">{t("Buscar provincia", "Search province")}</span>
-          <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={t("Buscar provincia", "Search province")} autoComplete="off" spellCheck={false} />
-        </label>
+        <Buscador texto={t("Buscar provincia", "Search province")} valor={busca} onCambio={setBusca} />
       </header>
 
       {hayVan && (

@@ -13,7 +13,8 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 - **Selector de idioma (I92):** botones ES | EN en la cabecera. Toda la web (mapa, ficha, Modelos, Datos, glosario y avisos) cambia al inglés sin recargar; los textos que vienen de los JSON se traducen con diccionarios (`frontend/src/i18n/datos-*.ts`); los números y los meses siguen el idioma. Los nombres propios (provincias, fuentes) no se traducen.
 - **Selector de colores (I90):** cuatro opciones en lugar del botón: normal, rojo-verde, azul-amarillo y un solo tono. Las dos nuevas se buscaron y validaron con el validador de paletas para daltonismo.
 - **Presentación (I93):** deck sencillo de 11 diapositivas en inglés (artefacto privado: https://claude.ai/artifact/VzfCsBWfPQGXiSGkXfvHBU; falta poner los nombres del equipo en la portada), sin capturas del mapa (la web se enseña en directo). Cuatro figuras isométricas hechas con la skill anatomy, todas con cifras de los datos publicados: idoneidad (viga), VAN (balanza), entrenamiento y elección de un modelo (banco con tramos de entrenamiento, validación y prueba sellada) y el banco de backtesting.
-- **Tests:** 63 del frontend (6 nuevos de idioma y paletas), build correcto.
+- **Controles (I94):** listas desplegables propias en lugar del `<select>` nativo (colores con la muestra de cada paleta; provincia de Modelos con filtro sin tildes), buscadores con lupa y botón de borrar, y flechas de teclado en el tipo de CPD (`components/Controles.tsx`).
+- **Tests:** 73 del frontend (6 de idioma y paletas, 10 de teclado y filtro de las listas), build correcto.
 
 ## Web explicativa: Modelos y Datos a pantalla completa y cálculos dibujados (01/12/2026, rama `feature/web-explicativa`)
 

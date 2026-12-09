@@ -6,6 +6,7 @@ import { normalizar, num } from "../format";
 import { idiomaActivo, t, td } from "../i18n";
 import { tipoActivo } from "./FichasModelos";
 import { ETIQUETA_USO, factoresDecision, familiaFuente, fuentesConPapel, pctPeso, RankingFuentes, type FuenteDatos } from "./Importancia";
+import { Buscador } from "./Controles";
 import { Comparativa, Flecha } from "./Piezas";
 import { SelectorTipo } from "./TipoCpd";
 import { conGlosario } from "./Glosario";
@@ -307,11 +308,8 @@ export function CatalogoDatos({ datos, cargando, zona, volver, prediccion, previ
       <section className="seccion" aria-labelledby="datos-fuentes">
         <div className="seccion-cab">
           <h3 id="datos-fuentes" className="seccion-titulo">{t("Cada fuente, por dentro", "Each source, inside")} <span className="h-nota">{t("qué aporta, qué trae y cómo se descarga", "what it contributes, what it brings and how it is downloaded")}</span></h3>
-          <label className="buscador modelos-buscador">
-            <span className="sr-only">{t("Buscar fuente", "Search source")}</span>
-            <input type="search" placeholder={t("Buscar fuente o dominio", "Search source or domain")} value={busqueda}
-              onChange={(evento) => setBusqueda(evento.target.value)} />
-          </label>
+          <Buscador className="modelos-buscador" texto={t("Buscar fuente o dominio", "Search source or domain")}
+            etiqueta={t("Buscar fuente", "Search source")} valor={busqueda} onCambio={setBusqueda} />
         </div>
         <div>
           <div className="modelo-columnas modelo-cabecera" aria-hidden="true">

@@ -1,7 +1,9 @@
+import { useRef, type KeyboardEvent } from "react";
 import type { Prediccion, ProvinciaPrediccion, TipoCpd } from "../data/prediccion";
 import { millones, num } from "../format";
 import { t, td } from "../i18n";
 import { NOMBRE_CLASE } from "../model/colores";
+import { moverCiclico } from "./listas";
 import { Comparativa } from "./Piezas";
 
 /** Nombre legible de cada bloque del score (claves de pesos en settings.yaml). */
@@ -20,12 +22,23 @@ export const NOMBRE_BLOQUE: Record<string, string> = {
 export function SelectorTipo({ tipos, activo, onTipo, compacto = false }: {
   tipos: TipoCpd[]; activo: string | null | undefined; onTipo: (tipo: string) => void; compacto?: boolean;
 }) {
+  const botones = useRef<(HTMLButtonElement | null)[]>([]);
+  const indice = tipos.findIndex((x) => x.id === activo);
+  /** Flechas: pasan al tipo siguiente o anterior (dando la vuelta) y lo eligen, como un grupo de radio nativo. */
+  const tecla = (e: KeyboardEvent<HTMLDivElement>) => {
+    const nuevo = moverCiclico(indice, tipos.length, e.key);
+    if (nuevo == null) return;
+    e.preventDefault();
+    onTipo(tipos[nuevo]!.id);
+    botones.current[nuevo]?.focus();
+  };
   return (
     <div className={`tipo-cpd${compacto ? " tipo-cpd-compacto" : ""}`} role="radiogroup" aria-label={t("Tipo de CPD", "Data-centre type")}>
       <span className="tipo-cpd-et">{t("Tipo de CPD", "Data-centre type")}</span>
-      <div className="tipo-cpd-botones">
-        {tipos.map((x) => (
-          <button key={x.id} type="button" role="radio" aria-checked={x.id === activo}
+      <div className="tipo-cpd-botones" onKeyDown={tecla}>
+        {tipos.map((x, i) => (
+          <button key={x.id} ref={(el) => { botones.current[i] = el; }} type="button" role="radio" aria-checked={x.id === activo}
+            tabIndex={i === Math.max(indice, 0) ? 0 : -1}
             className={x.id === activo ? "activo" : undefined} onClick={() => onTipo(x.id)}>
             {td(x.nombre)}
             {x.potencia_ti_mw != null && <small>{num(x.potencia_ti_mw)} MW</small>}

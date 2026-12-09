@@ -5,7 +5,8 @@ import { punteroObsoleto } from "../data/publicacion";
 import type { EstadoPublicacion } from "../data/useDatos";
 import { num } from "../format";
 import { IDIOMAS, t, td, type Idioma } from "../i18n";
-import { OPCIONES_PALETA, type Paleta } from "../model/colores";
+import { OPCIONES_PALETA, PALETAS, type Paleta } from "../model/colores";
+import { Desplegable } from "./Controles";
 import { Flap } from "./Flap";
 import { Vivo } from "./Piezas";
 
@@ -54,17 +55,22 @@ function SelectorIdioma({ idioma, onIdioma }: { idioma: Idioma; onIdioma: (i: Id
   );
 }
 
-/** Visión del color: lista con la paleta normal y tres pensadas para daltonismo. La muestra enseña los cuatro colores. */
-function SelectorPaleta({ paleta, onPaleta }: { paleta: Paleta; onPaleta: (p: Paleta) => void }) {
-  const actual = OPCIONES_PALETA.find((o) => o.id === paleta) ?? OPCIONES_PALETA[0]!;
+/** Los cuatro colores de clase de una paleta, de alta a no rentable, para verla antes de elegirla. */
+function MuestraPaleta({ paleta }: { paleta: Paleta }) {
+  const c = PALETAS[paleta];
   return (
-    <label className="boton-paleta selector-paleta" title={actual.detalle()}>
-      <span className="boton-paleta-muestra" aria-hidden="true" />
-      <span className="sr-only">{t("Colores para daltonismo", "Colour-blind colours")}</span>
-      <select value={paleta} onChange={(e) => onPaleta(e.currentTarget.value as Paleta)}>
-        {OPCIONES_PALETA.map((o) => <option key={o.id} value={o.id}>{o.nombre()}</option>)}
-      </select>
-    </label>
+    <span className="muestra-paleta" aria-hidden="true">
+      {[c.alta, c.media, c.baja, c.no_rentable].map((color, i) => <i key={i} style={{ background: color }} />)}
+    </span>
+  );
+}
+
+/** Visión del color: lista con la paleta normal y tres pensadas para daltonismo; cada opción enseña sus cuatro colores. */
+function SelectorPaleta({ paleta, onPaleta }: { paleta: Paleta; onPaleta: (p: Paleta) => void }) {
+  return (
+    <Desplegable className="selector-paleta" alinear="fin" etiqueta={t("Colores para daltonismo", "Colour-blind colours")}
+      valor={paleta} onCambio={(id) => onPaleta(id as Paleta)}
+      opciones={OPCIONES_PALETA.map((o) => ({ id: o.id, etiqueta: o.nombre(), detalle: o.detalle(), muestra: <MuestraPaleta paleta={o.id} /> }))} />
   );
 }
 

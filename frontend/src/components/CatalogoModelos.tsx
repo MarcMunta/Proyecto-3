@@ -9,6 +9,7 @@ import { etiquetaCpd, EvaluacionesModelos, legible } from "./EvaluacionesModelos
 import { contarFuentes, ImportanciaModelos, ListaFichas, peorAcierto, tipoActivo } from "./FichasModelos";
 import { FasesCpd } from "./FasesCpd";
 import { factoresDecision, RankingFactores } from "./Importancia";
+import { Buscador, Desplegable } from "./Controles";
 import { Flecha } from "./Piezas";
 import { SelectorTipo } from "./TipoCpd";
 
@@ -49,12 +50,9 @@ function SelectorProvincia({ provincias, valor, onCambio }: {
   provincias: ProvinciaPrediccion[]; valor: string; onCambio: (codigo: string) => void;
 }) {
   return (
-    <label className="selector-provincia">
-      <span>{t("Provincia", "Province")}</span>
-      <select value={valor} onChange={(e) => onCambio(e.target.value)}>
-        {provincias.map((p) => <option key={p.codigo} value={p.codigo}>{p.nombre}</option>)}
-      </select>
-    </label>
+    <Desplegable className="selector-provincia" etiqueta={t("Provincia", "Province")} etiquetaVisible
+      buscar={t("Buscar provincia", "Search province")} valor={valor} onCambio={onCambio}
+      opciones={provincias.map((p) => ({ id: p.codigo, etiqueta: p.nombre }))} />
   );
 }
 
@@ -176,11 +174,7 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, codig
             </h3>
             <div className="seccion-controles">
               {hayFichas && selector}
-              <label className="buscador modelos-buscador">
-                <span className="sr-only">{t("Buscar modelo", "Search model")}</span>
-                <input type="search" placeholder={t("Buscar modelo", "Search model")} value={busqueda}
-                  onChange={(evento) => setBusqueda(evento.target.value)} />
-              </label>
+              <Buscador className="modelos-buscador" texto={t("Buscar modelo", "Search model")} valor={busqueda} onCambio={setBusqueda} />
             </div>
           </div>
           {visibles === 0 ? <p role="status">{t(`Ningún modelo coincide con «${busqueda}».`, `No model matches “${busqueda}”.`)}</p> : hayFichas ? (
