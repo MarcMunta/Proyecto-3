@@ -1,0 +1,354 @@
+{
+ "elegido": "ets",
+ "candidato": "ets",
+ "referencia": "estacional",
+ "contraste": {
+  "prueba": "Diebold-Mariano (HLN)",
+  "referencia": "estacional",
+  "particion": "validacion",
+  "n": 48,
+  "horizonte": 12,
+  "estadistico": 3.169,
+  "p_valor": 0.0013,
+  "mejora_pct": 21.4,
+  "significativo": true
+ },
+ "origenes": [
+  {
+   "origen": "2020-07",
+   "wape_modelo": 5.285,
+   "wape_referencia": 5.587,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2020-08",
+   "wape_modelo": 3.979,
+   "wape_referencia": 5.459,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2020-09",
+   "wape_modelo": 3.803,
+   "wape_referencia": 5.323,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2020-10",
+   "wape_modelo": 3.135,
+   "wape_referencia": 5.318,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2020-11",
+   "wape_modelo": 3.121,
+   "wape_referencia": 5.089,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2020-12",
+   "wape_modelo": 2.673,
+   "wape_referencia": 5.115,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2021-01",
+   "wape_modelo": 3.46,
+   "wape_referencia": 5.446,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2021-02",
+   "wape_modelo": 2.826,
+   "wape_referencia": 5.402,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2021-03",
+   "wape_modelo": 2.754,
+   "wape_referencia": 5.419,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2021-04",
+   "wape_modelo": 3.183,
+   "wape_referencia": 4.552,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2021-05",
+   "wape_modelo": 3.349,
+   "wape_referencia": 4.081,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2021-06",
+   "wape_modelo": 3.287,
+   "wape_referencia": 3.968,
+   "dm": null,
+   "p": null
+  },
+  {
+   "origen": "2021-07",
+   "wape_modelo": 3.643,
+   "wape_referencia": 4.136,
+   "dm": 0.947,
+   "p": 0.1811
+  },
+  {
+   "origen": "2021-08",
+   "wape_modelo": 3.844,
+   "wape_referencia": 4.389,
+   "dm": 1.229,
+   "p": 0.1204
+  },
+  {
+   "origen": "2021-09",
+   "wape_modelo": 3.664,
+   "wape_referencia": 4.532,
+   "dm": 1.476,
+   "p": 0.0811
+  },
+  {
+   "origen": "2021-10",
+   "wape_modelo": 4.256,
+   "wape_referencia": 4.604,
+   "dm": 1.468,
+   "p": 0.0813
+  },
+  {
+   "origen": "2021-11",
+   "wape_modelo": 4.395,
+   "wape_referencia": 5.195,
+   "dm": 1.589,
+   "p": 0.0658
+  },
+  {
+   "origen": "2021-12",
+   "wape_modelo": 4.89,
+   "wape_referencia": 5.661,
+   "dm": 1.682,
+   "p": 0.0555
+  },
+  {
+   "origen": "2022-01",
+   "wape_modelo": 4.298,
+   "wape_referencia": 5.416,
+   "dm": 1.869,
+   "p": 0.039
+  },
+  {
+   "origen": "2022-02",
+   "wape_modelo": 4.075,
+   "wape_referencia": 5.395,
+   "dm": 2.116,
+   "p": 0.0239
+  },
+  {
+   "origen": "2022-03",
+   "wape_modelo": 3.691,
+   "wape_referencia": 5.416,
+   "dm": 2.486,
+   "p": 0.0109
+  },
+  {
+   "origen": "2022-04",
+   "wape_modelo": 4.291,
+   "wape_referencia": 5.745,
+   "dm": 2.773,
+   "p": 0.0057
+  },
+  {
+   "origen": "2022-05",
+   "wape_modelo": 4.785,
+   "wape_referencia": 5.866,
+   "dm": 2.965,
+   "p": 0.0036
+  },
+  {
+   "origen": "2022-06",
+   "wape_modelo": 5.619,
+   "wape_referencia": 5.966,
+   "dm": 2.961,
+   "p": 0.0035
+  },
+  {
+   "origen": "2022-07",
+   "wape_modelo": 5.299,
+   "wape_referencia": 5.822,
+   "dm": 2.98,
+   "p": 0.0033
+  },
+  {
+   "origen": "2022-08",
+   "wape_modelo": 4.811,
+   "wape_referencia": 5.587,
+   "dm": 3.059,
+   "p": 0.0026
+  },
+  {
+   "origen": "2022-09",
+   "wape_modelo": 4.357,
+   "wape_referencia": 5.498,
+   "dm": 3.233,
+   "p": 0.0017
+  },
+  {
+   "origen": "2022-10",
+   "wape_modelo": 3.39,
+   "wape_referencia": 5.421,
+   "dm": 3.611,
+   "p": 0.0006
+  },
+  {
+   "origen": "2022-11",
+   "wape_modelo": 3.57,
+   "wape_referencia": 4.913,
+   "dm": 3.838,
+   "p": 0.0003
+  },
+  {
+   "origen": "2022-12",
+   "wape_modelo": 3.914,
+   "wape_referencia": 4.635,
+   "dm": 3.949,
+   "p": 0.0002
+  },
+  {
+   "origen": "2023-01",
+   "wape_modelo": 3.185,
+   "wape_referencia": 4.478,
+   "dm": 4.167,
+   "p": 0.0001
+  },
+  {
+   "origen": "2023-02",
+   "wape_modelo": 2.566,
+   "wape_referencia": 4.418,
+   "dm": 4.473,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-03",
+   "wape_modelo": 2.54,
+   "wape_referencia": 4.176,
+   "dm": 4.724,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-04",
+   "wape_modelo": 3.227,
+   "wape_referencia": 4.0,
+   "dm": 4.896,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-05",
+   "wape_modelo": 2.965,
+   "wape_referencia": 3.766,
+   "dm": 5.048,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-06",
+   "wape_modelo": 2.936,
+   "wape_referencia": 3.511,
+   "dm": 5.128,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-07",
+   "wape_modelo": 2.886,
+   "wape_referencia": 3.297,
+   "dm": 5.11,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-08",
+   "wape_modelo": 3.093,
+   "wape_referencia": 3.325,
+   "dm": 4.965,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-09",
+   "wape_modelo": 2.814,
+   "wape_referencia": 3.299,
+   "dm": 4.874,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-10",
+   "wape_modelo": 2.817,
+   "wape_referencia": 3.169,
+   "dm": 4.714,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-11",
+   "wape_modelo": 2.685,
+   "wape_referencia": 2.955,
+   "dm": 4.522,
+   "p": 0.0
+  },
+  {
+   "origen": "2023-12",
+   "wape_modelo": 2.698,
+   "wape_referencia": 2.688,
+   "dm": 4.234,
+   "p": 0.0001
+  },
+  {
+   "origen": "2024-01",
+   "wape_modelo": 2.832,
+   "wape_referencia": 2.8,
+   "dm": 3.963,
+   "p": 0.0001
+  },
+  {
+   "origen": "2024-02",
+   "wape_modelo": 2.586,
+   "wape_referencia": 2.736,
+   "dm": 3.783,
+   "p": 0.0002
+  },
+  {
+   "origen": "2024-03",
+   "wape_modelo": 3.033,
+   "wape_referencia": 3.078,
+   "dm": 3.598,
+   "p": 0.0004
+  },
+  {
+   "origen": "2024-04",
+   "wape_modelo": 2.909,
+   "wape_referencia": 2.918,
+   "dm": 3.431,
+   "p": 0.0006
+  },
+  {
+   "origen": "2024-05",
+   "wape_modelo": 2.707,
+   "wape_referencia": 2.939,
+   "dm": 3.343,
+   "p": 0.0008
+  },
+  {
+   "origen": "2024-06",
+   "wape_modelo": 3.743,
+   "wape_referencia": 3.523,
+   "dm": 3.169,
+   "p": 0.0013
+  }
+ ]
+}
