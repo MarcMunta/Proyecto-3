@@ -171,7 +171,7 @@ Ambas se cargan desde `@fontsource-variable` (martian-mono y archivo, variante `
 
 **Escena de escritorio:** la aplicación ocupa `100dvh`. Arriba, la cabecera a todo el ancho; debajo, una escena de dos columnas: el mapa en `minmax(0, 1.75fr)` y el panel de detalle en `minmax(23rem, 1fr)` (≈ 64 / 36). El mapa llena su columna (`position: absolute; inset: 0` dentro de un marco con margen de 0,75 rem a la izquierda y abajo). El panel hace su propio scroll; el mapa no.
 
-**Cabecera:** una línea flexible con la marca (sigla «CPD» y título), la luz nacional en directo a la derecha y, solo con datos de demostración, el sello. Padding 0,8 rem / 1,25 rem.
+**Cabecera:** rejilla con hairline inferior. Desde 1.441 px, una fila: marca (sigla «CPD» y título, enlace al mapa), las secciones «Mapa · Modelos · Datos» como control segmentado (pista `superficie`, la activa en `texto` con texto `suelo`, `aria-current="page"`) y, a la derecha, «Luz nacional» en directo, la píldora «Panel AAAA-MM» con su número de avisos (se despliega en una caja `superficie` con la sombra del tooltip) y «Daltónico». Entre 901 y 1.440 px, las secciones bajan a una segunda fila. En 900 px o menos, tres filas: marca, secciones a todo el ancho y los datos en directo. Padding 0,65 rem / 1,25 rem.
 
 **Panel:** padding 1,75 rem (1,75 rem arriba, 1,25 rem abajo). Entre bloques de la ficha y entre secciones del ranking hay 1,6 rem; dentro de un bloque, 0,85 rem.
 
@@ -186,6 +186,30 @@ Ambas se cargan desde `@fontsource-variable` (martian-mono y archivo, variante `
 **The Phone Goes To The Map Rule.** En pantallas de 900 px o menos, elegir una provincia sube la vista al mapa, porque el zoom es la respuesta y el panel queda debajo.
 
 **The Fluid Type Rule.** El texto escala con la raíz fluida; no se fijan píxeles para texto. Las dimensiones fijas son iconos de clase (13–34 px), puntos del mapa, la muestra de rayado, la barra de 6 px y los marcadores de los municipios.
+
+### Páginas completas: Modelos y Datos
+
+`#/modelos` y `#/datos` no llevan mapa: `main.pagina` ocupa todo el ancho bajo la cabecera, con contenido de 90 rem como máximo. Cabecera de página: volver (píldora), título de 1,9 a 2,7 rem y, en Modelos, el selector de tipo a la derecha. Las secciones van en `rejilla-2` (dos columnas con 2,75 rem / 3,25 rem de hueco; una columna desde 1.100 px). Los diagramas de pasos (`.flujo`) son tarjetas tonales de `superficie` sin borde, unidas por un chevrón en `texto-3`; desde 1.240 px pasan a columna con el chevrón hacia abajo.
+
+**Ranking de importancia** (`Importancia.tsx`, clases `.importa*`; no reutilizar `.ranking*`, que es el ranking del panel del mapa): es lo primero de Modelos y de Datos, dentro de una `seccion-clave` (tarjeta de `superficie` con borde de `linea`). Cada fila lleva un número en un círculo, el nombre, la frase del porqué en `texto-3` y una barra de 8 px en tinta: `texto` para las tres primeras y `texto-3` para el resto. No usa colores de clase. Las cifras van en Martian Mono. A igual peso, va primero la pieza que más separa a las provincias.
+
+**Ficha de un modelo** (`FichasModelos.tsx`, `GraficosModelo.tsx`): la cadena de lo hecho son tarjetas de `superficie` unidas por chevrón, igual que `.flujo`. Debajo, los gráficos en una rejilla adaptable:
+- la serie real y prevista con `GraficoPrevision`;
+- o una fila de puntos por provincia: gris al 60 %, la elegida en `--serie-real`, y máximo 32 rem para que el texto no crezca (la curva VAN-precio, igual: máximo 30 rem);
+- y los candidatos con la anatomía de «Cuánto acierta»: el eje empieza 5 puntos por debajo del peor candidato o del 85 %; el elegido va en tinta con su etiqueta y el resto al 50 %.
+
+El texto largo queda en `.ficha-mas` (desplegable con chevrón).
+
+**Significancia y regresión** (`EstadisticaModelo.tsx`, `.ficha-estadistica`): tarjetas de `superficie` con borde de `linea`.
+- Contraste: veredicto en tinta (`texto` si es significativo, `texto-2` si no), p-valor en Martian Mono y una pista de 10 px en escala logarítmica de 0,0001 a 1. La zona significativa (p < 0,05) va en tinta al 20 %, el umbral es una raya de `texto-2` y el p-valor un punto en `--serie-real`.
+- Regresión: nube de provincias en gris al 55 %, la provincia elegida en `--serie-real` y la recta de 2 px en `texto`. Como `.curva-van`, el SVG mide como mucho 30 rem para que el texto del eje no crezca. Debajo, la tabla «Ver los datos» (`gp-datos`).
+- Sin colores de clase: aquí no se habla de la clase del mapa.
+
+**Fases del CPD** (`FasesCpd.tsx`, `.fases-*`): rejilla de años (columnas; los años iguales seguidos se juntan) por factores (filas), con la cabecera de fase (obra, arranque, operación) marcada con una raya superior de `texto-3`, `texto-2` y `texto`. El flujo es una barra a dos lados (positivo en `--serie-real` hacia arriba, negativo en `texto-3` hacia abajo). Una celda significativa se rellena de tinta con la opacidad del R² (texto `suelo`, o `texto` si el relleno es débil); si no es significativa, «·»; si el factor no varía ese año, «—» con borde discontinuo. La columna de nombres es fija al desplazar en el móvil.
+
+**Panel: inversión y retorno** (`Ranking.tsx`, `.inversion-pasos`): cuatro cifras unidas por chevrón (construirlo, operarlo, se recupera, deja en 20 años), de la peor a la mejor provincia. La lista es una rejilla de 4 columnas (provincia, años, M€ que deja, VAN), con la cabecera en `texto-3`.
+
+**Gráficos de cálculo** (`Calculos.tsx`): `--serie-real` (azul) es el dato o el dinero que entra; `texto-3` (gris) el dinero que sale; `texto` (tinta) el resultado; `--serie-prev` (rosa) lo previsto, como en las series. Los colores de clase solo aparecen en los iconos de umbral y en el reparto de clases. Cada gráfico lleva su cifra escrita al lado, y el rayado sigue significando «sin dato».
 
 ### Vistas: nacional y provincia
 

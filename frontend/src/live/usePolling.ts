@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { td } from "../i18n";
 
 export interface EnVivo<T> {
   datos: T | null;
@@ -59,5 +60,6 @@ export function usePolling<T>(pedir: (signal: AbortSignal) => Promise<T>, cadaMs
     };
   }, [activo, ejecutar, cadaMs]);
 
-  return { ...estado, reintentar: ejecutar };
+  // El error se guarda en español (como llega) y se traduce al devolverlo, así cambia de idioma sin volver a pedir.
+  return { ...estado, error: estado.error ? td(estado.error) : null, reintentar: ejecutar };
 }

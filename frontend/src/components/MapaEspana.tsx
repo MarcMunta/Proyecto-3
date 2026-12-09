@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import type { GeoContexto, GeoProvincias, Municipio } from "../data/types";
 import type { ClaseRentabilidad, Prediccion } from "../data/prediccion";
 import { millones, nombreMunicipio, num } from "../format";
+import { t } from "../i18n";
 import { C, COLOR_CLASE, NOMBRE_CLASE, colorClase } from "../model/colores";
 import { CanariasRecuadro } from "./CanariasRecuadro";
 import { IconoClase } from "./IconoClase";
@@ -76,6 +77,29 @@ function encuadreEspana(mapa: MapaML, margen: number): { limites: LngLatBoundsLi
   return { limites: PENINSULA_JUSTA, padding: { ...padding, bottom: Math.max(margen, m.height - arriba) } };
 }
 
+/** Textos de los controles del mapa (zoom y créditos) en el idioma activo. */
+function textosControles() {
+  return {
+    acercar: t("Acercar", "Zoom in"),
+    alejar: t("Alejar", "Zoom out"),
+    creditos: t("Créditos del mapa", "Map credits"),
+    limites: t("Límites © EuroGeographics · Eurostat GISCO LAU 2024", "Boundaries © EuroGeographics · Eurostat GISCO LAU 2024"),
+  };
+}
+
+/** Pone en el idioma activo los títulos de los botones de zoom y del botón de créditos (los crea MapLibre). */
+function traducirControles(mapa: MapaML) {
+  const tx = textosControles();
+  const poner = (selector: string, texto: string) => {
+    const el = mapa.getContainer().querySelector<HTMLElement>(selector);
+    el?.setAttribute("title", texto);
+    el?.setAttribute("aria-label", texto);
+  };
+  poner(".maplibregl-ctrl-zoom-in", tx.acercar);
+  poner(".maplibregl-ctrl-zoom-out", tx.alejar);
+  poner(".maplibregl-ctrl-attrib-button", tx.creditos);
+}
+
 function acotar(mapa: MapaML, zona: Zona) {
   const { encuadre, max } = LIMITES[zona];
   const ajuste = zona === "peninsula" ? encuadreEspana(mapa, 24) : { limites: encuadre, padding: 24 };
@@ -88,6 +112,11 @@ function soltar(mapa: MapaML) {
   mapa.setMaxBounds(null);
   mapa.setMinZoom(1);
 }
+/** Nombre accesible del punto de un municipio analizado (demostración). */
+function etiquetaSitio(m: Municipio, clase: ClaseRentabilidad | null): string {
+  return `${m.municipio}: ${t("idoneidad", "suitability")} ${clase ? NOMBRE_CLASE[clase].toLowerCase() : t("sin datos", "no data")}`;
+}
+
 const VACIO: FeatureCollection = { type: "FeatureCollection", features: [] };
 const BASE = import.meta.env.BASE_URL;
 
@@ -103,17 +132,21 @@ interface Props {
   reducirMovimiento: boolean;
   /** Paleta de clases activa ("normal" o "daltonico"): al cambiar, se vuelve a pintar el mapa. */
   paleta?: string;
+  /** Idioma activo ("es" o "en"): al cambiar, se vuelven a escribir los textos del mapa. */
+  idioma?: string;
   onProvincia: (codigo: string | null) => void;
   onSitio: (ine: string) => void;
 }
 
+/** Tooltip del mapa. Guarda qué se señala (no el texto) para escribirlo al pintar, en el idioma activo. */
 interface Pista {
   x: number;
   y: number;
   titulo: string;
-  linea: string;
-  clase: ClaseRentabilidad | null;
-  icono: boolean;
+  /** Superficie del municipio señalado (km²); si falta, se señala una provincia. */
+  areaKm2?: number;
+  /** Código de la provincia señalada. */
+  provincia?: string;
 }
 
 /** Rayado diagonal para «sin datos todavía» (a 2x). */
@@ -133,7 +166,7 @@ function rayado() {
 }
 
 export function MapaEspana(props: Props) {
-  const { geo, contexto, prediccion, sitios, seleccion, sitio, resaltado, reducirMovimiento, paleta } = props;
+  const { geo, contexto, prediccion, sitios, seleccion, sitio, resaltado, reducirMovimiento, paleta, idioma } = props;
   const contenedor = useRef<HTMLDivElement>(null);
   const mapaRef = useRef<MapaML | null>(null);
   const [listo, setListo] = useState(false);
@@ -144,6 +177,7 @@ export function MapaEspana(props: Props) {
   const cacheMunicipios = useRef(new Map<string, FeatureCollection>());
   const hoverRef = useRef<{ fuente: string; id: string | number } | null>(null);
   const zonaRef = useRef<Zona>("peninsula");
+  const atribucion = useRef<maplibregl.AttributionControl | null>(null);
 
   // ---------- Creación del mapa (una vez) ----------
   useEffect(() => {
@@ -162,13 +196,15 @@ export function MapaEspana(props: Props) {
       dragRotate: false,
       pitchWithRotate: false,
       renderWorldCopies: false,
-      attributionControl: { compact: true, customAttribution: "Límites © EuroGeographics · Eurostat GISCO LAU 2024" },
+      attributionControl: false,
       locale: {
-        "NavigationControl.ZoomIn": "Acercar",
-        "NavigationControl.ZoomOut": "Alejar",
-        "AttributionControl.ToggleAttribution": "Créditos del mapa",
+        "NavigationControl.ZoomIn": textosControles().acercar,
+        "NavigationControl.ZoomOut": textosControles().alejar,
+        "AttributionControl.ToggleAttribution": textosControles().creditos,
       },
     });
+    atribucion.current = new maplibregl.AttributionControl({ compact: true, customAttribution: textosControles().limites });
+    mapa.addControl(atribucion.current);
     mapa.touchZoomRotate.disableRotation();
     mapa.keyboard.disableRotation();
     mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -257,25 +293,17 @@ export function MapaEspana(props: Props) {
           x: e.point.x,
           y: e.point.y,
           titulo: nombreMunicipio(String(mun.properties.nombre)),
-          linea: `${num(Number(mun.properties.area_km2), 1)} km²`,
-          clase: null,
-          icono: false,
+          areaKm2: Number(mun.properties.area_km2),
         });
         return;
       }
       if (prov) {
         ponerHover("provincias", prov.id);
-        const codigo = String(prov.properties.codigo);
-        const d = p.prediccion.provincias.get(codigo);
         setPista({
           x: e.point.x,
           y: e.point.y,
           titulo: String(prov.properties.nombre),
-          linea: d?.clase
-            ? `Idoneidad ${NOMBRE_CLASE[d.clase].toLowerCase()}${d.van_eur != null ? ` · VAN ${millones(d.van_eur)}` : ""}`
-            : "Sin datos todavía",
-          clase: d?.clase ?? null,
-          icono: true,
+          provincia: String(prov.properties.codigo),
         });
         return;
       }
@@ -346,7 +374,7 @@ export function MapaEspana(props: Props) {
       el.type = "button";
       el.className = "sitio";
       el.dataset.provincia = m.provincia_codigo;
-      el.setAttribute("aria-label", `${m.municipio}: idoneidad ${clase ? NOMBRE_CLASE[clase].toLowerCase() : "sin datos"}`);
+      el.setAttribute("aria-label", etiquetaSitio(m, clase));
       const punto = document.createElement("span");
       punto.className = "sitio-punto";
       punto.style.background = colorClase(clase);
@@ -362,6 +390,27 @@ export function MapaEspana(props: Props) {
       marcadores.current.set(m.codigo_ine, { m: marcador, el });
     }
   }, [listo, sitios, prediccion, paleta]);
+
+  // ---------- Idioma: los textos que MapLibre y los puntos escriben al crearse se reescriben sin recrear el mapa ----------
+  useEffect(() => {
+    const mapa = mapaRef.current;
+    if (!mapa) return;
+    traducirControles(mapa);
+    // Los créditos llevan texto propio: se vuelve a añadir el control con el idioma nuevo.
+    if (atribucion.current) {
+      mapa.removeControl(atribucion.current);
+      atribucion.current = new maplibregl.AttributionControl({ compact: true, customAttribution: textosControles().limites });
+      mapa.addControl(atribucion.current);
+      traducirControles(mapa);
+    }
+  }, [idioma]);
+
+  useEffect(() => {
+    for (const m of sitios) {
+      const punto = marcadores.current.get(m.codigo_ine);
+      if (punto) punto.el.setAttribute("aria-label", etiquetaSitio(m, prediccion.clasesMunicipio.get(m.codigo_ine) ?? null));
+    }
+  }, [listo, sitios, prediccion, idioma]);
 
   // ---------- Resaltado desde la lista ----------
   useEffect(() => {
@@ -458,6 +507,14 @@ export function MapaEspana(props: Props) {
   }, [listo, contexto]);
 
   const enCanarias = seleccion === "35" || seleccion === "38";
+  // La línea del tooltip se escribe aquí, al pintar, para que cambie con el idioma sin mover el ratón.
+  const dPista = pista?.provincia != null ? prediccion.provincias.get(pista.provincia) : undefined;
+  const clasePista = dPista?.clase ?? null;
+  const lineaPista = pista?.areaKm2 != null
+    ? `${num(pista.areaKm2, 1)} km²`
+    : dPista?.clase
+      ? `${t("Idoneidad", "Suitability")} ${NOMBRE_CLASE[dPista.clase].toLowerCase()}${dPista.van_eur != null ? ` · ${t("VAN", "NPV")} ${millones(dPista.van_eur)}` : ""}`
+      : t("Sin datos todavía", "No data yet");
 
   return (
     <div className="mapa-marco">
@@ -465,21 +522,21 @@ export function MapaEspana(props: Props) {
         ref={contenedor}
         className="mapa"
         role="region"
-        aria-label="Mapa de España por provincias coloreado por rentabilidad. Para elegir con el teclado usa la lista."
+        aria-label={t("Mapa de España por provincias coloreado por rentabilidad. Para elegir con el teclado usa la lista.", "Map of Spain by province, coloured by profitability. To choose with the keyboard, use the list.")}
       />
       {pista && (
         <div className="pista" style={{ transform: `translate(${pista.x + 14}px, ${pista.y + 14}px)` }} aria-hidden="true">
           <span className="pista-titulo">{pista.titulo}</span>
           <span className="pista-linea">
-            {pista.icono && <IconoClase clase={pista.clase} tam={13} />}
-            {pista.linea}
+            {pista.provincia != null && <IconoClase clase={clasePista} tam={13} />}
+            {lineaPista}
           </span>
         </div>
       )}
       {!seleccion && <CanariasRecuadro geo={geo} prediccion={prediccion} onProvincia={props.onProvincia} />}
       {seleccion && (
         <button type="button" className="mapa-volver" onClick={() => props.onProvincia(null)}>
-          <Flecha /> {enCanarias ? "Volver a la península" : "Toda España"}
+          <Flecha /> {enCanarias ? t("Volver a la península", "Back to the mainland") : t("Toda España", "All of Spain")}
         </button>
       )}
       {!seleccion && <Leyenda prediccion={prediccion} />}

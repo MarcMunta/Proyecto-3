@@ -141,6 +141,53 @@ export interface CandidatoFicha {
   enCombinacion: boolean;
 }
 
+/**
+ * Significancia del modelo frente a una referencia ingenua (cpd.modelos.significancia): Diebold-Mariano (HLN) en las
+ * series y Mann-Whitney (AUC > 0,5) en los clasificadores. p-valor unilateral; significativo si p < 0,05.
+ */
+export interface ContrasteModelo {
+  prueba: string;
+  referencia: string;
+  particion: string | null;
+  /** Orígenes de validación (series) o casos (clasificadores). */
+  n: number | null;
+  horizonte: number | null;
+  /** DM corregido o, en los clasificadores, el AUC. */
+  estadistico: number | null;
+  pValor: number | null;
+  /** Cuánto menos yerra que la referencia (%), con los mismos puntos. */
+  mejoraPct: number | null;
+  positivos: number | null;
+  significativo: boolean;
+  /** Regla «o significativo, o la referencia»: mejor candidato de la validación y si se acabó usando la referencia. */
+  candidato: string | null;
+  usaReferencia: boolean;
+  /** Por qué no se pudo contrastar (pocos orígenes para el horizonte). */
+  motivo: string | null;
+  /** Contraste a un paso vista (1 mes), sin solapes entre orígenes: informativo, no decide. */
+  aUnPaso: { n: number | null; pValor: number | null; mejoraPct: number | null; significativo: boolean } | null;
+}
+
+export function leerContraste(v: unknown): ContrasteModelo | null {
+  if (!v || typeof v !== "object") return null;
+  const c = v as Record<string, unknown>;
+  const prueba = texto(c.prueba);
+  const referencia = texto(c.referencia);
+  if (!prueba || !referencia) return null;
+  return {
+    prueba, referencia, particion: texto(c.particion), n: numero(c.n), horizonte: numero(c.horizonte),
+    estadistico: numero(c.estadistico), pValor: numero(c.p_valor), mejoraPct: numero(c.mejora_pct),
+    positivos: numero(c.positivos), significativo: c.significativo === true,
+    candidato: texto(c.candidato), usaReferencia: c.usa_referencia === true, motivo: texto(c.motivo),
+    aUnPaso: c.a_un_paso && typeof c.a_un_paso === "object"
+      ? (() => {
+          const u = c.a_un_paso as Record<string, unknown>;
+          return { n: numero(u.n), pValor: numero(u.p_valor), mejoraPct: numero(u.mejora_pct), significativo: u.significativo === true };
+        })()
+      : null,
+  };
+}
+
 /** Ficha técnica de un modelo (cpd.modelos.fichas): pregunta, uso, datos, método, cálculo, evaluación y candidatos. */
 export interface FichaModelo {
   id: string;
@@ -158,7 +205,9 @@ export interface FichaModelo {
   calculo: string[];
   evaluacion: string;
   limitaciones: string;
-  grupos: { etiqueta: string | null; elegido: string | null; miembros: string[]; candidatos: CandidatoFicha[] }[];
+  grupos: { etiqueta: string | null; elegido: string | null; miembros: string[]; candidatos: CandidatoFicha[]; contraste: ContrasteModelo | null }[];
+  /** Significancia de las cadenas sin candidatos propios (operación, impacto). */
+  contraste: ContrasteModelo | null;
 }
 
 export interface Previsiones {
@@ -203,6 +252,44 @@ export interface Previsiones {
   fichas: FichaModelo[];
   /** Nombre legible de cada candidato (el de los informes de docs/analisis). */
   nombresModelo: Record<string, string>;
+  /** Series para el gráfico de cada modelo que no las tenía: generación renovable (MWh, por comunidad), entradas del
+   *  precio (gas €/MWh y eólica, solar e hidráulica MWh, nacionales), empresas (sociedades al mes, por provincia) y
+   *  medio plazo (temperatura anual por provincia y reserva anual por ámbito, con `mes` = «AAAA-01»). */
+  seriesModelos: {
+    generacion: Map<string, SeriePrevista & { nombre: string }>;
+    entradas: Map<string, SeriePrevista>;
+    empresas: Map<string, SeriePrevista>;
+    medioTemperatura: Map<string, SeriePrevista>;
+    medioReservas: Map<string, SeriePrevista>;
+  };
+}
+
+/** Puntos anuales ({anio}) con `mes` = «AAAA-01», para dibujarlos con el mismo gráfico que las series mensuales. */
+const aMes = (v: unknown) =>
+  Array.isArray(v) ? v.map((x) => ({ ...(x as Record<string, unknown>), mes: `${(x as Record<string, unknown>)?.anio}-01` })) : [];
+
+/** Serie de un modelo: `bloque` aporta el modelo y su acierto; `a`, la historia y la previsión. Null si no hay previsión. */
+function serieDeBloque(bloque: Record<string, unknown> | undefined, a: Record<string, unknown> | undefined, anual = false): SeriePrevista | null {
+  if (!a) return null;
+  const prevision = puntosPrevision(anual ? aMes(a.prevision) : a.prevision);
+  if (!prevision.length) return null;
+  return {
+    modelo: texto(bloque?.modelo) ?? "", miembros: miembros(bloque?.miembros),
+    errorValidacion: numero(bloque?.error_validacion ?? bloque?.mae_validacion), errorTest: numero(bloque?.error_test ?? bloque?.mae_test),
+    aciertoValidacion: numero(a.acierto_validacion ?? bloque?.acierto_validacion), aciertoTest: numero(a.acierto_test ?? bloque?.acierto_test),
+    historia: puntos(anual ? aMes(a.historia) : a.historia), prevision,
+  };
+}
+
+/** Recorre `{codigo: {historia, prevision}}` y guarda la serie de cada entrada válida. */
+function seriesPorClave(bloque: Record<string, unknown> | undefined, entradas: unknown, anual = false, clave = /^\d{2}$/): Map<string, SeriePrevista & { nombre: string }> {
+  const salida = new Map<string, SeriePrevista & { nombre: string }>();
+  if (!entradas || typeof entradas !== "object") return salida;
+  for (const [codigo, a] of Object.entries(entradas as Record<string, Record<string, unknown>>)) {
+    const serie = clave.test(codigo) ? serieDeBloque(bloque, a, anual) : null;
+    if (serie) salida.set(codigo, { ...serie, nombre: texto(a?.nombre) ?? codigo });
+  }
+  return salida;
 }
 
 /** Nombres legibles de los candidatos: solo pares texto → texto. */
@@ -245,12 +332,13 @@ export function normalizarFichas(v: unknown): FichaModelo[] {
           logLoss: numero(z.log_loss), elegido: z.elegido === true, enCombinacion: z.en_combinacion === true,
         }] : [];
       }) : [];
-      return { etiqueta: texto(y?.etiqueta), elegido: texto(y?.elegido), miembros: miembros(y?.miembros), candidatos };
+      return { etiqueta: texto(y?.etiqueta), elegido: texto(y?.elegido), miembros: miembros(y?.miembros), candidatos, contraste: leerContraste(y?.contraste) };
     }) : [];
     return [{
       id, nombre, filas: textos(x.filas), pregunta, uso, usoEtiqueta: texto(x.uso_etiqueta) ?? uso,
       usoTexto: texto(x.uso_texto) ?? "", importancia: textos(x.importancia), datos, metodo: texto(x.metodo) ?? "",
       calculo: textos(x.calculo), evaluacion: texto(x.evaluacion) ?? "", limitaciones: texto(x.limitaciones) ?? "", grupos,
+      contraste: leerContraste(x.contraste),
     }];
   });
 }
@@ -499,5 +587,12 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
     demanda10: demanda10?.prevision.length ? demanda10 : null, medioPlazo, impacto, socioeconomico, empresas, redOtorgada, control, escenarioDemanda,
     fichas: normalizarFichas((json as Record<string, unknown>).fichas_modelos),
     nombresModelo: normalizarNombres((json as Record<string, unknown>).fichas_modelos),
+    seriesModelos: {
+      generacion: seriesPorClave(raiz.cobertura_renovable, raiz.cobertura_renovable?.ccaa),
+      entradas: seriesPorClave(undefined, raiz.gas_tiempo?.modelos, false, /^[a-z_]+$/),
+      empresas: seriesPorClave(em, em?.provincias),
+      medioTemperatura: seriesPorClave(medioDatos?.temperatura as Record<string, unknown> | undefined, medioDatos?.provincias, true),
+      medioReservas: seriesPorClave(medioDatos?.reservas as Record<string, unknown> | undefined, medioDatos?.ambitos, true, /./),
+    },
   };
 }

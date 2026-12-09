@@ -32,9 +32,33 @@ describe("tipos de CPD (escala)", () => {
     expect(h.mano_obra).toEqual(base.provincias.get("28")!.mano_obra);  // la mano de obra no depende del tipo
   });
 
-  it("un tipo desconocido o vacío vuelve al tipo por defecto", () => {
+  it("un tipo desconocido o vacío vuelve al tipo por defecto, con las mismas cifras que la fila base", () => {
     expect(conTipo(base, "no-existe").tipoActivo).toBe("colocation");
-    expect(conTipo(base, null).provincias).toBe(base.provincias);
+    const sinTipo = conTipo(base, null);
+    expect(sinTipo.tipoActivo).toBe("colocation");
+    const madrid = sinTipo.provincias.get("28")!;
+    expect(madrid.van_eur).toBe(base.provincias.get("28")!.van_eur);
+    expect(madrid.clase).toBe(base.provincias.get("28")!.clase);
+  });
+
+  it("cada perfil trae el desglose del cálculo y cuadra con sus cifras", () => {
+    const madrid = conTipo(base, "colocation").provincias.get("28")!;
+    const tipo = base.tipos!.find((t) => t.id === "colocation")!;
+    // Viabilidad técnica = Σ bloque × peso (todos los bloques con dato en Madrid).
+    const tecnica = Object.entries(tipo.pesos).reduce((s, [b, p]) => s + (madrid.sub_scores![b] ?? 0) * p, 0);
+    expect(tecnica).toBeCloseTo(madrid.score!, 0);
+    // Idoneidad = peso de la demanda × demanda + resto × viabilidad técnica.
+    const idoneidad = tipo.peso_demanda! * madrid.score_demanda! + (1 - tipo.peso_demanda!) * madrid.score!;
+    expect(idoneidad).toBeCloseTo(madrid.score_idoneidad!, 0);
+    // Flujo de un año = ingresos − costes; VAN = flujo × factor de anualidad − inversión.
+    const f = madrid.finanzas!;
+    const costes = f.opex_energia_eur! + f.opex_agua_eur! + f.opex_personal_eur! + f.opex_mantenimiento_eur! + f.opex_impuestos_eur!;
+    expect(f.ingresos_alquiler_eur! + f.ingresos_energia_eur! - costes).toBeCloseTo(f.flujo_caja_anual_eur!, -1);
+    const s = base.supuestosFinancieros!;
+    const factor = (1 - (1 + s.tasa_descuento!) ** -s.vida_util_anos!) / s.tasa_descuento!;
+    expect(f.flujo_caja_anual_eur! * factor - madrid.capex_eur!).toBeCloseTo(madrid.van_eur!, -3);
+    expect(tipo.precio_venta_eur_kw_mes).toBeGreaterThan(0);
+    expect(base.bloques?.map((b) => b.id)).toContain("energia");
   });
 });
 

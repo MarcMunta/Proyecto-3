@@ -1,80 +1,74 @@
-import { useEffect, useRef, useState } from "react";
-import type { Prediccion } from "../data/prediccion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Prediccion, ProvinciaPrediccion } from "../data/prediccion";
 import type { EvaluacionModelo, Previsiones } from "../data/previsiones";
+import { ACIERTO_MINIMO } from "../data/previsiones";
 import { normalizar, num } from "../format";
-import { Barra, Flecha } from "./Piezas";
-
-const ACIERTO_MINIMO = 85;
-
-/** Acierto de cada modelo: el peor de validación y prueba, con una línea en el mínimo exigido (85 %). */
-function GraficoAcierto({ filas }: { filas: EvaluacionModelo[] }) {
-  const conDato = filas
-    .map((f) => {
-      const valores = [f.aciertoValidacion, f.aciertoTest].filter((v): v is number => v != null);
-      return { f, peor: valores.length ? Math.min(...valores) : null };
-    })
-    .filter((x): x is { f: EvaluacionModelo; peor: number } => x.peor != null)
-    .sort((a, b) => b.peor - a.peor);
-  if (!conDato.length) return null;
-  const cumplen = conDato.filter((x) => x.peor >= ACIERTO_MINIMO).length;
-  return (
-    <section className="bloque" aria-labelledby="modelos-acierto">
-      <h3 id="modelos-acierto">
-        Acierto de cada modelo <span className="h-nota">{cumplen} de {conDato.length} llegan al {ACIERTO_MINIMO} %</span>
-      </h3>
-      <div className="barras">
-        {conDato.map(({ f, peor }) => (
-          <Barra key={f.modelo} etiqueta={f.modelo} valor={peor} max={100} texto={`${num(peor, 1)} %`}
-            umbral={ACIERTO_MINIMO} etiquetaUmbral={`Mínimo ${ACIERTO_MINIMO} %`}
-            nota={f.aciertoValidacion != null && f.aciertoTest != null
-              ? `Validación ${num(f.aciertoValidacion, 1)} % · prueba ${num(f.aciertoTest, 1)} %` : undefined} />
-        ))}
-      </div>
-      <p className="dato-linea">Cada barra es el peor de los dos aciertos (validación y prueba); la marca vertical es el mínimo exigido. Los que no llegan se usan como orientativos.</p>
-    </section>
-  );
-}
-
-import { EvaluacionesModelos } from "./EvaluacionesModelos";
-import { ComoSeDecide, ImportanciaModelos, ListaFichas, tipoActivo } from "./FichasModelos";
+import { idiomaActivo, t, td } from "../i18n";
+import { CascadaVan, CurvaVanPrecio, DesgloseClase, FlujoDecision, PesosPorTipo, PuntosAcierto } from "./Calculos";
+import { etiquetaCpd, EvaluacionesModelos, legible } from "./EvaluacionesModelos";
+import { contarFuentes, ImportanciaModelos, ListaFichas, peorAcierto, tipoActivo } from "./FichasModelos";
+import { FasesCpd } from "./FasesCpd";
+import { factoresDecision, RankingFactores } from "./Importancia";
+import { Flecha } from "./Piezas";
+import { SelectorTipo } from "./TipoCpd";
 
 function EscenariosCalculados({ previsiones }: { previsiones: Previsiones }) {
   const escenario = previsiones.escenarioDemanda;
   const socio = previsiones.socioeconomico;
   if (!escenario && !socio) return null;
   return (
-    <section className="modelos-escenarios" aria-labelledby="otros-calculos">
-      <h3 id="otros-calculos">Cálculos por escenario</h3>
-      {escenario && (
-        <details className="modelo-fila">
-          <summary>Demanda adicional por acceso a la red</summary>
-          <div className="modelo-detalle">
-            <p className="modelo-formula">Energía anual (TWh) = potencia otorgada (MW) × 8.760 h × factor de utilización ÷ 1.000.000</p>
+    <details className="seccion plegable modelos-escenarios">
+      <summary><h3 className="seccion-titulo">{t("Otros cálculos por escenario", "Other calculations by scenario")} <span className="h-nota">{t("no cambian la clase", "they do not change the class")}</span></h3></summary>
+      <div className="rejilla-2">
+        {escenario && (
+          <div className="formula-tarjeta">
+            <h4>{t("Demanda adicional por acceso a la red", "Additional demand from grid access")}</h4>
+            <p className="modelo-formula">{t("Energía anual (TWh) = potencia otorgada (MW) × 8.760 h × factor de utilización ÷ 1.000.000",
+              `Annual energy (TWh) = granted power (MW) × ${num(8760)} h × utilisation factor ÷ ${num(1000000)}`)}</p>
             {escenario.mwOtorgados !== null && escenario.factor !== null && escenario.twhOtorgados !== null && (
-              <p className="modelo-formula">{num(escenario.mwOtorgados)} × 8.760 × {num(escenario.factor, 2)} ÷ 1.000.000 ≈ {num(escenario.twhOtorgados, 1)} TWh/año</p>
+              <p className="modelo-formula">{num(escenario.mwOtorgados)} × {num(8760)} × {num(escenario.factor, 2)} ÷ {num(1000000)} ≈ <strong>{num(escenario.twhOtorgados, 1)} {t("TWh/año", "TWh/year")}</strong></p>
             )}
-            <p>Supuesto de utilización sobre capacidad otorgada. La cifra se añade a la demanda tendencial en los escenarios.</p>
           </div>
-        </details>
-      )}
-      {socio && (
-        <details className="modelo-fila">
-          <summary>Empleo e impacto económico</summary>
-          <div className="modelo-detalle">
-            <p className="modelo-formula">Empleo de operación = plantilla directa + empleo indirecto en proveedores</p>
+        )}
+        {socio && (
+          <div className="formula-tarjeta">
+            <h4>{t("Empleo e impacto económico", "Jobs and economic impact")}</h4>
+            <p className="modelo-formula">{t("Empleo de operación = plantilla directa + empleo indirecto en proveedores", "Operating jobs = direct staff + indirect jobs at suppliers")}</p>
             {socio.empleoDirecto !== null && socio.empleoIndirecto !== null && (
-              <p className="modelo-formula">{num(socio.empleoDirecto, 1)} + {num(socio.empleoIndirecto, 1)} ≈ {num(socio.empleoDirecto + socio.empleoIndirecto, 1)} empleos equivalentes a tiempo completo</p>
+              <p className="modelo-formula">{num(socio.empleoDirecto, 1)} + {num(socio.empleoIndirecto, 1)} ≈ <strong>{num(socio.empleoDirecto + socio.empleoIndirecto, 1)}</strong> {t("empleos a tiempo completo", "full-time jobs")}</p>
             )}
-            <p>El impacto indirecto se estima con las tablas input-output del INE y el gasto del escenario.</p>
+            <p className="dato-linea">{t("Tablas input-output del INE.", "INE input-output tables.")}</p>
           </div>
-        </details>
-      )}
-    </section>
+        )}
+      </div>
+    </details>
   );
 }
 
-export function CatalogoModelos({ previsiones, prediccion, cargando, zona, volver }: {
-  previsiones: Previsiones | null; prediccion?: Prediccion; cargando: boolean; zona?: string; volver: string;
+function SelectorProvincia({ provincias, valor, onCambio }: {
+  provincias: ProvinciaPrediccion[]; valor: string; onCambio: (codigo: string) => void;
+}) {
+  return (
+    <label className="selector-provincia">
+      <span>{t("Provincia", "Province")}</span>
+      <select value={valor} onChange={(e) => onCambio(e.target.value)}>
+        {provincias.map((p) => <option key={p.codigo} value={p.codigo}>{p.nombre}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** Primera frase de la descripción del tipo de CPD: por qué ese reparto de pesos. */
+const lema = (s: string) => s.match(/^[^.;]+/)?.[0]?.trim() ?? s;
+
+/**
+ * Página completa de modelos y cálculos (sin mapa): primero qué pesa más en la clase y por qué; después cómo se pasa
+ * de los datos al color, cuánto decide y cuánto acierta cada modelo, el cálculo de una provincia y la ficha de cada
+ * modelo con sus gráficos.
+ */
+export function CatalogoModelos({ previsiones, prediccion, cargando, zona, codigo, volver, onTipo }: {
+  previsiones: Previsiones | null; prediccion?: Prediccion; cargando: boolean; zona?: string; codigo?: string | null;
+  volver: string; onTipo?: (tipo: string) => void;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   const [busqueda, setBusqueda] = useState("");
@@ -83,38 +77,115 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, volve
   const fichas = previsiones?.fichas ?? [];
   const tipo = tipoActivo(prediccion);
   const consulta = normalizar(busqueda.trim());
-  const coincide = (fila: EvaluacionModelo) => normalizar(fila.modelo).includes(consulta);
+  const coincide = (fila: EvaluacionModelo) => normalizar(fila.modelo).includes(consulta) || normalizar(legible(fila.modelo)).includes(consulta);
   const filas = [...control.filter((f) => coincide(f) && f.modelo.startsWith("Precio de la luz")),
     ...control.filter((f) => coincide(f) && !f.modelo.startsWith("Precio de la luz"))];
-  const fichasVisibles = fichas.filter((f) => normalizar(f.nombre).includes(consulta) || f.filas.some((x) => normalizar(x).includes(consulta)));
+  const fichasVisibles = fichas.filter((f) => normalizar(f.nombre).includes(consulta) || normalizar(td(f.nombre)).includes(consulta)
+    || f.filas.some((x) => normalizar(x).includes(consulta) || normalizar(legible(x)).includes(consulta)));
   const hayFichas = fichas.length > 0;
   const total = hayFichas ? fichas.length : control.length;
   const visibles = hayFichas ? fichasVisibles.length : filas.length;
+  const cumplen = control.filter((f) => (peorAcierto(f) ?? 0) >= ACIERTO_MINIMO).length;
+  // Los textos de los factores dependen del idioma: si cambia, se vuelven a calcular.
+  const idioma = idiomaActivo();
+  const factores = useMemo(() => (prediccion && tipo ? factoresDecision(prediccion, tipo) : []), [prediccion, tipo, idioma]);
+
+  // Provincia de ejemplo (cálculo y gráficos de las fichas): la de la ficha abierta o, si no hay, la de mayor idoneidad.
+  const provincias = useMemo(() => (prediccion ? [...prediccion.provincias.values()] : [])
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")), [prediccion]);
+  const mejor = useMemo(() => [...provincias].sort((a, b) => (b.score_idoneidad ?? -1) - (a.score_idoneidad ?? -1))[0]?.codigo,
+    [provincias]);
+  const [elegida, setElegida] = useState<string | null>(null);
+  const codigoEjemplo = elegida ?? codigo ?? mejor ?? null;
+  const ejemplo = codigoEjemplo ? prediccion?.provincias.get(codigoEjemplo) : undefined;
+  const selector = provincias.length > 0 && codigoEjemplo
+    ? <SelectorProvincia provincias={provincias} valor={codigoEjemplo} onCambio={setElegida} /> : null;
+
   return (
-    <section className="modelos" aria-labelledby="titulo-modelos">
-      <a className="volver" href={volver}><Flecha /> {zona ? `Ficha de ${zona}` : "Todas las provincias"}</a>
-      <header className="ficha-cab">
-        <h2 id="titulo-modelos" tabIndex={-1} ref={titulo}>Modelos y cálculos</h2>
-        <p className="sub">Con qué datos trabaja cada modelo, cómo calcula, con qué acierto y cuánto decide en el mapa.</p>
+    <section className="modelos pagina-contenido" aria-labelledby="titulo-modelos">
+      <header className="pagina-cab">
+        <a className="volver" href={volver}><Flecha /> {zona ? t(`Ficha de ${zona}`, `${zona} sheet`) : t("Mapa de provincias", "Map of provinces")}</a>
+        <div className="pagina-titulo">
+          <h2 id="titulo-modelos" tabIndex={-1} ref={titulo}>{t("Modelos y cálculos", "Models and calculations")}</h2>
+          <p className="sub">{t("Qué decide el color de cada provincia, por qué, y cuánto se puede fiar uno de cada modelo.", "What decides the colour of each province, why, and how far each model can be trusted.")}</p>
+        </div>
+        {prediccion?.tipos && onTipo && (
+          <SelectorTipo tipos={prediccion.tipos} activo={prediccion.tipoActivo} onTipo={onTipo} compacto />
+        )}
       </header>
-      {cargando && <p role="status">Cargando modelos…</p>}
-      {!cargando && !control.length && <p role="status">No hay evaluaciones disponibles para esta versión.</p>}
-      {previsiones && hayFichas && <ComoSeDecide tipo={tipo} fichas={fichas} control={control} prediccion={prediccion} />}
-      <ImportanciaModelos tipo={tipo} fichas={fichas} />
-      {control.length > 0 && <GraficoAcierto filas={control} />}
-      {previsiones && total > 0 && (
-        <section aria-labelledby="modelos-evaluacion">
-          <div className="modelos-controles">
-            <h3 id="modelos-evaluacion">{hayFichas ? "Ficha de cada modelo" : "Evaluaciones"} <span>({total})</span></h3>
-            <label className="buscador modelos-buscador">
-              <span className="sr-only">Buscar modelo</span>
-              <input type="search" placeholder="Buscar modelo" value={busqueda}
-                onChange={(evento) => setBusqueda(evento.target.value)} />
-            </label>
+      {cargando && <p role="status">{t("Cargando modelos…", "Loading models…")}</p>}
+      {!cargando && !control.length && <p role="status">{t("No hay evaluaciones disponibles para esta versión.", "No evaluations are available for this version.")}</p>}
+
+      {tipo && factores.length > 0 && (
+        <section className="seccion seccion-clave" aria-labelledby="s-pesa">
+          <h3 id="s-pesa" className="seccion-titulo">{t("Qué pesa más en la clase", "What weighs most in the class")} <span className="h-nota">{etiquetaCpd(tipo.nombre)}</span></h3>
+          <p className="lema">{lema(td(tipo.descripcion))}.</p>
+          <RankingFactores factores={factores} />
+          <p className="dato-linea">
+            {t("Peso: parte de la idoneidad, de la que sale la clase. Separa: puntos de idoneidad entre la mejor y la peor provincia por esa pieza. Pulsa una fila para ver sus indicadores y de qué fuente salen.",
+            "Weight: share of suitability, from which the class comes. Spread: suitability points between the best and the worst province for that piece. Press a row to see its indicators and which source they come from.")}
+          </p>
+          {prediccion?.tipos && (
+            <details className="plegable">
+              <summary>{t("Comparar los pesos con los otros tipos de CPD", "Compare the weights with the other data-centre types")}</summary>
+              <PesosPorTipo tipos={prediccion.tipos} activo={prediccion.tipoActivo} onTipo={onTipo} />
+            </details>
+          )}
+        </section>
+      )}
+
+      {prediccion && <FasesCpd prediccion={prediccion} />}
+
+      <section className="seccion" aria-labelledby="s-decision">
+        <h3 id="s-decision" className="seccion-titulo">{t("De los datos al color del mapa", "From the data to the map colour")}</h3>
+        <FlujoDecision tipo={tipo} prediccion={prediccion} fuentes={contarFuentes(fichas)} modelos={fichas.length}
+          cumplen={cumplen} evaluaciones={control.length} />
+      </section>
+
+      <div className="rejilla-2 rejilla-arriba">
+        {tipo?.importancia?.length ? <div className="seccion"><ImportanciaModelos tipo={tipo} fichas={fichas} /></div> : null}
+        {control.length > 0 && (
+          <section className="seccion" aria-labelledby="s-acierto">
+            <h3 id="s-acierto" className="seccion-titulo">{t("Cuánto acierta cada modelo", "How accurate each model is")}</h3>
+            <PuntosAcierto filas={control} />
+          </section>
+        )}
+      </div>
+
+      {prediccion && ejemplo && (
+        <section className="seccion" aria-labelledby="s-ejemplo">
+          <div className="seccion-cab">
+            <h3 id="s-ejemplo" className="seccion-titulo">{t("El cálculo completo de una provincia", "The full calculation for one province")}</h3>
+            {selector}
           </div>
-          {hayFichas && <p className="dato-linea modelos-ayuda">Abre una fila: pregunta, para qué se usa, datos con su periodo, método, cálculo, evaluación, candidatos probados y limitaciones.</p>}
-          {visibles === 0 ? <p role="status">Ningún modelo coincide con «{busqueda}».</p> : hayFichas ? (
-            <ListaFichas fichas={fichasVisibles} control={control} previsiones={previsiones} prediccion={prediccion} tipo={tipo} />
+          <div className="rejilla-2 rejilla-arriba">
+            <DesgloseClase d={ejemplo} tipo={tipo} prediccion={prediccion} />
+            <div className="pila-secciones">
+              <CascadaVan d={ejemplo} tipo={tipo} prediccion={prediccion} />
+              <CurvaVanPrecio d={ejemplo} prediccion={prediccion} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {previsiones && total > 0 && (
+        <section className="seccion" aria-labelledby="modelos-evaluacion">
+          <div className="seccion-cab">
+            <h3 id="modelos-evaluacion" className="seccion-titulo">
+              {hayFichas ? t("Cada modelo, por dentro", "Each model, inside") : t("Evaluaciones", "Evaluations")} <span className="h-nota">{num(total)}</span>
+            </h3>
+            <div className="seccion-controles">
+              {hayFichas && selector}
+              <label className="buscador modelos-buscador">
+                <span className="sr-only">{t("Buscar modelo", "Search model")}</span>
+                <input type="search" placeholder={t("Buscar modelo", "Search model")} value={busqueda}
+                  onChange={(evento) => setBusqueda(evento.target.value)} />
+              </label>
+            </div>
+          </div>
+          {visibles === 0 ? <p role="status">{t(`Ningún modelo coincide con «${busqueda}».`, `No model matches “${busqueda}”.`)}</p> : hayFichas ? (
+            <ListaFichas fichas={fichasVisibles} control={control} previsiones={previsiones} prediccion={prediccion} tipo={tipo}
+              provincia={ejemplo} />
           ) : (
             <EvaluacionesModelos filas={filas} previsiones={previsiones} prediccion={prediccion} />
           )}
@@ -124,4 +195,3 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, volve
     </section>
   );
 }
-

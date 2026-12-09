@@ -2,6 +2,7 @@ import type { Position } from "geojson";
 import { useMemo } from "react";
 import type { GeoProvincias } from "../data/types";
 import type { Prediccion } from "../data/prediccion";
+import { t } from "../i18n";
 import { NOMBRE_CLASE, colorClase } from "../model/colores";
 
 interface Props {
@@ -52,7 +53,7 @@ export function CanariasRecuadro({ geo, prediccion, onProvincia }: Props) {
               className="canarias-prov"
               role="button"
               tabIndex={0}
-              aria-label={`${r.nombre}: ${clase ? `idoneidad ${NOMBRE_CLASE[clase].toLowerCase()}` : "sin datos todavía"}`}
+              aria-label={`${r.nombre}: ${clase ? `${t("idoneidad", "suitability")} ${NOMBRE_CLASE[clase].toLowerCase()}` : t("sin datos todavía", "no data yet")}`}
               onClick={() => onProvincia(r.codigo)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Prediccion } from "../data/prediccion";
 import type { Previsiones } from "../data/previsiones";
+import { t } from "../i18n";
 import { EvaluacionesModelos } from "./EvaluacionesModelos";
 
 interface Props {
@@ -36,7 +37,7 @@ export function ModeloZona({ titulo, alcance, cifra, aviso, previsiones, predicc
           {children}
           {previsiones && filas.length > 0 && (
             <div className="evaluaciones-zona">
-              <p className="dato-linea"><b>Evaluación general del modelo</b></p>
+              <p className="dato-linea"><b>{t("Evaluación general del modelo", "Overall model evaluation")}</b></p>
               <EvaluacionesModelos filas={filas} previsiones={previsiones} prediccion={prediccion} />
             </div>
           )}

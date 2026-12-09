@@ -1,6 +1,8 @@
 import { useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { PuntoMes, PuntoPrevision } from "../data/previsiones";
 import { mesLegible, num } from "../format";
+import { t } from "../i18n";
+import { conGlosario } from "./Glosario";
 
 interface Props {
   titulo: string;
@@ -141,6 +143,8 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
     } else if (e.key === "Escape") setActivo(null);
   };
   const pa = activo != null ? puntos[activo] : undefined;
+  // La tabla: los 12 últimos reales y toda la previsión.
+  const filasTabla = puntos.slice(Math.max(0, desde - 12));
   const ANCHO_TIP = 168;
   const tipX = activo != null ? (x(activo) + 12 + ANCHO_TIP > w ? x(activo) - 12 - ANCHO_TIP : x(activo) + 12) : 0;
 
@@ -157,7 +161,9 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
           viewBox={`0 0 ${w} ${ALTO}`}
           role="img"
           tabIndex={0}
-          aria-label={`${titulo}. Último dato real: ${fmt(ultimoReal?.[1] ?? null)} ${unidad} (${nombreMes(puntos[desde - 1]?.mes ?? puntos[0]!.mes)}). Previsión: ${fmt(final[1])} ${unidad} en ${nombreMes(puntos[n - 1]!.mes)}. Flechas izquierda y derecha para recorrer los ${anual ? "años" : "meses"}.`}
+          aria-label={t(
+            `${titulo}. Último dato real: ${fmt(ultimoReal?.[1] ?? null)} ${unidad} (${nombreMes(puntos[desde - 1]?.mes ?? puntos[0]!.mes)}). Previsión: ${fmt(final[1])} ${unidad} en ${nombreMes(puntos[n - 1]!.mes)}. Flechas izquierda y derecha para recorrer los ${anual ? "años" : "meses"}.`,
+            `${titulo}. Latest actual figure: ${fmt(ultimoReal?.[1] ?? null)} ${unidad} (${nombreMes(puntos[desde - 1]?.mes ?? puntos[0]!.mes)}). Forecast: ${fmt(final[1])} ${unidad} in ${nombreMes(puntos[n - 1]!.mes)}. Use the left and right arrows to move through the ${anual ? "years" : "months"}.`)}
           onPointerMove={(e) => setActivo(indicePuntero(e))}
           onPointerDown={(e) => setActivo(indicePuntero(e))}
           onPointerLeave={() => setActivo(null)}
@@ -182,7 +188,7 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
             <g aria-hidden="true">
               <line x1={x(desde - 1)} x2={x(desde - 1)} y1={MARGEN.arriba - 6} y2={ALTO - MARGEN.abajo} className="gp-hoy" />
               <text x={x(desde - 1) + 5} y={MARGEN.arriba - 8} className="gp-eje">
-                previsión
+                {t("previsión", "forecast")}
               </text>
             </g>
           )}
@@ -207,18 +213,18 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
             {pa.real != null && (
               <span className="gp-tip-fila">
                 <i className="gp-l-real" aria-hidden="true" />
-                real <strong>{fmt(pa.real)}</strong>
+                {t("real", "actual")} <strong>{fmt(pa.real)}</strong>
               </span>
             )}
             {pa.previsto != null && (
               <span className="gp-tip-fila">
                 <i className="gp-l-prev" aria-hidden="true" />
-                previsto <strong>{fmt(pa.previsto)}</strong>
+                {t("previsto", "forecast")} <strong>{fmt(pa.previsto)}</strong>
               </span>
             )}
             {pa.inferior != null && pa.superior != null && (
               <span className="gp-tip-int">
-                entre {fmt(pa.inferior)} y {fmt(pa.superior)}
+                {t("entre", "between")} {fmt(pa.inferior)} {t("y", "and")} {fmt(pa.superior)}
               </span>
             )}
             <span className="gp-tip-int">{unidad}</span>
@@ -227,39 +233,48 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
       </div>
       <p className="gp-leyenda">
         <span>
-          <i className="gp-l-real" aria-hidden="true" /> real
+          <i className="gp-l-real" aria-hidden="true" /> {t("real", "actual")}
         </span>
         <span>
-          <i className="gp-l-prev" aria-hidden="true" /> previsto
+          <i className="gp-l-prev" aria-hidden="true" /> {t("previsto", "forecast")}
         </span>
         <span>
-          <i className="gp-l-banda" aria-hidden="true" /> intervalo 10-90 %{recortado ? " (recortado arriba)" : ""}
+          <i className="gp-l-banda" aria-hidden="true" /> {conGlosario(t("intervalo 10-90 %", "10-90% interval"))}{recortado ? t(" (recortado arriba)", " (clipped at the top)") : ""}
         </span>
         <span>{unidad}</span>
-        {nota && <span>{nota}</span>}
+        {nota && <span>{conGlosario(nota)}</span>}
       </p>
       <details className="gp-datos">
-        <summary>Ver los datos</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{anual ? "Año" : "Mes"}</th>
-              <th scope="col">Real</th>
-              <th scope="col">Previsto</th>
-              <th scope="col">Intervalo 10-90 %</th>
-            </tr>
-          </thead>
-          <tbody>
-            {puntos.slice(Math.max(0, desde - 12)).map((p) => (
-              <tr key={p.mes}>
-                <th scope="row">{nombreMes(p.mes)}</th>
-                <td>{fmt(p.real)}</td>
-                <td>{fmt(p.previsto)}</td>
-                <td>{p.inferior != null && p.superior != null ? `${fmt(p.inferior)}-${fmt(p.superior)}` : "—"}</td>
+        <summary>
+          <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" focusable="false">
+            <path d="M1 1h12v10H1zM1 4.5h12M1 8h12M5.5 1v10" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+          {t("Ver los datos", "View the data")}
+          <small>{num(filasTabla.length)} {anual ? t("años", "years") : t("meses", "months")}</small>
+        </summary>
+        <div className="gp-tabla">
+          <table>
+            <caption className="sr-only">{t(`${titulo}: valores ${anual ? "anuales" : "mensuales"} en ${unidad}`, `${titulo}: ${anual ? "annual" : "monthly"} values in ${unidad}`)}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{anual ? t("Año", "Year") : t("Mes", "Month")}</th>
+                <th scope="col">{t("Real", "Actual")}</th>
+                <th scope="col">{t("Previsto", "Forecast")}</th>
+                <th scope="col">{t("Intervalo 10-90 %", "10-90% interval")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {filasTabla.map((p) => (
+                <tr key={p.mes} className={p.previsto != null ? "es-prevision" : undefined}>
+                  <th scope="row">{nombreMes(p.mes)}</th>
+                  <td>{fmt(p.real)}</td>
+                  <td>{fmt(p.previsto)}</td>
+                  <td>{p.inferior != null && p.superior != null ? `${fmt(p.inferior)} ${t("a", "to")} ${fmt(p.superior)}` : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );
