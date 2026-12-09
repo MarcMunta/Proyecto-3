@@ -1,6 +1,6 @@
 # Métricas de los modelos
 
-> Generado por `python -m cpd.modelos` el 30/11/2026. No editar a mano: se sobrescribe al volver a ejecutar.
+> Generado por `python -m cpd.modelos` el 01/12/2026. No editar a mano: se sobrescribe al volver a ejecutar.
 
 Fase 8 de [la metodología](../metodologia/03_Flujo_de_trabajo.md). **La previsión a 1 año que usa el mapa (con todos los
 gráficos) está en [previsiones_1_anio.md](previsiones_1_anio.md).** Fichas de modelo:
@@ -78,6 +78,33 @@ Validación cruzada estratificada repetida (5 × 20); cada provincia se evalúa 
   73,1 % sin servir para nada. Por eso no se elige el modelo por accuracy.
 
 Modelo elegido (menor log-loss): **Logística con población y población² (polinómica)**.
+
+## Significancia estadística: o significativo, o la referencia
+
+Cada candidato elegido por la validación se contrasta con su referencia ingenua (Diebold-Mariano con corrección HLN y
+varianza HAC sobre el error de cada origen; Mann-Whitney, equivalente a AUC > 0,5, en los clasificadores). Nivel: 5 %.
+**Si no es significativo, el mapa usa la referencia**: un modelo que no demuestra mejorar a la regla simple no se pone.
+Cuando el mejor candidato ya es la referencia (precio de la luz y gas: «último valor»), no hay contraste. Validación a
+1 año: 48 orígenes. Detalle en [la metodología](../metodologia/03_Flujo_de_trabajo.md) (fase 8, paso 10).
+
+| Modelo | Candidato | Prueba | Referencia | Orígenes / casos | Menos error | p-valor | Decisión |
+|---|---|---|---|---|---|---|---|
+| Demanda por comunidad a 1 año | ETS (Holt-Winters amortiguado) | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 21,4 % | 0,001 | significativo: se usa el modelo |
+| Temperatura a 1 año | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 22,0 % | < 0,001 | significativo: se usa el modelo |
+| Reservas de agua a 1 año | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 27,4 % | < 0,001 | significativo: se usa el modelo |
+| % renovable a 1 año | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 19,1 % | < 0,001 | significativo: se usa el modelo |
+| Generación renovable a 1 año | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 23,8 % | < 0,001 | significativo: se usa el modelo |
+| Eólica a 1 año | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 28,4 % | < 0,001 | significativo: se usa el modelo |
+| Solar a 1 año | ETS de 5 años sobre el logaritmo | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 41,5 % | < 0,001 | significativo: se usa el modelo |
+| Hidráulica a 1 año | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 15,7 % | 0,109 | no lo supera: se usa la referencia |
+| Empresas a 1 año | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Mismo mes del año anterior (estacional) | 48 | 22,7 % | 0,027 | significativo: se usa el modelo |
+| Demanda nacional a 10 años | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Sin cambio (último año) | 14 | 20,9 % | 0,159 | no lo supera: se usa la referencia |
+| Temperatura a 10 años | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Sin cambio (último año) | 11 | 22,8 % | 0,376 | no lo supera: se usa la referencia |
+| Reservas de agua a 10 años | Combinación de los 3 mejores | Diebold-Mariano (HLN) | Sin cambio (último año) | — | — | — | no lo supera: se usa la referencia — No hay más orígenes de validación que pasos de horizonte: no se puede demostrar que mejore. |
+| Operación del CPD (PUE, consumo y agua) | cadena de modelos elegidos | Diebold-Mariano (HLN) | estacional (temperatura) y estacional (renovable) | 46 | -4,6 % | 0,570 | no lo supera: se usa la referencia |
+| Impacto local | cadena de modelos elegidos | Diebold-Mariano (HLN) | estacional (temperatura) y estacional (demanda) | 44 | 0,2 % | 0,487 | no lo supera: se usa la referencia |
+| Probabilidad de CPD | — | Mann-Whitney (AUC > 0,5) | azar (AUC 0,5) | 52 | — | < 0,001 | significativo: se usa el modelo |
+| Riesgo sísmico | — | Mann-Whitney (AUC > 0,5) | azar (AUC 0,5) | 364 | — | < 0,001 | significativo: se usa el modelo |
 
 ## Regresión: precio medio mensual de la electricidad (spot, €/MWh)
 

@@ -2,7 +2,7 @@
 reservas de agua por ámbito y temperatura media por provincia.
 
 Protocolo común (fases 7 y 8; R-6):
-- **Orígenes de validación:** 24 orígenes mensuales consecutivos (dos años). En cada origen `r` cada modelo se
+- **Orígenes de validación:** 48 orígenes mensuales consecutivos (cuatro años). En cada origen `r` cada modelo se
   entrena solo con datos hasta `r` y prevé los 12 meses siguientes. Sus meses objetivo terminan antes del test.
 - **Test:** un único origen, 12 meses antes del último dato; se mira una vez.
 - **Candidatos:** baselines, modelos estadísticos (ETS de Holt-Winters amortiguado), ML (Ridge, gradient boosting)
@@ -35,6 +35,7 @@ from sklearn.preprocessing import StandardScaler
 
 from cpd.features import demanda as fdem
 from cpd.features import precio as fpre
+from cpd.modelos import significancia
 from cpd.modelos.metricas import metricas_regresion
 
 SEMILLA: int = 42
@@ -67,16 +68,18 @@ class Origenes:
         }
 
 
-ORIGENES_VALIDACION: int = 24
+ORIGENES_VALIDACION: int = 48
 
 
 def definir_origenes(fin: pd.Timestamp, n_validacion: int = ORIGENES_VALIDACION) -> Origenes:
     """Test = origen `fin − 12`; validación = los `n_validacion` orígenes que terminan en `fin − 24`, de forma que
     ningún mes objetivo de validación cae en el test.
 
-    Se usan 24 orígenes (dos años) y no 12: con 12 orígenes consecutivos la validación solo veía un periodo de
-    precios estable y elegía un modelo (gradient boosting) que luego fue el peor en test. Esta decisión se tomó
-    después de ver ese primer test, así que el test del precio no es del todo independiente (se dice en el informe).
+    Se usan 48 orígenes (cuatro años). Primero fueron 12: la validación solo veía un periodo de precios estable y
+    elegía un modelo (gradient boosting) que luego fue el peor en test. Esta decisión se tomó después de ver ese primer
+    test, así que el test del precio no es del todo independiente (se dice en el informe). Después, 24; el 01/12/2026
+    se pasó a 48 porque con 24 orígenes solapados el contraste de significancia frente a la referencia ingenua tenía
+    muy poca potencia (unos dos años independientes).
     """
     test = fin - pd.DateOffset(months=HORIZONTE)
     ultimo = fin - pd.DateOffset(months=2 * HORIZONTE)
@@ -703,7 +706,8 @@ def _metricas(datos: pd.DataFrame) -> dict[str, float]:
     return {"n": len(datos), **metricas_regresion(datos["real"], datos["prevision"])}
 
 
-def evaluar(candidatos: dict[str, Candidato], reales: pd.DataFrame, origenes: Origenes, metrica: str) -> dict[str, Any]:
+def evaluar(candidatos: dict[str, Candidato], reales: pd.DataFrame, origenes: Origenes, metrica: str,
+            exigir_significancia: bool = True) -> dict[str, Any]:
     """Backtesting de 1 año de todos los candidatos, combinación de los mejores y elección con la validación.
 
     Args:
@@ -711,6 +715,7 @@ def evaluar(candidatos: dict[str, Candidato], reales: pd.DataFrame, origenes: Or
         reales: `serie`, `mes`, `real`.
         origenes: salida de `definir_origenes`.
         metrica: `mape_pct` o `mae` (la que decide).
+        exigir_significancia: aplica la regla «o significativo, o la referencia» (`significancia.elegir_con_significancia`).
 
     Returns:
         `predicciones` (todas, con `real`), `metricas` (modelo × partición), `por_horizonte` (modelo × partición × h),
@@ -751,6 +756,9 @@ def evaluar(candidatos: dict[str, Candidato], reales: pd.DataFrame, origenes: Or
         elegido = str(mejor_individual.index[0])
     else:
         elegido = "combinacion"
+    # Regla del proyecto (01/12/2026): o acierta más que la referencia ingenua con significación al 5 %, o se usa la
+    # referencia (cpd.modelos.significancia).
+    elegido, contraste = significancia.elegir_con_significancia(pred, elegido, HORIZONTE, exigir_significancia, "horizonte_meses")
     val = pred[(pred["modelo"] == elegido) & (pred["particion"] == "validacion")]
     por_h = val["horizonte_meses"]
     with np.errstate(invalid="ignore", divide="ignore"):  # el log solo tiene sentido con valores > 0 (no en °C)
@@ -767,6 +775,7 @@ def evaluar(candidatos: dict[str, Candidato], reales: pd.DataFrame, origenes: Or
         "residuos_abs": diferencias.to_dict(),
         "metrica": metrica,
         "origenes": origenes.como_texto(),
+        "contraste": contraste,
     }
 
 

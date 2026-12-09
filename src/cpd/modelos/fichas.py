@@ -27,7 +27,7 @@ CURADO: Path = RUTA_RAIZ / "data" / "curated"
 SALIDA: Path = CURADO / "modelos" / "fichas_modelos.json"
 
 EVAL_1_ANIO = (
-    "Backtesting: 24 orígenes de validación (cada uno prevé los 12 meses siguientes solo con el pasado) y 1 origen de "
+    "Backtesting: 48 orígenes de validación (cada uno prevé los 12 meses siguientes solo con el pasado) y 1 origen de "
     "prueba con los últimos 12 meses reales. El modelo se elige solo con la validación; la prueba se publica tal cual. "
     "Se combinan los tres mejores salvo que uno solo los supere en más de un 5 %."
 )
@@ -470,6 +470,14 @@ def candidatos(clave: tuple[str, str | None] | None, elegido: str | None, miembr
     return sorted(filas, key=lambda f: (f["elegido"], f["validacion"] if f["validacion"] is not None else -1), reverse=True)
 
 
+def clave_contraste(clave: tuple[str, str | None] | None) -> str | None:
+    """Clave de `significancia_modelos.json` de un grupo: «anual/precio», «medio/reservas», «diez», «prob_cpd»…"""
+    if clave is None:
+        return None
+    familia, sub = clave
+    return f"{familia}/{sub}" if sub else familia
+
+
 def _r(valor: Any, decimales: int = 1) -> float | None:
     """Redondea si es un número finito; si no, None."""
     try:
@@ -513,7 +521,10 @@ def _elegido(clave: tuple[str, str | None] | None, carpeta: Path) -> tuple[str |
 
 def construir(curado: Path = CURADO) -> dict[str, Any]:
     """Fichas de todos los modelos del catálogo, con los periodos y los candidatos medidos sobre los datos."""
+    from cpd.modelos import significancia
+
     carpeta = curado / "modelos"
+    contrastes = significancia.leer(carpeta)  # significancia frente a la referencia ingenua (cpd.modelos.significancia)
     cache: dict[str, pd.DataFrame | None] = {}
     fichas = []
     for entrada in CATALOGO:
@@ -528,7 +539,10 @@ def construir(curado: Path = CURADO) -> dict[str, Any]:
             ficha["grupos"].append({
                 "etiqueta": etiqueta, "elegido": elegido, "miembros": miembros,
                 "candidatos": candidatos(clave_metricas, elegido, miembros, carpeta),
+                "contraste": contrastes.get(clave_contraste(clave_metricas)),
             })
+        # Las cadenas sin candidatos propios (operación, impacto) se contrastan enteras frente a las referencias.
+        ficha["contraste"] = contrastes.get(entrada["id"]) if not entrada["grupos"] else None
         fichas.append(ficha)
     from cpd.modelos.informe import NOMBRES_MODELO
 

@@ -2,7 +2,7 @@
 
 Indicador con datos reales: **sociedades mercantiles constituidas** cada mes en la provincia (INE, Estadística de
 Sociedades Mercantiles, tabla 6295, desde 2008). Se prevén los 12 meses siguientes con el mismo protocolo que el resto
-de previsiones a 1 año (`cpd.modelos.anual`: 24 orígenes de validación, test un año que ningún modelo ve, combinación
+de previsiones a 1 año (`cpd.modelos.anual`: 48 orígenes de validación, test un año que ningún modelo ve, combinación
 de los 3 mejores) y con los mismos candidatos que la generación renovable en MWh (estacionales, anomalía persistente
 y ETS de 5 años, también sobre el logaritmo).
 

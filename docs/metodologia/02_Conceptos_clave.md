@@ -187,6 +187,10 @@ Las definiciones están en lenguaje sencillo; cuando se dan por supuestas, es "d
 | **Paradoja de la exactitud (accuracy paradox)** | Un modelo "tonto" que siempre predice la clase mayoritaria puede tener un accuracy muy alto. Ejemplo de clase: detector de spam con 99 % de acierto en 100 correos donde casi todos son legítimos. | C3, p. 23 | No aprobar un modelo solo por accuracy. |
 | **Coste de un error** | No todos los errores pesan igual. Un 5-0 contra 3-0 no es un fallo grave; 1-7 sí. | C3, p. 8 | Elegir métrica según el coste de equivocarse. |
 | **Calidad de una previsión** | Cómo de bien predice un modelo, comparado con algo simple. | C3, p. 5-6 | Siempre comparar con un baseline. |
+| **p-valor** | Probabilidad de ver una diferencia o una relación así (o mayor) solo por azar, si en realidad no existiera. Por debajo de 0,05 se llama significativa. | Recomendación (no viene de clase); petición del equipo (01/12/2026) | Distingue un modelo que de verdad acierta más que el baseline de uno que tuvo suerte en la validación. |
+| **Contraste de Diebold-Mariano (HLN)** | Compara los errores de dos previsiones en las mismas fechas y dice si una acierta más que la otra por algo más que azar. La corrección HLN sirve para pocas fechas; la varianza HAC, para previsiones que se solapan. | Recomendación (no viene de clase) | Significancia de cada modelo de series frente a su referencia ingenua (`cpd.modelos.significancia`). |
+| **Contraste de Mann-Whitney** | Comprueba si los casos positivos reciben puntuaciones más altas que los negativos; equivale a contrastar ROC-AUC > 0,5. | Recomendación (no viene de clase) | Significancia de los clasificadores (probabilidad de CPD, riesgo sísmico). |
+| **Regresión lineal (MCO)** | Recta que mejor resume cómo cambia una variable (VAN) al cambiar otra (salida del modelo): pendiente, R², p-valor e intervalo al 95 %. | Petición del equipo (01/12/2026); recomendación (no viene de clase) | Dice cuánto mueve cada modelo la rentabilidad entre provincias. Es asociación, no causa. |
 
 ## 9. Sesgos y errores de diseño
 

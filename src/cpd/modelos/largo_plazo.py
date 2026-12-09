@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 from cpd.modelos.anual import MARGEN_COMBINACION, MIEMBROS_COMBINACION
+from cpd.modelos import significancia
 from cpd.modelos.metricas import acierto_pct
 
 HORIZONTE_ANIOS: int = 10
@@ -124,9 +125,13 @@ def evaluar(anual: pd.Series) -> dict[str, Any]:
     resumen = por_h.groupby("modelo")["mape_pct"].mean().sort_values()
     individual = resumen.drop("combinacion")
     elegido = str(individual.index[0]) if individual.iloc[0] < resumen["combinacion"] * (1 - MARGEN_COMBINACION) else "combinacion"
+    # Regla del proyecto: o significativo frente a la referencia ingenua, o la referencia (cpd.modelos.significancia).
+    elegido, contraste = significancia.elegir_con_significancia(
+        bt.rename(columns={"prevision_twh": "prevision", "real_twh": "real"}), elegido, HORIZONTE_ANIOS)
     # Acierto (100 − WAPE) de cada modelo con todos los puntos del backtesting (todos los horizontes).
     acierto = bt.groupby("modelo").apply(lambda d: acierto_pct(d["real_twh"], d["prevision_twh"]), include_groups=False)
-    return {"backtesting": bt, "por_horizonte": por_h, "resumen": resumen, "miembros": miembros, "elegido": elegido, "acierto": acierto}
+    return {"backtesting": bt, "por_horizonte": por_h, "resumen": resumen, "miembros": miembros, "elegido": elegido, "acierto": acierto,
+            "contraste": contraste}
 
 
 def prevision(anual: pd.Series, resultado: dict[str, Any], cuantiles: tuple[float, float] = (0.1, 0.9)) -> pd.DataFrame:

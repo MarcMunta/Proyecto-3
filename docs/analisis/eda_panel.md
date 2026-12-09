@@ -1,6 +1,6 @@
 # Informe de análisis exploratorio · panel provincia × mes
 
-> Generado por `python -m cpd.modelos` el 30/11/2026. No editar a mano: se sobrescribe al volver a ejecutar.
+> Generado por `python -m cpd.modelos` el 01/12/2026. No editar a mano: se sobrescribe al volver a ejecutar.
 
 Fase 4 de [la metodología](../metodologia/03_Flujo_de_trabajo.md). Responde a B5 (EDA) y B6 (correlaciones con la
 viabilidad) de la [checklist](../metodologia/06_Checklist_entrega.md). Código: `src/cpd/modelos/eda.py`.
@@ -141,11 +141,11 @@ comprobar la robustez con una muestra tan pequeña.
 |---|---|---|---|---|
 | log población | 0,63 | 0,57 | -0,63 | -0,57 |
 | renta €/persona | 0,19 | 0,34 | 0,25 | 0,44 |
-| paro ‰ | 0,11 | -0,10 | -0,48 | -0,59 |
+| paro ‰ | 0,11 | -0,10 | -0,47 | -0,59 |
 | temp. media °C | 0,30 | 0,04 | -0,91 | -0,99 |
 | % free cooling | -0,31 | -0,05 | 0,88 | 0,96 |
-| estrés hídrico | 0,16 | 0,21 | -0,23 | -0,27 |
-| subestaciones | 0,27 | 0,59 | 0,07 | 0,08 |
+| estrés hídrico | 0,16 | 0,21 | -0,24 | -0,27 |
+| subestaciones | 0,27 | 0,59 | 0,06 | 0,08 |
 | % Natura 2000 | -0,02 | 0,19 | -0,31 | -0,23 |
 | capacidad acceso MW | -0,13 | -0,24 | 0,30 | 0,08 |
 | terremotos M≥3/año | 0,06 | -0,01 | -0,21 | -0,21 |

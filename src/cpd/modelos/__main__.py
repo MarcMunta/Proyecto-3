@@ -42,6 +42,7 @@ from cpd.modelos import demanda as md  # noqa: E402
 from cpd.modelos import eda as meda  # noqa: E402
 from cpd.modelos import informe  # noqa: E402
 from cpd.modelos import prob_cpd as mp  # noqa: E402
+from cpd.modelos import significancia as sig  # noqa: E402
 from cpd.features import precio as fprecio  # noqa: E402
 from cpd.modelos import precio as mprecio  # noqa: E402
 from cpd.modelos.metricas import mape  # noqa: E402
@@ -51,6 +52,56 @@ RUTA_SALIDAS = RUTA_RAIZ / "data" / "curated" / "modelos"
 RUTA_MODELOS = RUTA_RAIZ / "models"
 RUTA_DOCS = RUTA_RAIZ / "docs"
 RUTA_FIG_MODELOS = RUTA_DOCS / "figuras" / "modelos"
+
+
+def _guardar_contraste(clave: str, resultado: dict | None) -> None:
+    """Guarda la significancia del modelo `clave` (cpd.modelos.significancia) y la resume en la consola."""
+    sig.guardar(clave, resultado, RUTA_SALIDAS)
+    if resultado:
+        p = resultado.get("p_valor")
+        texto_p = "—" if p is None else f"{p:.4f}"
+        decision = "se usa la referencia" if resultado.get("usa_referencia") else "se usa el modelo"
+        print(f"  significancia {clave}: {resultado['prueba']} frente a {resultado['referencia']}, p = {texto_p} → {decision}")
+    else:
+        print(f"  significancia {clave}: el elegido ya es una referencia ingenua o no hay referencia")
+
+
+def _decision_cadena(contraste: dict | None, referencia: str) -> dict:
+    """Regla «o significativo, o la referencia» en una cadena de modelos: contraste con la decisión tomada."""
+    base = contraste or {
+        "prueba": "Diebold-Mariano (HLN)", "referencia": referencia, "particion": "validacion", "n": None, "horizonte": 12,
+        "estadistico": None, "p_valor": None, "mejora_pct": None, "significativo": False,
+        "motivo": "No se puede contrastar con estos orígenes.",
+    }
+    return {**base, "candidato": "cadena de modelos elegidos", "usa_referencia": not base["significativo"]}
+
+
+def _serie_publicada(reales: pd.Series, prevision: pd.DataFrame, decimales: int, n: int = 36, anual: bool = False) -> dict:
+    """Historia (últimos `n` puntos reales) y previsión con su banda, en el formato de los gráficos de la web."""
+    clave = "anio" if anual else "mes"
+    fecha = (lambda v: int(v)) if anual else (lambda v: pd.Timestamp(v).strftime("%Y-%m"))  # noqa: E731
+    redondeo = lambda v: None if v is None or pd.isna(v) else round(float(v), decimales)  # noqa: E731
+    historia = reales.dropna().sort_index().iloc[-n:]
+    return {
+        "historia": [{clave: fecha(i), "valor": redondeo(v)} for i, v in historia.items()],
+        "prevision": [
+            {clave: fecha(f[clave]), "valor": redondeo(f["prevision"]), "inferior": redondeo(f.get("inferior")), "superior": redondeo(f.get("superior"))}
+            for f in prevision.sort_values(clave).to_dict("records")
+        ],
+    }
+
+
+def _contraste_cadena(detalle: pd.DataFrame, detalle_ref: pd.DataFrame, prevision: str, real: str, referencia: str) -> dict | None:
+    """Diebold-Mariano de una cadena de modelos (operación, impacto) frente a la misma cadena con las referencias."""
+    claves = ["provincia", "origen"]
+    largo = pd.concat([
+        detalle[[*claves, prevision, real]].assign(modelo="cadena"),
+        detalle_ref[[*claves, prevision, real]].assign(modelo="referencia"),
+    ]).rename(columns={prevision: "prevision", real: "real"})
+    resultado = sig.contraste_backtesting(largo, "cadena", referencia="referencia")
+    if resultado:
+        resultado["referencia"] = referencia
+    return resultado
 
 
 def _escribir(texto: str, ruta: Path) -> None:
@@ -177,6 +228,7 @@ def ejecutar_prob_cpd(panel: pd.DataFrame) -> tuple[dict, pd.DataFrame, str]:
     salida.to_csv(RUTA_SALIDAS / "prob_cpd_provincia.csv", index=False)
     resultado["metricas"].to_csv(RUTA_SALIDAS / "metricas_prob_cpd.csv", index=False)
     resultado["sesgos"].to_csv(RUTA_SALIDAS / "sesgos_prob_cpd.csv", index=False)
+    _guardar_contraste("prob_cpd", sig.contraste_clasificador(tabla["tiene_cpd"], resultado["probabilidades"][resultado["elegido"]]))
     modelo, columnas = mp.modelos_candidatos()[resultado["elegido"]]
     final = mp.ajustar_final(tabla, modelo, columnas)
     RUTA_MODELOS.mkdir(exist_ok=True)
@@ -503,7 +555,7 @@ def _figuras_errores(paneles: list[tuple[str, dict, str, str]]) -> dict[str, str
     for eje, (titulo, res, col, etiqueta) in zip(ejes.flat, paneles):
         tabla = res["metricas"].pivot(index="modelo", columns="particion", values=col).sort_values("validacion")
         x = np.arange(len(tabla))
-        eje.bar(x - 0.2, tabla["validacion"], 0.4, color=COLOR_REAL, edgecolor=FONDO, lw=1, label="validación (24 orígenes)")
+        eje.bar(x - 0.2, tabla["validacion"], 0.4, color=COLOR_REAL, edgecolor=FONDO, lw=1, label="validación (48 orígenes)")
         eje.bar(x + 0.2, tabla["test"], 0.4, color=COLOR_PREVISTO, edgecolor=FONDO, lw=1, label="test (1 origen)")
         eje.set_xticks(x, [nombre(m) + (" (elegido)" if m == res["elegido"] else "") for m in tabla.index], rotation=35, ha="right", fontsize=7.5)
         for texto, modelo in zip(eje.get_xticklabels(), tabla.index):
@@ -758,6 +810,9 @@ def ejecutar_anual(panel: pd.DataFrame) -> dict:
             "cobertura_actual_pct": cobertura(renovable_12m, d["ultimos_12m"]),
             "cobertura_prevista_pct": cobertura(renovable_prevista, d["prevision_12m"]),
         }
+        serie_g = reales_g[reales_g["serie"] == codigo].set_index("mes")["real"]
+        if len(serie_g):  # serie mensual de la generación renovable (MWh) para el gráfico de la ficha del modelo
+            salida["cobertura_renovable"]["ccaa"][codigo].update(_serie_publicada(serie_g, prev_g[prev_g["serie"] == codigo], 0))
 
     # Gas y tiempo (entradas del precio de la luz, inestables): backtesting a 1 año y previsión de los 12 meses.
     gas_tiempo_res = None
@@ -777,8 +832,10 @@ def ejecutar_anual(panel: pd.DataFrame) -> dict:
             salida["gas_tiempo"]["modelos"][nombre] = {
                 "modelo": res_x["elegido"], "miembros": res_x["miembros"],
                 "acierto_validacion": round(float(m_x["validacion"]), 1), "acierto_test": round(float(m_x["test"]), 1),
+                **_serie_publicada(reales_x.set_index("mes")["real"], prev_x, 1),
             }
             res_x["metricas"].to_csv(RUTA_SALIDAS / f"anual_metricas_{nombre}.csv", index=False)
+            _guardar_contraste(f"anual/{nombre}", res_x["contraste"])
             prev_x.to_csv(RUTA_SALIDAS / f"anual_prevision_{nombre}.csv", index=False)
         print(f"  gas y tiempo: diagnóstico del precio con los reales {diagnostico:.1f} %; " + ", ".join(f"{k} {v['acierto_validacion']} %" for k, v in salida["gas_tiempo"]["modelos"].items()))
 
@@ -814,6 +871,21 @@ def ejecutar_anual(panel: pd.DataFrame) -> dict:
             "mes_reserva_minima": mes(p_res["mes"].iloc[0]) if len(p_res) else None,
         }
     bt_op["detalle"].to_csv(RUTA_SALIDAS / "operacion_backtesting.csv", index=False)
+    # Regla «o significativo, o la referencia» sobre la cadena entera: la misma cadena con las referencias ingenuas de
+    # temperatura y renovable. Si la cadena elegida no la supera, se publica la operación con el clima y el mix del
+    # último año (que es lo que da esa referencia para la media de 12 meses).
+    ref_t = sig.referencia_de(res_t["predicciones"]["modelo"].unique(), None)
+    ref_v = sig.referencia_de(res_v["predicciones"]["modelo"].unique(), None)
+    bt_ref = operacion.backtesting({**res_t, "elegido": ref_t}, {**res_v, "elegido": ref_v}, ccaa_de, params, factor_emision)
+    nombre_ref_op = f"{ref_t} (temperatura) y {ref_v} (renovable)"
+    decision_op = _decision_cadena(_contraste_cadena(
+        bt_op["detalle"], bt_ref["detalle"], "consumo_prev_mwh", "consumo_real_mwh", nombre_ref_op), nombre_ref_op)
+    if decision_op["usa_referencia"]:
+        for v in salida["operacion"]["provincias"].values():
+            v.update(pue_previsto=v["pue_actual"], consumo_previsto_mwh=v["consumo_actual_mwh"], emisiones_previsto_t=v["emisiones_actual_t"])
+        salida["operacion"].update(acierto_consumo=round(bt_ref["acierto_consumo"], 1), acierto_emisiones=round(bt_ref["acierto_emisiones"], 1),
+                                   usa_referencia=True)
+    _guardar_contraste("operacion", decision_op)
     tabla_op.to_csv(RUTA_SALIDAS / "operacion_cpd_provincia.csv", index=False)
 
     # Impacto previsto del CPD sobre los recursos locales (P2): electricidad, red y agua de su comunidad.
@@ -822,12 +894,23 @@ def ejecutar_anual(panel: pd.DataFrame) -> dict:
     pob = pd.read_csv(CARPETA_TABLAS / "poblacion.csv", dtype={"codigo_provincia": str})
     pob = pob[pob["anio"] == pob["anio"].max()].assign(ccaa=lambda d: d["codigo_provincia"].map(ccaa_de)).groupby("ccaa")["poblacion"].sum()
     pob.loc[impacto_local.CODIGO_CEUTA_MELILLA] = pob.get("18", 0.0) + pob.get("19", 0.0)
+    val_imp = impacto_local.validar_impacto_electrico(res_t, res_d, ccaa_de, params, "validacion")
+    # Regla «o significativo, o la referencia»: si la cadena (temperatura y demanda elegidas) no supera a la misma cadena
+    # con las referencias ingenuas, el impacto se calcula con el consumo y la demanda del último año.
+    ref_d = sig.referencia_de(res_d["predicciones"]["modelo"].unique(), None)
+    ref_imp = impacto_local.validar_impacto_electrico({**res_t, "elegido": ref_t}, {**res_d, "elegido": ref_d}, ccaa_de, params, "validacion")
+    nombre_ref_imp = f"{ref_t} (temperatura) y {ref_d} (demanda)"
+    decision_imp = _decision_cadena(_contraste_cadena(
+        val_imp["detalle"], ref_imp["detalle"], "pct_prev", "pct_real", nombre_ref_imp), nombre_ref_imp)
+    op_imp, dem_imp = salida["operacion"]["provincias"], salida["demanda"]["ccaa"]
+    if decision_imp["usa_referencia"]:
+        op_imp = {k: {**v, "pue_previsto": v["pue_actual"], "consumo_previsto_mwh": v["consumo_actual_mwh"]} for k, v in op_imp.items()}
+        dem_imp = {k: {**v, "prevision_12m": v["ultimos_12m"]} for k, v in dem_imp.items()}
     tabla_imp = impacto_local.impacto_provincias(
-        salida["operacion"]["provincias"], salida["demanda"]["ccaa"],
+        op_imp, dem_imp,
         pd.read_csv(CARPETA_TABLAS / "capacidad_ccaa.csv", dtype={"codigo_ccaa": str}),
         pd.read_csv(CARPETA_TABLAS / "agua_ccaa.csv", dtype={"codigo_ccaa": str}), pob, ccaa_de, params,
     )
-    val_imp = impacto_local.validar_impacto_electrico(res_t, res_d, ccaa_de, params, "validacion")
     test_imp = impacto_local.validar_impacto_electrico(res_t, res_d, ccaa_de, params, "test")
     print(f"  impacto local (P2): acierto del % eléctrico {val_imp['acierto']:.1f} % validación ({val_imp['origenes']} orígenes)"
           + (f", {test_imp['acierto']:.1f} % test" if test_imp["acierto"] is not None else ", sin test común"))
@@ -847,6 +930,10 @@ def ejecutar_anual(panel: pd.DataFrame) -> dict:
         },
     }
     tabla_imp.to_csv(RUTA_SALIDAS / "impacto_local_provincia.csv", index=False)
+    if decision_imp["usa_referencia"]:
+        salida["impacto_local"].update(acierto_validacion=round(ref_imp["acierto"], 1) if ref_imp["acierto"] is not None else None,
+                                       usa_referencia=True)
+    _guardar_contraste("impacto_local", decision_imp)
 
     # Atracción empresarial (E42): sociedades mercantiles creadas por provincia a 1 año (INE).
     empresas_res = None
@@ -869,8 +956,12 @@ def ejecutar_anual(panel: pd.DataFrame) -> dict:
                 for f in tabla_e.itertuples()
             },
         }
+        for codigo, grupo in reales_e.groupby("serie"):  # serie mensual por provincia para el gráfico de la ficha
+            if codigo in salida["empresas"]["provincias"]:
+                salida["empresas"]["provincias"][codigo].update(_serie_publicada(grupo.set_index("mes")["real"], prev_e[prev_e["serie"] == codigo], 0))
         print(f"  atracción empresarial (E42): {res_e['elegido']} · mes a mes {m_e['validacion']:.1f} % / {m_e['test']:.1f} %; total 12 meses {res_e['acierto_anual']['validacion']:.1f} % / {res_e['acierto_anual']['test']:.1f} %")
         res_e["metricas"].to_csv(RUTA_SALIDAS / "anual_metricas_empresas.csv", index=False)
+        _guardar_contraste("anual/empresas", res_e["contraste"])
         prev_e.to_csv(RUTA_SALIDAS / "anual_prevision_empresas.csv", index=False)
         tabla_e.to_csv(RUTA_SALIDAS / "atraccion_empresarial_provincia.csv", index=False)
         empresas_res = {"resultado": res_e, "tabla": tabla_e, "resumen": salida["empresas"]}
@@ -888,6 +979,7 @@ def ejecutar_anual(panel: pd.DataFrame) -> dict:
     ):
         res["metricas"].to_csv(RUTA_SALIDAS / f"anual_metricas_{nombre_res}.csv", index=False)
         res["por_horizonte"].to_csv(RUTA_SALIDAS / f"anual_por_horizonte_{nombre_res}.csv", index=False)
+        _guardar_contraste(f"anual/{nombre_res}", res["contraste"])
     prev_v.to_csv(RUTA_SALIDAS / "anual_prevision_renovables.csv", index=False)
     prev_g.to_csv(RUTA_SALIDAS / "anual_prevision_generacion_renovable.csv", index=False)
     pd.DataFrame.from_dict(salida["cobertura_renovable"]["ccaa"], orient="index").rename_axis("codigo_ccaa").to_csv(RUTA_SALIDAS / "cobertura_renovable_ccaa.csv")
@@ -1231,6 +1323,7 @@ def ejecutar_10_anios() -> dict:
         "prevision": [{"anio": int(f.anio), "valor": round(f.prevision_twh, 1), "inferior": round(f.inferior_twh, 1), "superior": round(f.superior_twh, 1)} for f in prevision.itertuples()],
     }
     resultado["backtesting"].to_csv(RUTA_SALIDAS / "backtesting_10_anios.csv", index=False)
+    _guardar_contraste("diez", resultado["contraste"])
     prevision.to_csv(RUTA_SALIDAS / "prevision_10_anios.csv", index=False)
     (RUTA_SALIDAS / "prevision_10_anios.json").write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -1534,6 +1627,8 @@ def ejecutar_medio_plazo() -> dict:
     decada_t, decada_r = medio.acierto_media_decada(res_t), medio.acierto_media_decada(res_r)
     diagnosticos_t = medio.diagnosticos_por_horizonte(res_t)
     diagnosticos_r = medio.diagnosticos_por_horizonte(res_r)
+    _guardar_contraste("medio/temperatura", res_t["contraste"])
+    _guardar_contraste("medio/reservas", res_r["contraste"])
     print(
         f"  temperatura a 10 años: {res_t['elegido']} · {res_t['acierto_validacion']:.1f} % / {res_t['acierto_test']:.1f} % "
         f"(MAE {res_t['mae_validacion']:.2f} / {res_t['mae_test']:.2f} °C); consumo {consumo['acierto_validacion']:.1f} % / {consumo['acierto_test']:.1f} %"
@@ -1568,6 +1663,7 @@ def ejecutar_medio_plazo() -> dict:
             "media_10a_real_pct": round(float(reservas[ambito].iloc[-10:].mean()), 1),
             "media_decada_prevista_pct": round(float(d["prevision"].mean()), 1),
             "inferior_anual_pct": round(float(d["inferior"].min()), 1),
+            **_serie_publicada(reservas[ambito], d, 1, n=30, anual=True),
         }
     final_t = prev_t[prev_t["horizonte_anios"] == medio.HORIZONTE_ANIOS].set_index("serie")
     for f in tabla_op.itertuples():
@@ -1579,6 +1675,7 @@ def ejecutar_medio_plazo() -> dict:
             "pue_10a": round(f.pue_10a, 3), "pue_final": round(f.pue_final, 3),
             "consumo_10a_mwh": round(f.consumo_10a_mwh, 0), "consumo_final_mwh": round(f.consumo_final_mwh, 0), "cambio_consumo_pct": round(f.cambio_consumo_pct, 2),
             "ambito": ambito, "reserva_decada_prevista_pct": salida["ambitos"].get(ambito, {}).get("media_decada_prevista_pct") if ambito else None,
+            **_serie_publicada(temp[f.codigo_provincia], prev_t[prev_t["serie"] == f.codigo_provincia], 2, n=30, anual=True),
         }
     for nombre, res in (("temperatura", res_t), ("reservas", res_r)):
         res["metricas"].to_csv(RUTA_SALIDAS / f"medio_plazo_metricas_{nombre}.csv", index=False)
@@ -1649,6 +1746,9 @@ def ejecutar_sismico() -> dict:
     m = resultado["metricas"].set_index(["modelo", "particion"])
     print(f"  elegido {resultado['elegido']} · accuracy {100 * m.loc[(resultado['elegido'], 'validacion'), 'accuracy']:.1f} % (validación)")
     resultado["metricas"].to_csv(RUTA_SALIDAS / "metricas_sismico.csv", index=False)
+    pred_s = resultado["predicciones"]
+    val_s = pred_s[(pred_s["modelo"] == resultado["elegido"]) & (pred_s["particion"] == "validacion")].dropna(subset=["objetivo"])
+    _guardar_contraste("sismico", sig.contraste_clasificador(val_s["objetivo"], val_s["prob"]))
     resultado["prevision"].to_csv(RUTA_SALIDAS / "prevision_sismico.csv", index=False)
     return resultado
 
@@ -1720,6 +1820,32 @@ def control_de_acierto(anual_res: dict, diez: dict, prob: dict, medio: dict | No
     return tabla
 
 
+def control_desde_ficheros() -> pd.DataFrame:
+    """Rehace la tabla del requisito de acierto con las salidas ya guardadas, sin reentrenar (`--solo control`).
+
+    Sirve tras reentrenar por etapas (`--solo anual`, `--solo medio_plazo`…), que no rehacen la tabla. Las filas de la
+    probabilidad de CPD y del riesgo sísmico se conservan de la tabla anterior (sus etapas no cambian aquí).
+    """
+    import json
+
+    def leer(nombre: str) -> dict:
+        return json.loads((RUTA_SALIDAS / nombre).read_text(encoding="utf-8"))
+
+    anterior = pd.read_csv(RUTA_SALIDAS / "control_acierto.csv")
+    prob = anterior[anterior["modelo"].str.startswith("Presencia actual de CPD")]
+    sismico = anterior[anterior["modelo"].str.startswith("Riesgo sísmico")]
+    medio = leer("prevision_medio_plazo.json")
+    tabla = control_de_acierto(
+        {"json": leer("previsiones_1_anio.json"), "figuras": {}},
+        {"acierto": leer("prevision_10_anios.json")["acierto"]},
+        {"metricas_umbral": {"accuracy": float(prob["acierto_validacion"].iloc[0]) / 100 if len(prob) else float("nan")}},
+        {"json": medio},
+    )
+    tabla = pd.concat([tabla, sismico], ignore_index=True)
+    tabla.to_csv(RUTA_SALIDAS / "control_acierto.csv", index=False)
+    return tabla
+
+
 @_con_estilo
 def _figura_control(tabla: pd.DataFrame) -> str:
     """Barras de acierto (validación y test) de cada modelo frente al mínimo, el objetivo y el umbral de sospecha."""
@@ -1756,7 +1882,7 @@ def main() -> None:
     parser.add_argument("--sin-eda", action="store_true", help="no regenera las figuras ni el informe EDA")
     parser.add_argument(
         "--solo",
-        choices=("eda", "demanda", "prob_cpd", "precio", "anual", "nacional_10", "estacionariedad", "medio_plazo", "sismico"),
+        choices=("eda", "demanda", "prob_cpd", "precio", "anual", "nacional_10", "estacionariedad", "medio_plazo", "sismico", "control"),
         help="ejecuta una etapa independiente y escribe solo sus salidas; no regenera informes agregados",
     )
     args = parser.parse_args()
@@ -1788,6 +1914,8 @@ def main() -> None:
             ejecutar_estacionariedad(panel)
         elif args.solo == "medio_plazo":
             ejecutar_medio_plazo()
+        elif args.solo == "control":
+            print(control_desde_ficheros().to_string(index=False))
         else:
             ejecutar_sismico()
         print(f"Etapa {args.solo} hecha en {time.time() - inicio:.0f} s")
@@ -1834,7 +1962,7 @@ def main() -> None:
 
     print("Informes")
     _escribir(informe.informe_anual(anual_res, fecha, diez, control), RUTA_DOCS / "analisis" / "previsiones_1_anio.md")
-    _escribir(informe.informe_metricas(demanda, prob, fecha, precio), RUTA_DOCS / "analisis" / "metricas.md")
+    _escribir(informe.informe_metricas(demanda, prob, fecha, precio, sig.leer(RUTA_SALIDAS)), RUTA_DOCS / "analisis" / "metricas.md")
     _escribir(informe.ficha_demanda(demanda, fecha), RUTA_DOCS / "modelos" / "demanda_ccaa.md")
     _escribir(informe.ficha_prob_cpd(prob, tabla, figura_roc, fecha), RUTA_DOCS / "modelos" / "prob_cpd.md")
     _escribir(informe.ficha_precio(precio, fecha), RUTA_DOCS / "modelos" / "precio_luz.md")

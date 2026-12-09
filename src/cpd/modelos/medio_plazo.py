@@ -33,6 +33,7 @@ import pandas as pd
 
 from cpd import simulator as sim
 from cpd.modelos.anual import MARGEN_COMBINACION, MIEMBROS_COMBINACION
+from cpd.modelos import significancia
 from cpd.modelos.metricas import acierto_pct
 
 HORIZONTE_ANIOS: int = 10
@@ -154,11 +155,13 @@ def evaluar(anual: pd.DataFrame, primer_origen: int, modelos: dict[str, ModeloAn
     m = metricas.set_index(["modelo", "particion"])
     individual = m.xs("validacion", level="particion")["mae"].drop("combinacion").sort_values()
     elegido = str(individual.index[0]) if individual.iloc[0] < m.loc[("combinacion", "validacion"), "mae"] * (1 - MARGEN_COMBINACION) else "combinacion"
+    # Regla del proyecto: o significativo frente a la referencia ingenua, o la referencia (cpd.modelos.significancia).
+    elegido, contraste = significancia.elegir_con_significancia(pred, elegido, HORIZONTE_ANIOS)
     return {
         "predicciones": pred, "metricas": metricas, "miembros": miembros, "elegido": elegido,
         "acierto_validacion": float(m.loc[(elegido, "validacion"), "acierto"]), "acierto_test": float(m.loc[(elegido, "test"), "acierto"]),
         "mae_validacion": float(m.loc[(elegido, "validacion"), "mae"]), "mae_test": float(m.loc[(elegido, "test"), "mae"]),
-        "origenes_validacion": origenes_val, "origen_test": origen_test,
+        "origenes_validacion": origenes_val, "origen_test": origen_test, "contraste": contraste,
     }
 
 
