@@ -36,6 +36,8 @@ EVAL_10_ANIOS = (
     "(2015) y prueba con los 10 años siguientes reales. Elección solo con la validación."
 )
 FORMULA_WAPE = "Acierto = 100 × (1 − Σ|real − previsto| ÷ Σ|real|)  (100 − WAPE)"
+# Marca en «calculo»: se sustituye por la previsión del modelo que de verdad se usa (texto_prevision).
+PREVISION_ELEGIDO = "{prevision_elegido}"
 
 # Para qué se usa cada modelo en la decisión. Coincide con lo que hace frontend/scripts/simular_provincias.py.
 USOS: dict[str, str] = {
@@ -62,7 +64,7 @@ CATALOGO: list[dict[str, Any]] = [
         "grupos": [(None, ("anual", "demanda"), ("anual", "demanda"))],
         "metodo": "Candidatos de series temporales (suavizado exponencial ETS, mismo mes del año anterior, regresión "
                   "ridge con el historial y el calendario…) ajustados sobre el logaritmo de la demanda.",
-        "calculo": ["Previsión = media de las previsiones de los modelos combinados", FORMULA_WAPE],
+        "calculo": [PREVISION_ELEGIDO, FORMULA_WAPE],
         "evaluacion": EVAL_1_ANIO,
         "limitaciones": "Los meses provisionales o anómalos de REData se descartan en el control de calidad; no "
                         "anticipa cambios estructurales (nuevos grandes consumos).",
@@ -519,6 +521,19 @@ def _elegido(clave: tuple[str, str | None] | None, carpeta: Path) -> tuple[str |
     return d.get("modelo"), list(d.get("miembros") or [])
 
 
+def texto_prevision(elegido: str | None, contraste: dict[str, Any] | None) -> str:
+    """Cómo sale la previsión publicada: la media de la combinación, el modelo elegido solo o la referencia ingenua
+    (si el elegido no la supera con significación, regla «o significativo, o la referencia»)."""
+    from cpd.modelos.informe import NOMBRES_MODELO
+
+    usado = contraste["referencia"] if contraste and contraste.get("usa_referencia") and contraste.get("referencia") else elegido
+    if usado == "combinacion":
+        return "Previsión = media de las previsiones de los modelos combinados"
+    if usado:
+        return f"Previsión = la del modelo elegido, sin combinar: {NOMBRES_MODELO.get(usado, usado)}"
+    return "Previsión = la del modelo elegido con la validación"
+
+
 def construir(curado: Path = CURADO) -> dict[str, Any]:
     """Fichas de todos los modelos del catálogo, con los periodos y los candidatos medidos sobre los datos."""
     from cpd.modelos import significancia
@@ -541,6 +556,10 @@ def construir(curado: Path = CURADO) -> dict[str, Any]:
                 "candidatos": candidatos(clave_metricas, elegido, miembros, carpeta),
                 "contraste": contrastes.get(clave_contraste(clave_metricas)),
             })
+        if PREVISION_ELEGIDO in ficha["calculo"]:
+            grupo = ficha["grupos"][0] if ficha["grupos"] else {}
+            texto = texto_prevision(grupo.get("elegido"), grupo.get("contraste"))
+            ficha["calculo"] = [texto if c == PREVISION_ELEGIDO else c for c in ficha["calculo"]]
         # Las cadenas sin candidatos propios (operación, impacto) se contrastan enteras frente a las referencias.
         ficha["contraste"] = contrastes.get(entrada["id"]) if not entrada["grupos"] else None
         fichas.append(ficha)

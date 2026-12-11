@@ -518,6 +518,8 @@ VARIABLES_MODELO: dict[str, tuple[str, str]] = {
     "prob_cpd": ("Probabilidad de tener CPD", "%"),
     "sismico": ("Probabilidad de algún terremoto M ≥ 3 el año siguiente", "%"),
 }
+# Modelos cuya salida es el propio clima (temperatura o PUE): su regresión del VAN no se controla por la temperatura.
+MODELOS_CLIMA: frozenset[str] = frozenset({"temperatura", "operacion", "medio_plazo"})
 # Modelos con una sola cifra para España: no se pueden cruzar con el VAN de cada provincia.
 NACIONALES: dict[str, str] = {
     "entradas_precio": "Gas, eólica, solar e hidráulica son series nacionales: entran en el VAN solo a través del precio de la luz.",
@@ -581,15 +583,24 @@ def salidas_modelos_provincia(curado: Path, ccaa_de: dict[str, str], ambito_de: 
     return pd.DataFrame(columnas, index=codigos).astype(float)
 
 
-def regresiones_van(van: pd.Series, salidas: pd.DataFrame, van_precio: dict[str, pd.Series], precios: dict[str, float]) -> dict[str, Any]:
+def regresiones_van(van: pd.Series, salidas: pd.DataFrame, van_precio: dict[str, pd.Series], precios: dict[str, float],
+                    temperatura: pd.Series | None = None) -> dict[str, Any]:
     """Regresión lineal del VAN (€) de las provincias sobre la salida de cada modelo (`cpd.modelos.significancia`).
 
     El precio de la luz es nacional: su regresión usa el VAN de cada provincia con cada precio (media de 12 meses del
     mapa y escenarios del modelo de precios). Los modelos solo nacionales llevan el motivo por el que no hay regresión.
+
+    Con `temperatura` (°C, la que fija el PUE en el simulador), cada regresión lleva también `controlada`: la pendiente
+    con la misma temperatura. Entre provincias el VAN depende casi solo del clima, así que una salida que se mueve con
+    la temperatura (por ejemplo, la demanda de las comunidades más cálidas) puede salir significativa sin intervenir en
+    el VAN. Los modelos que son el propio clima (`MODELOS_CLIMA`) no se controlan.
     """
     salida: dict[str, Any] = {}
     for modelo in salidas.columns:
-        res = significancia.regresion_lineal(salidas[modelo].reindex(van.index), van)
+        x = salidas[modelo].reindex(van.index)
+        res = significancia.regresion_lineal(x, van)
+        if res and temperatura is not None and modelo not in MODELOS_CLIMA:
+            res["controlada"] = significancia.regresion_controlada(x, van, temperatura.reindex(van.index))
         salida[modelo] = res or {"motivo": "Sin datos suficientes o sin variación entre provincias."}
     pares = [(precios[clave], v) for clave, serie in van_precio.items() if clave in precios for v in serie]
     res = significancia.regresion_lineal([x for x, _ in pares], [y for _, y in pares])
@@ -945,7 +956,8 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         # Regresión lineal de la rentabilidad (VAN) sobre la salida de cada modelo, con el VAN de este tipo de CPD.
         van_base_t = pd.to_numeric(r_t["van_eur"], errors="coerce")
         precios_t = {"mapa": meta["precio_12m"], **(dict(escenarios) if precio_luz else {})}
-        regresion[clave_tipo] = regresiones_van(van_base_t, salidas_prov, {"mapa": van_base_t, **van_t}, precios_t)
+        regresion[clave_tipo] = regresiones_van(van_base_t, salidas_prov, {"mapa": van_base_t, **van_t}, precios_t,
+                                                pd.to_numeric(r_t["temp_media_c"], errors="coerce"))
         # Vida del CPD por fases: qué separa a las provincias en la obra, el arranque y la operación (cpd.fases).
         if fases_cfg:
             fases_tipo[clave_tipo] = analisis_fases(

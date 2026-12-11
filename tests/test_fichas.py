@@ -44,6 +44,22 @@ def test_candidatos_marcan_el_elegido_y_ordenan_por_validacion(tmp_path):
     assert fichas.candidatos(("anual", "no_existe"), None, [], tmp_path) == []
 
 
+def test_texto_prevision_sigue_al_modelo_que_se_usa():
+    """El «Cálculo» de la ficha dice el modelo publicado: la combinación, el elegido solo o la referencia."""
+    assert fichas.texto_prevision("combinacion", None) == "Previsión = media de las previsiones de los modelos combinados"
+    assert fichas.texto_prevision("ets", {"usa_referencia": False, "referencia": "estacional"}) == (
+        "Previsión = la del modelo elegido, sin combinar: ETS (Holt-Winters amortiguado)")
+    # Si no supera a la referencia con significación, se publica la referencia.
+    assert fichas.texto_prevision("ets", {"usa_referencia": True, "referencia": "estacional"}).endswith(
+        "Mismo mes del año anterior (estacional)")
+    assert fichas.texto_prevision(None, None) == "Previsión = la del modelo elegido con la validación"
+
+
+def test_ninguna_ficha_publica_la_marca_de_prevision():
+    for ficha in fichas.construir()["fichas"]:
+        assert fichas.PREVISION_ELEGIDO not in ficha["calculo"], ficha["id"]
+
+
 def test_acierto_a_10_anios_es_100_menos_wape():
     bt = pd.DataFrame({"modelo": ["m", "m"], "prevision_twh": [110.0, 90.0], "real_twh": [100.0, 100.0]})
     assert fichas._wape_por_modelo(bt)["m"] == pytest.approx(90.0)
