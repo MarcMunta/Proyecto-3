@@ -202,6 +202,56 @@ def regresion_lineal(x: Iterable[float], y: Iterable[float]) -> dict[str, Any] |
     }
 
 
+def regresion_controlada(x: Iterable[float], y: Iterable[float], control: Iterable[float]) -> dict[str, Any] | None:
+    """Regresión lineal por MCO de `y` sobre `x` **con la misma `control`**: y = b0 + pendiente × x + b2 × control.
+
+    Sirve para separar una asociación de su causa común: entre provincias, el VAN depende de la temperatura (fija el
+    PUE y la factura de la luz); si `x` también se mueve con la temperatura, la regresión simple puede salir
+    significativa sin que `x` intervenga en el VAN. La pendiente de `x` aquí es la que queda con la temperatura fija.
+
+    Returns:
+        `n`, `pendiente` (de `x`), `p_valor` (pendiente ≠ 0, bilateral, t con n − 3 gl), `ic95` de la pendiente,
+        `significativo` y `exacta`. Si `control` explica `y` entera (el VAN es una función de la temperatura), la
+        pendiente es 0 sin error y `exacta` es True: el p-valor de ese ajuste sería solo ruido numérico.
+        None con menos de 4 puntos o si `x` y `control` son colineales (no se pueden separar).
+    """
+    xs = np.asarray(list(x), dtype=float)
+    ys = np.asarray(list(y), dtype=float)
+    zs = np.asarray(list(control), dtype=float)
+    validos = np.isfinite(xs) & np.isfinite(ys) & np.isfinite(zs)
+    xs, ys, zs = xs[validos], ys[validos], zs[validos]
+    n = len(xs)
+    if n < 4 or np.ptp(xs) == 0 or np.ptp(zs) == 0:
+        return None
+    diseno = np.column_stack([np.ones(n), xs, zs])
+    if np.linalg.matrix_rank(diseno) < 3 or abs(np.corrcoef(xs, zs)[0, 1]) > 0.999:
+        return None
+    solo_control = np.column_stack([np.ones(n), zs])
+    resto = ys - solo_control @ np.linalg.lstsq(solo_control, ys, rcond=None)[0]
+    if float(resto @ resto) <= 1e-12 * float(((ys - ys.mean()) @ (ys - ys.mean())) or 1.0):
+        return {"n": n, "pendiente": 0.0, "p_valor": 1.0, "ic95": [0.0, 0.0], "significativo": False, "exacta": True}
+    coef, *_ = np.linalg.lstsq(diseno, ys, rcond=None)
+    residuos = ys - diseno @ coef
+    gl = n - 3
+    varianza = float(residuos @ residuos) / gl
+    error = math.sqrt(varianza * float(np.linalg.inv(diseno.T @ diseno)[1, 1]))
+    pendiente = float(coef[1])
+    if error == 0:  # ajuste exacto: la pendiente se conoce sin error
+        p = 0.0 if pendiente != 0 else 1.0
+        return {"n": n, "pendiente": pendiente, "p_valor": p, "ic95": [pendiente, pendiente], "significativo": p < ALFA,
+                "exacta": False}
+    p = float(2 * stats.t.sf(abs(pendiente / error), gl))
+    margen = float(stats.t.ppf(1 - ALFA / 2, gl) * error)
+    return {
+        "n": n,
+        "pendiente": pendiente,
+        "p_valor": round(p, 4),
+        "ic95": [pendiente - margen, pendiente + margen],
+        "significativo": bool(p < ALFA),
+        "exacta": False,
+    }
+
+
 def guardar(clave: str, resultado: dict[str, Any] | None, carpeta: Path) -> None:
     """Añade o sustituye el contraste del modelo `clave` en `significancia_modelos.json` (las demás entradas quedan)."""
     ruta = carpeta / NOMBRE_FICHERO

@@ -1,12 +1,19 @@
 ---
 tags: [metodologia, estado, auditoria, plan, p3]
 estado: borrador
-actualizado: 2026-12-09
+actualizado: 2026-12-11
 ---
 
 # 07 · Estado actual (auditoría y plan)
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
+
+## Ficha de la demanda corregida (11/12/2026, rama `fix/ficha-demanda`, PR #18)
+
+- **Cálculo (I95):** la ficha de la demanda decía «Previsión = media de las previsiones de los modelos combinados», pero se publica ETS solo (ganó a la combinación por más de un 5 % en validación). Ahora el texto sale del modelo elegido de cada ficha (`fichas.texto_prevision`).
+- **Rentabilidad y clima (I95):** «0,33 M€ menos de VAN por cada 10.000 GWh, relación significativa» era una asociación a través de la temperatura: las comunidades con más demanda son algo más cálidas y el VAN de cada provincia depende solo de su temperatura (PUE). La ficha añade la misma regresión con la temperatura fija; con ella el VAN no cambia, y la ficha lo dice. Afecta igual a los demás modelos que no son clima.
+- **Publicación local:** datos regenerados y versión local `20261211T174527Z-cd5655e86aab` activa (sin reentrenar ni descargar).
+- **Tests:** 260 de Python y 74 del frontend, build correcto.
 
 ## Idioma, daltonismo y presentación en inglés (09/12/2026, PR #16 fusionada en `main`)
 

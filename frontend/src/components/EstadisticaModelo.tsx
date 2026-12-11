@@ -199,6 +199,20 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
   const resumen = t(`${num(Math.abs(efecto), decEfecto)} M€ ${efecto >= 0 ? "más" : "menos"} de VAN por cada ${paso}${unidad ? `${u} más` : ` más de ${variableMin}`}`,
     `${num(Math.abs(efecto), decEfecto)} M€ ${efecto >= 0 ? "more" : "less"} NPV for every ${paso}${unidad ? `${u} more` : ` more ${variableMin}`}`);
   const filas = ficha.id === "precio" ? null : [...puntos].sort((a, b) => a.x - b.x);
+  // Con la misma temperatura (la que fija el PUE): separa la relación propia del modelo de la que viene del clima.
+  const ctrl = reg.controlada;
+  const efectoCtrl = ctrl?.pendiente != null ? (ctrl.pendiente * pasoX) / 1e6 : null;
+  const decCtrl = efectoCtrl != null && Math.abs(efectoCtrl) < 0.1 ? 3 : decEfecto;
+  // Por debajo de 500 € por paso se escribe 0: con la temperatura fija, el VAN de algunos tipos no cambia nada.
+  const esCero = (v: number) => Math.abs(v) < 5e-4;
+  const millones = (v: number) => (esCero(v) ? "0" : `${v >= 0 ? "+" : "−"}${num(Math.abs(v), decCtrl)}`);
+  const icBruto = ctrl?.ic95 ? ctrl.ic95.map((v) => (v * pasoX) / 1e6) : null;
+  const icCtrl = icBruto && !icBruto.every(esCero) ? icBruto : null;
+  const veredicto = !reg.significativo
+    ? t("no significativa", "not significant")
+    : ctrl && !ctrl.significativo
+      ? t("no significativa con la misma temperatura", "not significant at the same temperature")
+      : t("relación significativa", "significant relationship");
   const etiquetaPunto = (p: PuntoRegresion) =>
     `${p.nombre}${p.etiqueta ? ` (${p.etiqueta})` : ""}: ${num(p.x, decX + 1)}${u} · ${t("VAN", "NPV")} ${num(p.y / 1e6, 1)} M€`;
   return (
@@ -206,7 +220,7 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
       <figcaption id={`${id}-t`} className="salida-titulo">{titulo}</figcaption>
       <p className="contraste-veredicto">
         <strong>{resumen}</strong>
-        <span>{reg.significativo ? t("relación significativa", "significant relationship") : t("no significativa", "not significant")}</span>
+        <span>{veredicto}</span>
       </p>
       <svg viewBox={`0 0 ${W} ${H}`} role="img"
         aria-label={t(`Regresión lineal del VAN sobre ${variable.toLowerCase()}: ${resumen}; R² ${num(reg.r2, 2)}, ${pIgual(reg.pValor)}, ${num(reg.n)} puntos`,
@@ -239,6 +253,14 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
           ic ? ` · IC 95 %: de ${num(ic[0]!, decEfecto)} a ${num(ic[1]!, decEfecto)} M€` : ""} · ${num(reg.n)} ${ficha.id === "precio" ? "puntos" : "provincias"}.`,
         `Linear regression: R² ${num(reg.r2, 2)} · ${pIgual(reg.pValor)}${
           ic ? ` · 95% CI: ${num(ic[0]!, decEfecto)} to ${num(ic[1]!, decEfecto)} M€` : ""} · ${num(reg.n)} ${ficha.id === "precio" ? "points" : "provinces"}.`))}
+        {ctrl?.exacta && <> {conGlosario(t(
+          `Con la misma temperatura (la que fija el PUE), el VAN no cambia: depende solo del clima${reg.significativo ? ", así que la relación viene del clima y no de este modelo" : ""}.`,
+          `At the same temperature (the one that sets the PUE), the NPV does not change: it depends only on the climate${reg.significativo ? ", so the relationship comes from the climate, not from this model" : ""}.`))}</>}
+        {ctrl && !ctrl.exacta && efectoCtrl != null && <> {conGlosario(t(
+          `Con la misma temperatura (la que fija el PUE): ${millones(efectoCtrl)} M€ por el mismo paso${icCtrl ? ` (IC 95 %: de ${millones(icCtrl[0]!)} a ${millones(icCtrl[1]!)})` : ""} · ${pIgual(ctrl.pValor)}${
+            reg.significativo && !ctrl.significativo ? ": la relación se explica por el clima, no por este modelo" : ""}.`,
+          `At the same temperature (the one that sets the PUE): ${millones(efectoCtrl)} M€ per the same step${icCtrl ? ` (95% CI: ${millones(icCtrl[0]!)} to ${millones(icCtrl[1]!)})` : ""} · ${pIgual(ctrl.pValor)}${
+            reg.significativo && !ctrl.significativo ? ": the climate explains the relationship, not this model" : ""}.`))}</>}
         {elegidos.length > 0 && <> {t(`En azul, ${d!.nombre}.`, `In blue, ${d!.nombre}.`)}</>}
         {reg.nota && <> {td(reg.nota)}.</>}
         {ficha.id === "precio"

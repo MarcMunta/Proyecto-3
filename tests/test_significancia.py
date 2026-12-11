@@ -91,6 +91,28 @@ def test_regresion_lineal():
     assert sig.regresion_lineal([1, np.nan, 3, 4, 5], [2, 4, np.nan, 8, 10])["n"] == 3  # solo pares completos
 
 
+def test_regresion_controlada_separa_la_causa_comun():
+    """Si el VAN solo depende de la temperatura y `x` se mueve con ella, la regresión simple sale significativa,
+    pero con la misma temperatura la pendiente de `x` deja de serlo."""
+    rng = np.random.default_rng(7)
+    temp = rng.normal(15, 2, size=52)
+    x = 0.5 * temp + rng.normal(0, 0.5, size=52)  # asociada a la temperatura, sin efecto propio
+    van = 100 - 4 * temp + rng.normal(0, 0.3, size=52)
+    assert sig.regresion_lineal(x, van)["significativo"] is True
+    controlada = sig.regresion_controlada(x, van, temp)
+    assert controlada["n"] == 52 and controlada["significativo"] is False
+    assert controlada["ic95"][0] < 0 < controlada["ic95"][1]
+    # Con efecto propio de x, sigue siendo significativa y recupera la pendiente.
+    con_efecto = sig.regresion_controlada(x, van + 3 * x, temp)
+    assert con_efecto["significativo"] is True and con_efecto["pendiente"] == pytest.approx(3, abs=0.3)
+    assert sig.regresion_controlada(temp, van, temp) is None  # x es el propio control: no se puede separar
+    # El VAN es una función exacta de la temperatura: con ella fija no cambia, sin p-valor de ruido numérico.
+    exacta = sig.regresion_controlada(x, 100 - 4 * temp, temp)
+    assert exacta == {"n": 52, "pendiente": 0.0, "p_valor": 1.0, "ic95": [0.0, 0.0], "significativo": False, "exacta": True}
+    assert controlada["exacta"] is False
+    assert sig.regresion_controlada([1, 2, 3], [1, 2, 3], [3, 1, 2]) is None  # menos de 4 puntos
+
+
 def test_guardar_y_leer(tmp_path):
     sig.guardar("anual/precio", {"p_valor": 0.01}, tmp_path)
     sig.guardar("prob_cpd", {"p_valor": 0.2}, tmp_path)

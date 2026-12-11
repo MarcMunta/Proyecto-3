@@ -164,6 +164,19 @@ export interface RegresionVan {
   significativo: boolean;
   nota: string | null;
   motivo: string | null;
+  /** La misma pendiente con la temperatura fija (la que fija el PUE); null en los modelos que son el propio clima. */
+  controlada: RegresionControlada | null;
+}
+
+/** Pendiente del VAN sobre la salida de un modelo con la misma temperatura (regresión con dos variables). */
+export interface RegresionControlada {
+  n: number | null;
+  pendiente: number | null;
+  pValor: number | null;
+  ic95: [number, number] | null;
+  significativo: boolean;
+  /** La temperatura explica el VAN entero: con ella fija, el VAN no cambia (pendiente 0 sin error). */
+  exacta: boolean;
 }
 
 /** Un año de la vida del CPD (cpd.fases): obra, arranque u operación. */
@@ -240,6 +253,19 @@ export interface SalidaModelo {
   valores: Map<string, number>;
 }
 
+function leerIc(v: unknown): [number, number] | null {
+  const ic = Array.isArray(v) && v.length === 2 ? [numero(v[0]), numero(v[1])] : null;
+  return ic && ic[0] != null && ic[1] != null ? [ic[0], ic[1]] : null;
+}
+
+function leerControlada(v: unknown): RegresionControlada | null {
+  if (!v || typeof v !== "object") return null;
+  const r = v as Record<string, unknown>;
+  const pendiente = numero(r.pendiente);
+  if (pendiente == null) return null;
+  return { n: numero(r.n), pendiente, pValor: numero(r.p_valor), ic95: leerIc(r.ic95), significativo: r.significativo === true, exacta: r.exacta === true };
+}
+
 function leerRegresiones(v: unknown): Record<string, RegresionVan> | undefined {
   if (!v || typeof v !== "object") return undefined;
   const salida: Record<string, RegresionVan> = {};
@@ -250,7 +276,7 @@ function leerRegresiones(v: unknown): Record<string, RegresionVan> | undefined {
     salida[modelo] = {
       n: numero(r.n), pendiente: numero(r.pendiente), ordenada: numero(r.ordenada), r2: numero(r.r2), pValor: numero(r.p_valor),
       ic95: ic && ic[0] != null && ic[1] != null ? [ic[0], ic[1]] : null, significativo: r.significativo === true,
-      nota: texto(r.nota), motivo: texto(r.motivo),
+      nota: texto(r.nota), motivo: texto(r.motivo), controlada: leerControlada(r.controlada),
     };
   }
   return salida;
