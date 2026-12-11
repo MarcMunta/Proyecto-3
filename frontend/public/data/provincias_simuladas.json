@@ -1,6 +1,6 @@
 {
  "tipo": "simulacion",
- "generado": "2026-12-01T22:30:53+01:00",
+ "generado": "2026-12-11T18:44:53+01:00",
  "actualizado": "2026-11-13T21:15:00",
  "mes_referencia": "2026-10",
  "precio_luz_usado_eur_mwh": 80.46,
@@ -838,7 +838,18 @@
       -6.005603679202788,
       -0.559752830504066
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "generacion_renovable": {
      "n": 52,
@@ -850,7 +861,18 @@
       512.387863034143,
       1238.8816329925637
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "renovables_pct": {
      "n": 51,
@@ -862,7 +884,18 @@
       2355.7144300441773,
       4432.012797139436
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 51,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "temperatura": {
      "n": 52,
@@ -886,7 +919,18 @@
       -12324.242675254234,
       -3942.255729660551
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 47,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "operacion": {
      "n": 52,
@@ -910,7 +954,18 @@
       -1598.0873216838104,
       163.30003728485235
      ],
-     "significativo": false
+     "significativo": false,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "empresas": {
      "n": 52,
@@ -922,7 +977,18 @@
       -12643.254119465872,
       -3764.6854192412047
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "medio_plazo": {
      "n": 52,
@@ -946,7 +1012,18 @@
       -4048.0245403824174,
       -1401.2632840199879
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "sismico": {
      "n": 52,
@@ -958,7 +1035,18 @@
       -3888.8114726362746,
       -917.9359330040891
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "precio": {
      "n": 260,
@@ -3001,7 +3089,18 @@
       -60.05603679202741,
       -5.59752830503972
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "generacion_renovable": {
      "n": 52,
@@ -3013,7 +3112,18 @@
       5123.878630341572,
       12388.81632992578
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "renovables_pct": {
      "n": 51,
@@ -3025,7 +3135,18 @@
       23557.144300441898,
       44320.12797139454
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 51,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "temperatura": {
      "n": 52,
@@ -3049,7 +3170,18 @@
       -123242.42675254316,
       -39422.55729660614
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 47,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "operacion": {
      "n": 52,
@@ -3073,7 +3205,18 @@
       -15980.8732168384,
       1633.0003728482898
      ],
-     "significativo": false
+     "significativo": false,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "empresas": {
      "n": 52,
@@ -3085,7 +3228,18 @@
       -126432.5411946566,
       -37646.8541924085
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "medio_plazo": {
      "n": 52,
@@ -3109,7 +3263,18 @@
       -40480.245403823996,
       -14012.632840199403
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "sismico": {
      "n": 52,
@@ -3121,7 +3286,18 @@
       -38888.11472636252,
       -9179.35933004038
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "precio": {
      "n": 260,
@@ -5003,7 +5179,18 @@
       -180.1681103760838,
       -16.79258491511797
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "generacion_renovable": {
      "n": 52,
@@ -5015,7 +5202,18 @@
       15371.63589102491,
       37166.448989777884
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "renovables_pct": {
      "n": 51,
@@ -5027,7 +5225,18 @@
       70671.43290132805,
       132960.38391418662
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 51,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "temperatura": {
      "n": 52,
@@ -5051,7 +5260,18 @@
       -369727.28025763045,
       -118267.6718898143
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 47,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "operacion": {
      "n": 52,
@@ -5075,7 +5295,18 @@
       -47942.61965051546,
       4899.001118545493
      ],
-     "significativo": false
+     "significativo": false,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "empresas": {
      "n": 52,
@@ -5087,7 +5318,18 @@
       -379297.62358397787,
       -112940.56257723022
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "medio_plazo": {
      "n": 52,
@@ -5111,7 +5353,18 @@
       -121440.73621147336,
       -42037.898520598166
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "sismico": {
      "n": 52,
@@ -5123,7 +5376,18 @@
       -116664.34417908979,
       -27538.077990122132
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "precio": {
      "n": 260,
@@ -6860,7 +7124,18 @@
       -360.3362207521676,
       -33.585169830236424
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "generacion_renovable": {
      "n": 52,
@@ -6872,7 +7147,18 @@
       30743.271782050015,
       74332.89797955584
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "renovables_pct": {
      "n": 51,
@@ -6884,7 +7170,18 @@
       141342.8658026563,
       265920.76782837306
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 51,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "temperatura": {
      "n": 52,
@@ -6908,7 +7205,18 @@
       -739454.5605152554,
       -236535.34377962325
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 47,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "operacion": {
      "n": 52,
@@ -6932,7 +7240,18 @@
       -95885.239301031,
       9798.002237090754
      ],
-     "significativo": false
+     "significativo": false,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "empresas": {
      "n": 52,
@@ -6944,7 +7263,18 @@
       -758595.247167958,
       -225881.12515446427
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "medio_plazo": {
      "n": 52,
@@ -6968,7 +7298,18 @@
       -242881.4724229468,
       -84075.79704119675
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "sismico": {
      "n": 52,
@@ -6980,7 +7321,18 @@
       -233328.68835817944,
       -55076.155980244366
      ],
-     "significativo": true
+     "significativo": true,
+     "controlada": {
+      "n": 52,
+      "pendiente": 0.0,
+      "p_valor": 1.0,
+      "ic95": [
+       0.0,
+       0.0
+      ],
+      "significativo": false,
+      "exacta": true
+     }
     },
     "precio": {
      "n": 260,

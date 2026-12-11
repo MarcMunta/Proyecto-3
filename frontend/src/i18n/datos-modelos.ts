@@ -186,6 +186,7 @@ export const DATOS_MODELOS: Diccionario = {
 
     // ---- Fichas de modelo: cálculo
     "Previsión = media de las previsiones de los modelos combinados": "Forecast = mean of the forecasts of the blended models",
+    "Previsión = la del modelo elegido con la validación": "Forecast = that of the model chosen in validation",
     "Acierto = 100 × (1 − Σ|real − previsto| ÷ Σ|real|)  (100 − WAPE)": "Accuracy = 100 × (1 − Σ|actual − forecast| ÷ Σ|actual|)  (100 − WAPE)",
     "Cobertura renovable (%) = 100 × generación renovable prevista ÷ demanda prevista": "Renewable coverage (%) = 100 × forecast renewable generation ÷ forecast demand",
     "% renovable = 100 × generación renovable ÷ generación total": "% renewable = 100 × renewable generation ÷ total generation",
@@ -333,6 +334,8 @@ export const DATOS_MODELOS: Diccionario = {
     "contexto de la ficha": "context for the sheet",
   },
   reglas: [
+    [/^Previsión = la del modelo elegido, sin combinar: (.+)$/,
+      (m) => `Forecast = that of the chosen model, not blended: ${DATOS_MODELOS.exactos[m[1]!] ?? m[1]}`],
     [/^VAN con la media prevista \((.+) €\/MWh\) en lugar de la media real de 12 meses \((.+) €\/MWh\)$/,
       (m) => `NPV with the forecast mean (${m[1]} €/MWh) instead of the actual 12-month mean (${m[2]} €/MWh)`],
     [/^VAN con el límite bajo de la banda \((.+) €\/MWh\) en lugar de la media real de 12 meses \((.+) €\/MWh\)$/,

@@ -53,6 +53,16 @@ describe("significancia y regresión de la rentabilidad de cada modelo", () => {
     expect(colocation.regresion_van!.demanda_10!.motivo).toMatch(/nacional/);
   });
 
+  it("separa la relación propia del modelo de la que viene del clima (misma temperatura)", () => {
+    const colocation = base.tipos!.find((t) => t.id === "colocation")!.regresion_van!;
+    // La demanda se asocia al VAN solo porque las comunidades grandes son más cálidas: con la misma temperatura, no.
+    expect(colocation.demanda!.significativo).toBe(true);
+    // El VAN de cada provincia es función de su temperatura: con ella fija no cambia (sin p-valor de ruido numérico).
+    expect(colocation.demanda!.controlada).toMatchObject({ significativo: false, exacta: true, pendiente: 0 });
+    // Los modelos que son el propio clima no se controlan por la temperatura.
+    for (const id of ["temperatura", "operacion"]) expect(colocation[id]?.controlada ?? null, id).toBeNull();
+  });
+
   it("la recta publicada es la de mínimos cuadrados de los puntos que se dibujan", () => {
     const vista = conTipo(base, "colocation");
     const reg = vista.tipos!.find((t) => t.id === "colocation")!.regresion_van!.operacion!;
