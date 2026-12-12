@@ -65,6 +65,49 @@ def test_dim_tiempo_cubre_todos_los_meses_del_panel(datos):
     assert filas_hecho == 4
 
 
+def test_sin_poblacion_no_hay_demanda_por_provincia(datos):
+    ruta, curado, registro = datos
+    assert "gold.demanda_provincia_mes" not in construir(ruta, curado, registro)
+
+
+def test_demanda_por_provincia_reparte_la_de_la_comunidad_por_poblacion(datos):
+    ruta, curado, registro = datos
+    meses = pd.to_datetime(["2025-11-01", "2025-12-01", "2026-01-01"])
+    panel = pd.DataFrame({
+        "codigo_provincia": ["08"] * 3 + ["17"] * 3 + ["28"] * 3,
+        "provincia": ["Barcelona"] * 3 + ["Girona"] * 3 + ["Madrid"] * 3,
+        "codigo_ccaa": ["09"] * 6 + ["13"] * 3,
+        "ccaa": ["Cataluña"] * 6 + ["Madrid"] * 3,
+        "mes": list(meses) * 3,
+        # Diciembre de Cataluña no pasó el control de calidad; la población de 2026 aún no está publicada.
+        "demanda_ccaa_mwh": [1000.0, None, 2000.0] * 2 + [800.0, 900.0, 700.0],
+        "poblacion": [300.0, 300.0, None, 100.0, 100.0, None, 500.0, 500.0, None],
+    })
+    panel.to_parquet(curado / "panel_provincia_mes.parquet", index=False)
+    resumen = construir(ruta, curado, registro)
+    assert resumen["gold.demanda_provincia_mes"] == 9
+    with duckdb.connect(str(ruta), read_only=True) as con:
+        tabla = con.execute("SELECT * FROM gold.demanda_provincia_mes").df()
+    tabla["mes"] = pd.to_datetime(tabla["mes"]).dt.strftime("%Y-%m")
+    fila = tabla.set_index(["codigo_provincia", "mes"])
+    assert fila.loc[("08", "2025-11"), "demanda_provincia_mwh"] == pytest.approx(750.0)
+    assert fila.loc[("17", "2025-11"), "demanda_provincia_mwh"] == pytest.approx(250.0)
+    assert bool(fila.loc[("08", "2025-11"), "es_estimacion"])
+    # Comunidad de una sola provincia: el dato de REData, sin estimar.
+    assert fila.loc[("28", "2025-12"), "demanda_provincia_mwh"] == pytest.approx(900.0)
+    assert not bool(fila.loc[("28", "2025-12"), "es_estimacion"])
+    assert fila.loc[("28", "2025-12"), "cuota_poblacion"] == pytest.approx(1.0)
+    # 2026: se usa la última población publicada (2025).
+    assert fila.loc[("08", "2026-01"), "anio_poblacion"] == 2025
+    assert fila.loc[("08", "2026-01"), "demanda_provincia_mwh"] == pytest.approx(1500.0)
+    # Sin demanda válida de la comunidad, tampoco hay demanda de sus provincias.
+    assert pd.isna(fila.loc[("08", "2025-12"), "demanda_provincia_mwh"])
+    # La suma de las provincias devuelve la demanda de la comunidad.
+    suma = tabla.dropna(subset=["demanda_ccaa_mwh"]).groupby(["codigo_ccaa", "mes"]).agg(
+        provincias=("demanda_provincia_mwh", "sum"), ccaa=("demanda_ccaa_mwh", "first"))
+    assert suma["provincias"].to_numpy() == pytest.approx(suma["ccaa"].to_numpy())
+
+
 def test_registro_de_carga_y_reconstruccion(datos):
     ruta, curado, registro = datos
     construir(ruta, curado, registro)
