@@ -1,14 +1,26 @@
 ---
 tags: [metodologia, estado, auditoria, plan, p3]
 estado: borrador
-actualizado: 2026-12-11
+actualizado: 2026-12-12
 ---
 
 # 07 · Estado actual (auditoría y plan)
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
 
-## Ficha de la demanda corregida (11/12/2026, rama `fix/ficha-demanda`, PR #18)
+## Bronze, Silver y Gold de todos los datos (11/12/2026, rama `feature/gold-demanda-provincia`)
+
+- **I97:** el almacén DuckDB (también el de cada publicación) tiene los esquemas `bronze` (52 objetos de `data/raw`, 7,4 millones de filas crudas en 41 vistas; Excel, ZIP y PDF con sus columnas leídas con Python), `silver` (36 tablas) y `gold` (96 tablas, con las salidas de todos los modelos), y `meta.catalogo`, `meta.columnas` y `meta.linaje` con todas las columnas y lo que usa y produce cada modelo en cada capa.
+- **Catálogo para abrir a mano:** `python -m cpd.catalogo --abrir` escribe `data/almacen/catalogo/` (índice por modelo y por capa, visor de filas de cada tabla y CSV para Excel). Pendiente: Access `.mdb` de embalses y el PDF del BOE no tienen columnas legibles sin otro programa.
+- **Arreglo:** `scripts/abrir_datos.ps1` pasaba `--publicado` a `cpd.almacen`, que no existía; ahora abre la publicación activa sin reconstruirla.
+- **Publicación local:** `20261211T190937Z-2c6ee00a40cf` (sin reentrenar ni descargar). Tests: 284 de Python.
+
+## Demanda eléctrica por provincia en Gold (11/12/2026, rama `feature/gold-demanda-provincia`)
+
+- **I96:** nueva tabla `gold.demanda_provincia_mes` en DuckDB. REData solo da la demanda por comunidad: las 9 provincias que son su propia comunidad llevan el dato real y las otras 43 una estimación por cuota de población (marcada en `es_estimacion` y `metodo`). Las provincias suman la demanda de la comunidad. Los modelos no cambian.
+- **Publicación local:** `20261211T183713Z-20dbd2b00860` (sin reentrenar ni descargar). Tests: 276 de Python.
+
+## Ficha de la demanda corregida (11/12/2026, rama `fix/ficha-demanda`, PR #18 fusionada en `main`, `ee0fcef`)
 
 - **Cálculo (I95):** la ficha de la demanda decía «Previsión = media de las previsiones de los modelos combinados», pero se publica ETS solo (ganó a la combinación por más de un 5 % en validación). Ahora el texto sale del modelo elegido de cada ficha (`fichas.texto_prevision`).
 - **Rentabilidad y clima (I95):** «0,33 M€ menos de VAN por cada 10.000 GWh, relación significativa» era una asociación a través de la temperatura: las comunidades con más demanda son algo más cálidas y el VAN de cada provincia depende solo de su temperatura (PUE). La ficha añade la misma regresión con la temperatura fija; con ella el VAN no cambia, y la ficha lo dice. Afecta igual a los demás modelos que no son clima.

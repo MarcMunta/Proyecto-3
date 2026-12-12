@@ -18,7 +18,7 @@ from uuid import uuid4
 import duckdb
 import pandas as pd
 
-from cpd import almacen, capas
+from cpd import almacen, capas, linaje
 from cpd.config import RUTA_RAIZ, RUTA_RAW
 from cpd.fuentes import territorio, validacion
 
@@ -177,10 +177,13 @@ def publicar(
         ruta_db = preparados / "p3_cpd.duckdb"
         # El historial de watermarks es común a todas las versiones (trazabilidad entre publicaciones).
         tablas = almacen.construir(ruta_db, curado,
-                                   ruta_historial=raiz_datos.parent / "almacen" / capas.NOMBRE_HISTORIAL)
+                                   ruta_historial=raiz_datos.parent / "almacen" / capas.NOMBRE_HISTORIAL,
+                                   capas_bd=False)
         with duckdb.connect(str(ruta_db)) as con:
             tablas_territorio, fuentes_territorio = _cargar_territorio(con, raiz_raw)
             tablas.update(tablas_territorio)
+            # Bronze, Silver y Gold con todas las tablas y su catálogo, después del contexto territorial (dw)
+            tablas.update(linaje.cargar_capas(con, raiz_raw, curado, RUTA_RAIZ))
             con.execute("CREATE TABLE meta.publicacion (version VARCHAR, fecha_panel VARCHAR, generado_en TIMESTAMPTZ)")
             con.execute("INSERT INTO meta.publicacion VALUES (?, ?, ?)", [version, calidad["fecha_panel"], ahora])
             n, claves = con.execute(
