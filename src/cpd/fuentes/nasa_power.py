@@ -210,7 +210,8 @@ def parsear_mensual(respuesta: dict[str, Any], variable: str = "T2M") -> pd.Seri
 def temperatura_mensual_larga(anio_inicio: int = ANIO_INICIO_LARGO, anio_fin: int | None = None) -> pd.DataFrame:
     """Temperatura media mensual (°C) por provincia (capital) desde 1981 con el endpoint mensual de POWER.
 
-    Sirve para los modelos a medio plazo (10 años), que necesitan décadas de historia; la tabla diaria empieza en 2015.
+    Está en el catálogo de datos; la tabla diaria empieza en 2015. Ningún modelo la usa desde el 12/12/2026, cuando se quitó
+    el de temperatura a 10 años (docs/analisis/seleccion_modelos.md).
     Solo años completos: por defecto hasta el año anterior al actual. Un fichero de caché por provincia y rango.
 
     Returns:

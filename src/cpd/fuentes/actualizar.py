@@ -220,10 +220,32 @@ def _historia(acta: Actualizacion, anio_fin: int) -> None:
         return peeringdb.resumen_por_provincia(fac, peeringdb.ixp())
 
     _paso(acta, "conectividad", conectividad)
+
+    tablas_europa: dict[str, pd.DataFrame] = {}  # una sola lectura de GISCO para las dos tablas
+
+    def europa() -> dict[str, pd.DataFrame]:
+        """Municipios de Europa y sus CPD, para el modelo municipal (cpd.modelos.cpd_municipal)."""
+        if not tablas_europa:
+            from cpd.features import municipal
+
+            municipios, formas = municipal.tabla_municipios_europa(ruta_padron=padron.asegurar_fichero())
+            tablas_europa["municipios"] = municipios
+            tablas_europa["cpd"] = municipal.asignar_cpd(municipios, formas, peeringdb.centros_de_datos_europa())
+        return tablas_europa
+
+    _paso(acta, "municipios_europa", lambda: europa()["municipios"])
+    _paso(acta, "cpd_europa", lambda: europa()["cpd"])
     _paso(acta, "capacidad_ccaa", lambda: red_capacidad.leer_capacidad(red_capacidad.descargar_ultimo()))
     _paso(acta, "subestaciones", lambda: subestaciones.subestaciones_por_provincia(geometria()))
-    _paso(acta, "sismos", lambda: sismicidad.sismos_por_provincia_anual(
-        sismicidad.terremotos(ANIO_INICIO, anio_fin), geometria()))
+    eventos: dict[str, pd.DataFrame] = {}  # una sola lectura de EMSC para las dos tablas
+
+    def terremotos() -> pd.DataFrame:
+        if "todos" not in eventos:
+            eventos["todos"] = sismicidad.terremotos(ANIO_INICIO, anio_fin)
+        return eventos["todos"]
+
+    _paso(acta, "terremotos", lambda: sismicidad.tabla_terremotos(terremotos()))  # para cpd.modelos.sismico
+    _paso(acta, "sismos", lambda: sismicidad.sismos_por_provincia_anual(terremotos(), geometria()))
     _paso(acta, "natura", lambda: natura.superficie_natura_por_provincia(geometria()))
     _paso(acta, "suelo_provincia", lambda: suelo.leer_precio_suelo(suelo.descargar()))
     _paso(acta, "peligrosidad_sismica", lambda: norma_sismica.leer_peligrosidad(norma_sismica.descargar()))

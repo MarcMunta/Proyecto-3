@@ -61,16 +61,34 @@ def _descargar_anio(anio: int) -> list[dict]:
     return eventos
 
 
-def terremotos(anio_inicio: int = 2015, anio_fin: int | None = None) -> pd.DataFrame:
-    """Eventos sísmicos en la caja de España entre dos años (incluidos)."""
+def terremotos(anio_inicio: int = 2015, anio_fin: int | None = None, descargar: bool = True) -> pd.DataFrame:
+    """Eventos sísmicos en la caja de España entre dos años (incluidos).
+
+    Con `descargar=False` solo lee lo ya guardado en `data/raw/api/emsc_v2` y no usa la red.
+    """
     anio_fin = anio_fin or dt.date.today().year
     filas = []
     for anio in range(anio_inicio, anio_fin + 1):
-        filas.extend(_descargar_anio(anio))
+        filas.extend(_descargar_anio(anio) if descargar else (leer_cache_json(CARPETA / f"{anio}.json") or []))
     tabla = pd.DataFrame(filas, columns=["id", "tiempo", "lat", "lon", "magnitud"]).drop_duplicates("id")
     if not tabla.empty:
         tabla["anio"] = pd.to_datetime(tabla["tiempo"], utc=True).dt.year
     return tabla
+
+
+def tabla_terremotos(eventos: pd.DataFrame) -> pd.DataFrame:
+    """Tabla curada `terremotos`: un terremoto por fila (incluye el mar y los países vecinos), ordenada por día.
+
+    La usa `cpd.modelos.sismico`, que necesita la posición de cada uno y no solo el total de la provincia.
+
+    Returns:
+        DataFrame: id, fecha (AAAA-MM-DD, hora universal), lat, lon (grados) y magnitud.
+    """
+    if eventos.empty:
+        return pd.DataFrame(columns=["id", "fecha", "lat", "lon", "magnitud"])
+    tabla = eventos.dropna(subset=["tiempo", "lat", "lon", "magnitud"])
+    fecha = pd.to_datetime(tabla["tiempo"], utc=True, format="ISO8601").dt.strftime("%Y-%m-%d")
+    return tabla.assign(fecha=fecha)[["id", "fecha", "lat", "lon", "magnitud"]].sort_values(["fecha", "id"]).reset_index(drop=True)
 
 
 def sismos_por_provincia_anual(eventos: pd.DataFrame, poligonos: dict[str, BaseGeometry]) -> pd.DataFrame:
