@@ -107,12 +107,3 @@ def test_los_obreros_que_faltan_solo_separan_provincias_en_la_obra():
     assert operacion is None                                                 # después vale 0 en todas: no separa
     assert not res["factores"]["temperatura"][1]["significativo"]
     assert res["factores"]["temperatura"][10]["r2_simple"] == pytest.approx(1)
-
-
-def test_el_pue_previsto_cambia_la_factura_de_cada_anio_de_operacion():
-    base = mf.flujos_provincia(FINANZAS, FASES, 435e6, 0.0, 600, 5000, 0.85, 20)
-    calor = mf.flujos_provincia(FINANZAS, FASES, 435e6, 0.0, 600, 5000, 0.85, 20, escala_energia=[1.0] * 10 + [1.1] * 10)
-    assert calor[:12] == pytest.approx(base[:12])                            # obra y diez primeros años iguales
-    energia_neta = FINANZAS["ingresos_energia_eur"] - FINANZAS["opex_energia_eur"]
-    assert calor[12] - base[12] == pytest.approx(0.1 * energia_neta)        # PUE un 10 % mayor: pierde un 10 % más
-    assert calor[12] < base[12]

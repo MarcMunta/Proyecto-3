@@ -1,9 +1,11 @@
 """Escenarios de demanda eléctrica a 10 años con los nuevos grandes consumos (pregunta P5), añadido el 18/11/2026.
 
-La previsión a 10 años (`cpd.modelos.largo_plazo`, 97,3 % en backtesting) es **tendencial**: no sabe que llegan centros
-de datos, hidrógeno o industria electrificada. Red Eléctrica publica cuánta **capacidad de acceso a la red de
-transporte** ya ha **otorgado** a nuevos consumos y cuánta está **en trámite** (`capacidad_ccaa.csv`). Aquí se suma a la
-previsión tendencial la energía de esa capacidad en varios escenarios.
+Punto de partida: la **demanda real del último año completo**, sin cambios. No es una previsión. Hasta el 12/12/2026 había
+un modelo a 10 años; no superó a «sin cambio» (p = 0,159), publicaba esa misma línea plana y se quitó
+(docs/analisis/seleccion_modelos.md). La demanda de España está donde estaba hace 20 años: lo que la puede mover son los
+nuevos grandes consumos (centros de datos, hidrógeno, industria electrificada). Red Eléctrica publica cuánta **capacidad
+de acceso a la red de transporte** ya les ha **otorgado** y cuánta está **en trámite** (`capacidad_ccaa.csv`). Aquí se suma
+a la demanda de hoy la energía de esa capacidad en varios escenarios.
 
 Supuestos (`config/settings.yaml → escenarios_demanda`, **a calibrar**; recomendación, no viene de clase):
 - **Energía de la capacidad:** MW × 8.760 h × factor de utilización (por defecto el factor de carga del CPD de
@@ -20,6 +22,16 @@ from __future__ import annotations
 import pandas as pd
 
 HORAS_ANIO: float = 8760.0
+HORIZONTE_ANIOS: int = 10
+
+
+def demanda_anual_twh(mensual: pd.DataFrame) -> pd.Series:
+    """Demanda nacional de cada año completo (TWh), a partir de `fecha` y `demanda_mwh` mensuales. Los años con menos de 12
+    meses con dato no cuentan."""
+    datos = mensual.dropna(subset=["demanda_mwh"])
+    anio = pd.to_datetime(datos["fecha"]).dt.year
+    total = datos.groupby(anio)["demanda_mwh"].agg(["sum", "count"])
+    return (total.loc[total["count"] == 12, "sum"] / 1e6).rename_axis("anio").rename("demanda_twh")
 
 
 def energia_twh(potencia_mw: float, factor_utilizacion: float) -> float:
@@ -28,26 +40,25 @@ def energia_twh(potencia_mw: float, factor_utilizacion: float) -> float:
 
 
 def escenarios_nacionales(
-    prevision: pd.DataFrame, otorgada_mw: float, pendiente_mw: float, factor_utilizacion: float, realizaciones: list[float]
+    demanda_base_twh: float, anio_base: int, otorgada_mw: float, pendiente_mw: float, factor_utilizacion: float, realizaciones: list[float]
 ) -> pd.DataFrame:
     """Demanda nacional por año en cada escenario (TWh).
 
     Args:
-        prevision: previsión tendencial (`anio`, `horizonte_anios`, `prevision_twh`).
+        demanda_base_twh, anio_base: demanda real del último año completo (TWh) y cuál es.
         otorgada_mw, pendiente_mw: capacidad de acceso de demanda otorgada y en trámite en España (MW).
         realizaciones: fracciones de lo otorgado que llegan a consumir al final de los 10 años.
 
     Returns:
-        `anio`, `escenario`, `demanda_twh`, `extra_twh`. Escenarios: «tendencial», «otorgada_<p>» para cada
-        realización y «techo» (otorgada + en trámite enteras).
+        `anio`, `escenario`, `demanda_twh`, `extra_twh`. Escenarios: «sin_nuevos» (la demanda de hoy),
+        «otorgada_<p>» para cada realización y «techo» (otorgada + en trámite enteras).
     """
-    horizonte = int(prevision["horizonte_anios"].max())
     filas = []
-    casos = [("tendencial", 0.0)] + [(f"otorgada_{round(100 * r)}", r * otorgada_mw) for r in realizaciones] + [("techo", otorgada_mw + pendiente_mw)]
+    casos = [("sin_nuevos", 0.0)] + [(f"otorgada_{round(100 * r)}", r * otorgada_mw) for r in realizaciones] + [("techo", otorgada_mw + pendiente_mw)]
     for nombre, mw in casos:
-        for f in prevision.itertuples():
-            extra = energia_twh(mw, factor_utilizacion) * f.horizonte_anios / horizonte  # rampa lineal
-            filas.append({"anio": int(f.anio), "escenario": nombre, "demanda_twh": float(f.prevision_twh) + extra, "extra_twh": extra})
+        for k in range(1, HORIZONTE_ANIOS + 1):
+            extra = energia_twh(mw, factor_utilizacion) * k / HORIZONTE_ANIOS  # rampa lineal
+            filas.append({"anio": anio_base + k, "escenario": nombre, "demanda_twh": demanda_base_twh + extra, "extra_twh": extra})
     return pd.DataFrame(filas)
 
 

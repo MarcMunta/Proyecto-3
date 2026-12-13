@@ -1,13 +1,11 @@
-"""Métricas de evaluación (fase 8): regresión (distancia al valor real, C3 p.10-11) y clasificación (C3 p.13-19).
+"""Métricas de evaluación (fase 8): regresión (distancia al valor real, C3 p.10-11) y matriz de confusión (C3 p.15-17).
 
-Las fórmulas se escriben a mano para que se puedan leer y comprobar en los tests; ROC-AUC y log-loss usan
-scikit-learn.
+Las fórmulas se escriben a mano para que se puedan leer y comprobar en los tests.
 """
 
 from __future__ import annotations
 
 import numpy as np
-from sklearn.metrics import log_loss, roc_auc_score, roc_curve
 
 
 def _arrays(real, prevision) -> tuple[np.ndarray, np.ndarray]:
@@ -95,43 +93,3 @@ def matriz_confusion(real, prediccion) -> dict[str, int]:
         "fn": int(np.sum((y == 1) & (p == 0))),
         "vn": int(np.sum((y == 0) & (p == 0))),
     }
-
-
-def metricas_clasificacion(real, probabilidad, umbral: float = 0.5) -> dict[str, float]:
-    """Métricas de un clasificador con probabilidades (C3 p.13-14, 19).
-
-    Args:
-        real: etiquetas 0/1.
-        probabilidad: probabilidad estimada de la clase 1, entre 0 y 1.
-        umbral: a partir de qué probabilidad se predice la clase 1.
-
-    Returns:
-        accuracy, precision, recall (TPR), fpr, f1, roc_auc, log_loss, brier y la matriz de confusión al umbral.
-    """
-    y = np.asarray(real).astype(int)
-    prob = np.clip(np.asarray(probabilidad, dtype=float), 1e-6, 1 - 1e-6)
-    pred = (prob >= umbral).astype(int)
-    mc = matriz_confusion(y, pred)
-    vp, fp, fn, vn = mc["vp"], mc["fp"], mc["fn"], mc["vn"]
-    precision = vp / (vp + fp) if vp + fp else 0.0
-    recall = vp / (vp + fn) if vp + fn else 0.0
-    return {
-        "umbral": umbral,
-        "accuracy": (vp + vn) / len(y),
-        "precision": precision,
-        "recall": recall,
-        "fpr": fp / (fp + vn) if fp + vn else 0.0,
-        "f1": 2 * precision * recall / (precision + recall) if precision + recall else 0.0,
-        "roc_auc": float(roc_auc_score(y, prob)) if len(set(y)) == 2 else float("nan"),
-        "log_loss": float(log_loss(y, prob, labels=[0, 1])),
-        "brier": float(np.mean((prob - y) ** 2)),
-        **mc,
-    }
-
-
-def umbral_youden(real, probabilidad) -> float:
-    """Umbral que maximiza TPR − FPR (índice de Youden) sobre la curva ROC (C3 p.19)."""
-    fpr, tpr, umbrales = roc_curve(np.asarray(real).astype(int), np.asarray(probabilidad, dtype=float))
-    validos = np.isfinite(umbrales)
-    indice = int(np.argmax((tpr - fpr)[validos]))
-    return float(umbrales[validos][indice])

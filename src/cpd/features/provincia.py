@@ -1,12 +1,8 @@
-"""Features estáticas por provincia para estimar la probabilidad de que una provincia tenga un CPD.
+"""Datos estáticos por provincia para el análisis exploratorio (`cpd.modelos.eda`): una fila por provincia.
 
-Es un problema **transversal** (una fila por provincia), no una serie temporal: la etiqueta es si la provincia tiene
-hoy al menos un centro de datos registrado en PeeringDB (`n_centros_datos > 0`) y las features describen la
-provincia con el último año completo de cada fuente. No hay fechas de apertura de los CPD, así que no se puede
-hacer una validación temporal; se valida con validación cruzada estratificada (ver `cpd.modelos.prob_cpd`).
-
-Fuga (R-8): se excluyen `n_ixp` y `distancia_ixp_km`, porque los puntos de intercambio (IXP) se alojan dentro de
-centros de datos: tener un IXP en la provincia implica tener un CPD, y eso sería usar la etiqueta como entrada.
+Es una foto **transversal**: si la provincia tiene hoy algún centro de datos registrado en PeeringDB (`n_centros_datos`)
+y cómo es, con el último año completo de cada fuente. Hasta el 12/12/2026 también alimentaba el modelo `prob_cpd`, que se
+quitó (docs/analisis/seleccion_modelos.md): con 52 filas solo aprendía la población.
 """
 
 from __future__ import annotations
@@ -14,14 +10,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from cpd.features.demanda import DefinicionFeature
-
 # Provincias insulares o fuera de la península (sistemas eléctricos aislados): Baleares, Las Palmas, Santa Cruz de
 # Tenerife, Ceuta y Melilla.
 CODIGOS_EXTRAPENINSULARES: frozenset[str] = frozenset({"07", "35", "38", "51", "52"})
-
-# Columnas del panel que NO se pueden usar como entrada (fuga de la etiqueta).
-EXCLUIDAS_POR_FUGA: tuple[str, ...] = ("n_centros_datos", "n_ixp", "distancia_ixp_km")
 
 FEATURES_PROVINCIA: tuple[str, ...] = (
     "log_poblacion",
@@ -47,15 +38,14 @@ def _ultimo_anio_completo(panel: pd.DataFrame, columna: str) -> int:
 
 
 def features_estaticas_provincia(panel: pd.DataFrame) -> pd.DataFrame:
-    """Una fila por provincia con las features del modelo `prob_cpd` y su etiqueta.
+    """Una fila por provincia con su descripción y si tiene algún CPD.
 
     Args:
         panel: panel provincia × mes (`data/curated/panel_provincia_mes`).
 
     Returns:
         DataFrame indexado por `codigo_provincia` con `provincia`, `ccaa`, las columnas de `FEATURES_PROVINCIA`,
-        `n_centros_datos` (nº, solo para informar) y la etiqueta `tiene_cpd` (0/1). Los valores ausentes quedan en
-        NaN: la imputación se hace dentro de la validación cruzada (R-7, R-9).
+        `n_centros_datos` (nº) y `tiene_cpd` (0/1). Los valores ausentes quedan en NaN (R-9).
     """
     datos = panel.copy()
     datos["mes"] = pd.to_datetime(datos["mes"])
@@ -101,22 +91,3 @@ def features_estaticas_provincia(panel: pd.DataFrame) -> pd.DataFrame:
     tabla["tiene_cpd"] = (tabla["n_centros_datos"] > 0).astype(int)
     tabla.attrs["anios_referencia"] = {"poblacion": anio_pob, "renta": anio_renta, "clima": "2016-2025"}
     return tabla[["provincia", "ccaa", *FEATURES_PROVINCIA, "n_centros_datos", "tiene_cpd"]].sort_index()
-
-
-def diccionario_features_provincia() -> list[DefinicionFeature]:
-    """Diccionario de las features de `prob_cpd` (fórmula, ventana, fuente y riesgo de fuga)."""
-    return [
-        DefinicionFeature("log_poblacion", "log(población a 1 de enero)", "último año publicado", "INE (padrón)", "Ninguno"),
-        DefinicionFeature("renta_persona_eur", "renta neta media por persona (€/año)", "último año publicado", "INE ADRH", "Ninguno"),
-        DefinicionFeature("paro_por_1000_hab", "paro registrado por 1.000 habitantes, media", "12 últimos meses", "SEPE + INE", "Ninguno"),
-        DefinicionFeature("tmedia_anual_c", "media de la temperatura media mensual (°C)", "2016-2025", "NASA POWER", "Ninguno"),
-        DefinicionFeature("pct_horas_free_cooling", "media del % de horas por debajo de 18 °C", "2016-2025", "NASA POWER", "Ninguno"),
-        DefinicionFeature("estres_hidrico_wri_0_1", "estrés hídrico de referencia de la comunidad (0-1)", "estática", "WRI Aqueduct 4.0", "Ninguno"),
-        DefinicionFeature("subestaciones_220_400kv", "nº de subestaciones de 220 o 400 kV", "estática", "OpenStreetMap", "Ninguno"),
-        DefinicionFeature("pct_superficie_natura2000", "% de superficie en Red Natura 2000", "estática", "EEA Natura 2000", "Ninguno"),
-        DefinicionFeature("capacidad_acceso_ccaa_mw", "capacidad de acceso disponible para demanda (MW, comunidad)", "estática", "Red Eléctrica", "Ninguno; es de la comunidad, no de la provincia"),
-        DefinicionFeature("terremotos_m3_por_anio", "media anual de terremotos de magnitud ≥ 3", "2015-2025", "EMSC", "Ninguno"),
-        DefinicionFeature("extrapeninsular", "1 si es Baleares, Canarias, Ceuta o Melilla", "estática", "INE (códigos)", "Ninguno"),
-        DefinicionFeature("tiene_cpd", "1 si n_centros_datos > 0 — ETIQUETA, nunca entrada", "estática (2026)", "PeeringDB", "Es la etiqueta"),
-        DefinicionFeature("n_ixp, distancia_ixp_km", "EXCLUIDAS", "—", "PeeringDB", "Fuga: los IXP se alojan en centros de datos"),
-    ]

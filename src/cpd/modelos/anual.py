@@ -1,15 +1,15 @@
-"""Previsión a 1 año (12 meses, mes a mes) con el menor error posible: demanda por comunidad, precio de la luz,
+"""Previsión a 1 año (12 meses, mes a mes) con el menor error posible: demanda y generación renovable por comunidad,
 reservas de agua por ámbito y temperatura media por provincia.
 
 Protocolo común (fases 7 y 8; R-6):
 - **Orígenes de validación:** 48 orígenes mensuales consecutivos (cuatro años). En cada origen `r` cada modelo se
   entrena solo con datos hasta `r` y prevé los 12 meses siguientes. Sus meses objetivo terminan antes del test.
 - **Test:** un único origen, 12 meses antes del último dato; se mira una vez.
-- **Candidatos:** baselines, modelos estadísticos (ETS de Holt-Winters amortiguado), ML (Ridge, gradient boosting)
+- **Candidatos:** baselines, modelos estadísticos (ETS de Holt-Winters amortiguado), ML (Ridge)
   y la **combinación** (media) de los 3 mejores en validación. Combinar modelos suele reducir el error porque sus
   errores no coinciden (recomendación, no viene de clase).
 - **Elección:** la combinación, salvo que un modelo individual tenga más de un 5 % menos de error medio en
-  validación (MAPE para la demanda, MAE en €/MWh para el precio).
+  validación (MAPE para la demanda; MAE en la unidad de la serie para las demás).
 - **Intervalo:** cuantiles 10-90 % del error relativo del modelo elegido en validación, por horizonte.
 
 Todas las comparaciones usan exactamente las mismas filas (serie, mes, origen) para todos los modelos.
@@ -27,18 +27,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.base import clone
-from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from cpd.features import demanda as fdem
-from cpd.features import precio as fpre
 from cpd.modelos import significancia
 from cpd.modelos.metricas import metricas_regresion
 
-SEMILLA: int = 42
 HORIZONTE: int = 12
 MIEMBROS_COMBINACION: int = 3
 # Un modelo solo sustituye a la combinación si mejora su error de validación en más de un 5 %: con pocos orígenes
@@ -75,11 +71,9 @@ def definir_origenes(fin: pd.Timestamp, n_validacion: int = ORIGENES_VALIDACION)
     """Test = origen `fin − 12`; validación = los `n_validacion` orígenes que terminan en `fin − 24`, de forma que
     ningún mes objetivo de validación cae en el test.
 
-    Se usan 48 orígenes (cuatro años). Primero fueron 12: la validación solo veía un periodo de precios estable y
-    elegía un modelo (gradient boosting) que luego fue el peor en test. Esta decisión se tomó después de ver ese primer
-    test, así que el test del precio no es del todo independiente (se dice en el informe). Después, 24; el 01/12/2026
-    se pasó a 48 porque con 24 orígenes solapados el contraste de significancia frente a la referencia ingenua tenía
-    muy poca potencia (unos dos años independientes).
+    Se usan 48 orígenes (cuatro años). Primero fueron 12 y después 24; el 01/12/2026 se pasó a 48 porque con 24 orígenes
+    solapados el contraste de significancia frente a la referencia ingenua tenía muy poca potencia (unos dos años
+    independientes).
     """
     test = fin - pd.DateOffset(months=HORIZONTE)
     ultimo = fin - pd.DateOffset(months=2 * HORIZONTE)
@@ -201,68 +195,6 @@ def reales_demanda(serie: pd.DataFrame) -> pd.DataFrame:
     """Valores reales para evaluar (sin los meses imputados: nunca se evalúa contra un dato inventado)."""
     datos = serie[~serie["imputado"]] if "imputado" in serie.columns else serie
     return datos.rename(columns={"codigo_ccaa": "serie", "demanda_mwh": "real"})[["serie", "mes", "real"]]
-
-
-# ------------------------------------------------------------------------------------------------ precio de la luz
-
-
-def candidatos_precio(mensual: pd.DataFrame) -> dict[str, Candidato]:
-    """Candidatos para el precio spot medio mensual (€/MWh). Si `mensual` tiene las columnas de gas
-    (`cpd.features.precio.series_gas`), los modelos de ML las usan."""
-    precio = mensual["precio_eur_mwh"].dropna()
-    tabla = fpre.construir_features_precio(mensual, meses_futuros=HORIZONTE)
-    columnas = fpre.columnas_features(tabla)
-    columnas_gas = [c for c in columnas if c.startswith("f_gas")]
-
-    def _salida(filas: pd.DataFrame, prevision: np.ndarray) -> pd.DataFrame:
-        return pd.DataFrame({"serie": "ES", "mes": filas["mes"].to_numpy(), "horizonte_meses": filas["horizonte_meses"].to_numpy(), "prevision": prevision})
-
-    def _baseline(nombre: str) -> Candidato:
-        def prever(origen: pd.Timestamp) -> pd.DataFrame:
-            filas = _filas_futuras("ES", origen)
-            hasta = precio.loc[:origen]
-            if nombre == "media_12m":
-                filas["prevision"] = hasta.iloc[-12:].mean()
-            elif nombre == "naive":
-                filas["prevision"] = hasta.iloc[-1]
-            else:  # estacional
-                filas["prevision"] = hasta.reindex(filas["mes"] - pd.DateOffset(months=12)).to_numpy()
-            return filas
-
-        return prever
-
-    def ets(origen: pd.Timestamp) -> pd.DataFrame:
-        filas = _filas_futuras("ES", origen)
-        filas["prevision"] = _ets(np.log(precio.loc[:origen]), HORIZONTE)
-        return filas
-
-    def _ml(modelo: Any, cols: list[str]) -> Candidato:
-        def prever(origen: pd.Timestamp) -> pd.DataFrame:
-            entrenamiento = tabla[tabla["mes"] <= origen].dropna(subset=["objetivo_log_ratio"])
-            filas = tabla[tabla["mes_origen"] == origen]
-            if len(entrenamiento) < 24 or filas.empty:  # sin historia suficiente (p. ej. antes de los futuros de gas)
-                return pd.DataFrame(columns=["serie", "mes", "horizonte_meses", "prevision"])
-            ajustado = clone(modelo).fit(entrenamiento[cols].to_numpy(dtype=float), entrenamiento["objetivo_log_ratio"].to_numpy(dtype=float))
-            return _salida(filas, np.exp(ajustado.predict(filas[cols].to_numpy(dtype=float))) * filas["nivel_eur_mwh"].to_numpy())
-
-        return prever
-
-    candidatos: dict[str, Candidato] = {n: _baseline(n) for n in ("media_12m", "naive", "estacional")}
-    candidatos["ets"] = ets
-    candidatos["ridge"] = _ml(make_pipeline(StandardScaler(), Ridge(alpha=100.0)), columnas)
-    if columnas_gas:
-        base = ["f_mes_sin", "f_mes_cos", "f_horizonte", "f_ultimo"]
-        candidatos["ridge_gas"] = _ml(make_pipeline(StandardScaler(), Ridge(alpha=10.0)), base + columnas_gas)
-        candidatos["gradient_boosting"] = _ml(
-            HistGradientBoostingRegressor(learning_rate=0.05, max_depth=2, max_iter=200, min_samples_leaf=30, random_state=SEMILLA), columnas
-        )
-    return candidatos
-
-
-def reales_precio(mensual: pd.DataFrame) -> pd.DataFrame:
-    """Precio real mensual (€/MWh) en el formato de evaluación."""
-    precio = mensual["precio_eur_mwh"].dropna()
-    return pd.DataFrame({"serie": "ES", "mes": precio.index, "real": precio.to_numpy()})
 
 
 # ------------------------------------------------------------------------------------ reservas de agua por ámbito
@@ -459,59 +391,9 @@ def series_generacion_renovable(generacion: pd.DataFrame, hoy: dt.date | None = 
     return series_renovables(generacion, hoy, columna="generacion_renovable_mwh")
 
 
-def candidatos_por_dia_habil(fabrica: Callable[[pd.DataFrame], dict[str, Candidato]], reales: pd.DataFrame) -> dict[str, Candidato]:
-    """Versión «por día hábil» de unos candidatos (añadido el 18/11/2026): se prevé el valor de cada mes dividido entre
-    sus días hábiles (`cpd.features.calendario`) y la previsión se vuelve a multiplicar por los días hábiles del mes
-    previsto, que se conocen de antemano. Quita el ruido de calendario (Semana Santa, meses con más fines de semana).
-
-    Args:
-        fabrica: función que crea los candidatos a partir de unas series reales (`serie`, `mes`, `real`).
-        reales: series reales en su unidad (no por día).
-
-    Returns:
-        Los mismos candidatos con el sufijo «_dias_habiles».
-    """
-    from cpd.features.calendario import dias_habiles_serie
-
-    por_dia = reales.assign(real=reales["real"] / dias_habiles_serie(reales["mes"]))
-    return escalar_por_dias(fabrica(por_dia), dias_habiles_serie, "_dias_habiles")
-
-
-def escalar_por_dias(base: dict[str, Candidato], dias: Callable[[pd.Series], np.ndarray], sufijo: str) -> dict[str, Candidato]:
-    """Multiplica la previsión de cada candidato (hecha sobre valores por día) por los días del mes previsto."""
-
-    def envolver(prever: Candidato) -> Candidato:
-        def prever_dias(origen: pd.Timestamp) -> pd.DataFrame:
-            filas = prever(origen)
-            if filas is None or filas.empty:
-                return filas
-            return filas.assign(prevision=filas["prevision"].to_numpy(dtype=float) * dias(filas["mes"]))
-
-        return prever_dias
-
-    return {f"{nombre}{sufijo}": envolver(c) for nombre, c in base.items()}
-
-
-def candidatos_demanda_por_dia(serie: pd.DataFrame, habiles: bool) -> dict[str, Candidato]:
-    """Candidatos de la demanda prevista por día (hábil o natural) y vuelta a multiplicar por los días del mes previsto.
-    Los días naturales quitan el efecto de febrero bisiesto; los hábiles, el de Semana Santa y los fines de semana.
-
-    **Probado y descartado (18/11/2026):** en validación, por día hábil empeora (la electricidad se consume todos los
-    días: ETS 3,76 % → 5,31 % de MAPE) y por día natural no mejora (3,78 %). No se usa en el pipeline; se deja para
-    poder repetir la prueba."""
-    from cpd.features.calendario import dias_habiles_serie
-
-    def naturales(meses: pd.Series) -> np.ndarray:
-        return pd.to_datetime(pd.Series(meses)).dt.days_in_month.to_numpy(dtype=float)
-
-    dias = dias_habiles_serie if habiles else naturales
-    por_dia = serie.assign(demanda_mwh=serie["demanda_mwh"] / dias(serie["mes"]))
-    return escalar_por_dias(candidatos_demanda(por_dia), dias, "_dias_habiles" if habiles else "_dias_naturales")
-
-
 def candidatos_renovables(reales: pd.DataFrame, maximo: float = 100.0, con_log: bool = False) -> dict[str, Candidato]:
-    """Candidatos para el % renovable mensual de cada comunidad (o, con `maximo=np.inf`, para la generación renovable
-    en MWh): los de `candidatos_estacionales` (con un φ propio de cada comunidad) y dos variantes de ETS con los
+    """Candidatos para la generación renovable mensual de cada comunidad en MWh (con `maximo=np.inf`; con 100, para un
+    porcentaje): los de `candidatos_estacionales` (con un φ propio de cada comunidad) y dos variantes de ETS con los
     últimos 5 años, con tendencia amortiguada y sin tendencia: con tanta potencia solar nueva en 2022-2025, la
     historia larga frena la tendencia (se vio en la validación, después de la primera prueba). Con `con_log` se añade
     una ETS de 5 años sobre el logaritmo (crecimiento proporcional, útil en MWh). Las previsiones se recortan a
@@ -572,22 +454,21 @@ def _prevision_tecnologia(historia_bytes: bytes) -> np.ndarray:
     return prevision
 
 
-def candidato_suma_tecnologias(tecnologias: pd.DataFrame, objetivo: str, hoy: dt.date | None = None) -> Candidato:
-    """Prevé cada grupo de tecnología de cada comunidad por separado (ETS amortiguada sobre el logaritmo, últimos
+def candidato_suma_tecnologias(tecnologias: pd.DataFrame, hoy: dt.date | None = None) -> Candidato:
+    """Generación renovable (MWh): prevé cada grupo de tecnología renovable de cada comunidad por separado (ETS amortiguada sobre el logaritmo, últimos
     5 años) y los suma. Cada tecnología tiene su propia estacionalidad (la solar alcanza su máximo en verano, la
     eólica en invierno y la hidráulica en primavera) y su propia tendencia (la solar crece mucho), que se mezclan en
     el total.
 
     Args:
         tecnologias: tabla `ccaa_generacion_tecnologia` (`codigo_ccaa`, `fecha`, `grupo`, `generacion_mwh`).
-        objetivo: `mwh` (generación renovable) o `pct` (% renovable = renovable / (renovable + no renovable)).
     """
     en_curso = pd.Timestamp(hoy or dt.date.today()).to_period("M").to_timestamp()
     datos = tecnologias.assign(
         mes=pd.to_datetime(tecnologias["fecha"]).dt.to_period("M").dt.to_timestamp(),
         serie=tecnologias["codigo_ccaa"].astype(str).str.zfill(2),
     )
-    datos = datos[datos["mes"] < en_curso]
+    datos = datos[(datos["mes"] < en_curso) & datos["grupo"].isin(GRUPOS_RENOVABLES)]
     tabla = datos.pivot_table(index=["serie", "grupo"], columns="mes", values="generacion_mwh", aggfunc="sum").fillna(0.0)
     cache: dict[pd.Timestamp, dict[tuple[str, str], np.ndarray]] = {}
 
@@ -608,9 +489,8 @@ def candidato_suma_tecnologias(tecnologias: pd.DataFrame, objetivo: str, hoy: dt
         partes = []
         for serie in tabla.index.get_level_values("serie").unique():
             renovable = sum(componentes.get((serie, g), np.zeros(HORIZONTE)) for g in GRUPOS_RENOVABLES)
-            no_renovable = componentes.get((serie, "no_renovable"), np.zeros(HORIZONTE))
             filas = _filas_futuras(serie, origen)
-            filas["prevision"] = renovable if objetivo == "mwh" else np.clip(100 * renovable / np.maximum(renovable + no_renovable, 1.0), 0, 100)
+            filas["prevision"] = renovable
             partes.append(filas)
         return pd.concat(partes, ignore_index=True)
 
@@ -625,7 +505,7 @@ def candidato_tecnologias_hidro_embalses(tecnologias: pd.DataFrame, reserva_naci
     hidro = datos[datos["grupo"] == "hidraulica"]
     reales_hidro = series_renovables(hidro.assign(pct_renovable=hidro["generacion_mwh"]), hoy, columna="pct_renovable")
     prever_hidro = candidato_ridge_anomalias(reales_hidro, reserva_nacional, logaritmo=True)
-    prever_resto = candidato_suma_tecnologias(datos[datos["grupo"] != "hidraulica"], "mwh", hoy)
+    prever_resto = candidato_suma_tecnologias(datos[datos["grupo"] != "hidraulica"], hoy)
     claves = ["serie", "mes", "horizonte_meses"]
 
     def prever(origen: pd.Timestamp) -> pd.DataFrame:
@@ -758,7 +638,7 @@ def evaluar(candidatos: dict[str, Candidato], reales: pd.DataFrame, origenes: Or
         elegido = "combinacion"
     # Regla del proyecto (01/12/2026): o acierta más que la referencia ingenua con significación al 5 %, o se usa la
     # referencia (cpd.modelos.significancia).
-    elegido, contraste = significancia.elegir_con_significancia(pred, elegido, HORIZONTE, exigir_significancia, "horizonte_meses")
+    elegido, contraste = significancia.elegir_con_significancia(pred, elegido, HORIZONTE, exigir_significancia)
     val = pred[(pred["modelo"] == elegido) & (pred["particion"] == "validacion")]
     por_h = val["horizonte_meses"]
     with np.errstate(invalid="ignore", divide="ignore"):  # el log solo tiene sentido con valores > 0 (no en °C)

@@ -31,10 +31,6 @@ EVAL_1_ANIO = (
     "prueba con los últimos 12 meses reales. El modelo se elige solo con la validación; la prueba se publica tal cual. "
     "Se combinan los tres mejores salvo que uno solo los supere en más de un 5 %."
 )
-EVAL_10_ANIOS = (
-    "Backtesting plurianual: orígenes de validación cuyo horizonte de 10 años termina antes del origen de prueba "
-    "(2015) y prueba con los 10 años siguientes reales. Elección solo con la validación."
-)
 FORMULA_WAPE = "Acierto = 100 × (1 − Σ|real − previsto| ÷ Σ|real|)  (100 − WAPE)"
 # Marca en «calculo»: se sustituye por la previsión del modelo que de verdad se usa (texto_prevision).
 PREVISION_ELEGIDO = "{prevision_elegido}"
@@ -42,11 +38,25 @@ PREVISION_ELEGIDO = "{prevision_elegido}"
 # Para qué se usa cada modelo en la decisión. Coincide con lo que hace frontend/scripts/simular_provincias.py.
 USOS: dict[str, str] = {
     "decision": "Cambia la clase del mapa",
-    "escenario": "Escenario del VAN (la clase usa el dato real)",
-    "entrada": "Entrada de otro modelo",
     "contexto": "Se muestra en la ficha (no cambia la clase)",
-    "no_usado": "No se usa en la decisión",
+    "operar": "Sirve para operar el CPD (no cambia la clase)",
+    "comparar": "Solo para comparar: no se usa",
 }
+
+DATOS_LUZ: list[dict[str, Any]] = [
+    {"fuente": "Red Eléctrica (REData)", "variable": "Precio spot medio del día", "unidad": "€/MWh",
+     "tabla": "precios_diarios", "columna": "precio_spot_eur_mwh", "fecha": "fecha", "serie": None},
+    {"fuente": "MIBGAS", "variable": "Precio diario del gas", "unidad": "€/MWh",
+     "tabla": "gas_diario", "columna": "gas_mibgas_es_eur_mwh", "fecha": "fecha", "serie": None},
+    {"fuente": "NASA POWER (MERRA-2)", "variable": "Viento, sol, temperatura y lluvia de cada día", "unidad": "varias",
+     "tabla": "clima_diario", "columna": "tmedia_c", "fecha": "fecha", "serie": "codigo_provincia"},
+    {"fuente": "Red Eléctrica (REData)", "variable": "Parte solar, eólica e hidráulica de la generación", "unidad": "MWh",
+     "tabla": "generacion_nacional_detalle", "columna": "total", "fecha": "fecha", "serie": None},
+]
+EVAL_LUZ = (
+    "Reentrena cada trimestre solo con el pasado. Validación: los precios de cada día desde 2022 hasta hace un año. Prueba: los "
+    "últimos 365 días. El modelo se elige con la validación y se compara con la mejor regla sin entrenar."
+)
 
 # Cada dato: tabla curada (o «panel»), columna, columna de fecha, columna que identifica la serie (None = una sola).
 CATALOGO: list[dict[str, Any]] = [
@@ -92,24 +102,6 @@ CATALOGO: list[dict[str, Any]] = [
         "limitaciones": "La hidráulica depende de la lluvia del año, que no se puede prever con precisión.",
     },
     {
-        "id": "renovables_pct",
-        "nombre": "Porcentaje renovable por comunidad a 1 año",
-        "filas": ["Renovables por comunidad a 1 año (mes a mes)", "Renovables por comunidad: % medio de 12 meses"],
-        "pregunta": "¿Qué parte de la electricidad generada en cada comunidad será renovable?",
-        "uso": "contexto",
-        "uso_texto": "Se muestra en la ficha. La decisión usa la cobertura renovable (generación ÷ demanda), que dice "
-                     "si sobra energía verde; el porcentaje del mix no lo dice.",
-        "importancia": [],
-        "datos": [{"fuente": "Red Eléctrica (REData)", "variable": "Porcentaje renovable de la generación", "unidad": "%",
-                   "tabla": "panel", "columna": "pct_renovable_ccaa", "fecha": "mes", "serie": "codigo_ccaa"}],
-        "grupos": [(None, ("anual", "renovables"), ("anual", "renovables"))],
-        "metodo": "Candidatos: ETS (con y sin tendencia, de toda la serie o de los últimos cinco años) y regresiones "
-                  "de las desviaciones sobre el patrón estacional.",
-        "calculo": ["% renovable = 100 × generación renovable ÷ generación total", FORMULA_WAPE],
-        "evaluacion": EVAL_1_ANIO,
-        "limitaciones": "Mes a mes no llega al 85 % (orientativo); la media de 12 meses sí.",
-    },
-    {
         "id": "temperatura",
         "nombre": "Temperatura por provincia a 1 año",
         "filas": ["Temperatura por provincia a 1 año"],
@@ -148,7 +140,7 @@ CATALOGO: list[dict[str, Any]] = [
     {
         "id": "operacion",
         "nombre": "Operación del CPD (consumo y emisiones)",
-        "filas": ["Operación del CPD a 1 año: consumo", "Operación del CPD a 1 año: emisiones", "Operación del CPD a 10 años: consumo"],
+        "filas": ["Operación del CPD a 1 año: consumo"],
         "pregunta": "¿Cuánta electricidad consumirá el CPD y cuánto CO2 emitirá en cada provincia?",
         "uso": "decision",
         "uso_texto": "Es el cálculo que convierte el clima en coste: el PUE depende de la temperatura, el consumo del "
@@ -161,205 +153,116 @@ CATALOGO: list[dict[str, Any]] = [
              "tabla": "panel", "columna": "pct_renovable_ccaa", "fecha": "mes", "serie": "codigo_ccaa"},
         ],
         "grupos": [],
-        "metodo": "Cálculo físico (simulador del proyecto) evaluado con la temperatura y el mix previstos frente a los reales.",
+        "metodo": "Cálculo físico (simulador del proyecto) evaluado con la temperatura prevista frente a la real. Las "
+                  "emisiones usan el mix renovable real de los últimos 12 meses.",
         "calculo": [
             "PUE = PUE base de la refrigeración + 0,01 × (temperatura media − 15 °C), ajuste acotado a [−0,10; +0,15]",
             "Consumo anual (MWh) = potencia TI (MW) × factor de carga × PUE × 8.760 h",
             "Emisiones (t CO2) = consumo × (1 − fracción renovable) × factor de emisión",
             FORMULA_WAPE,
         ],
-        "evaluacion": "Se compara el consumo y las emisiones calculados con la previsión de temperatura y de mix frente "
-                      "a los calculados con los datos reales, en los orígenes comunes de los modelos de entrada.",
+        "evaluacion": "Se compara el consumo calculado con la previsión de temperatura frente al calculado con la real, en los "
+                      "48 orígenes del modelo de temperatura. Si no mejora a repetir el clima del último año, se publica este.",
         "limitaciones": "Acierto muy alto porque el PUE cambia poco con la temperatura; la fórmula del PUE es una "
                         "heurística del proyecto (supuesto a calibrar).",
     },
     {
-        "id": "impacto_local",
-        "nombre": "Impacto eléctrico local (P2)",
-        "filas": ["Impacto eléctrico local a 1 año (P2)"],
-        "pregunta": "¿Qué parte de la electricidad de su comunidad consumiría el CPD?",
-        "uso": "contexto",
-        "uso_texto": "Se muestra en la ficha («Impacto en su comunidad»). El bloque «Impacto» del score usa el mismo "
-                     "cociente con la demanda real de los últimos 12 meses.",
+        "id": "precio_luz_dia",
+        "nombre": "Precio de la luz de mañana",
+        "filas": ["Precio de la luz de mañana"],
+        "pregunta": "¿Cuánto costará la electricidad mañana y en los próximos 7 días?",
+        "uso": "operar",
+        "uso_texto": "Sirve para decidir qué días de la semana hacer el trabajo que puede esperar (copias, entrenamiento de IA). "
+                     "No cambia la clase: el VAN mira 20 años y usa el precio real de 12 meses.",
         "importancia": [],
-        "datos": [
-            {"fuente": "Red Eléctrica (REData)", "variable": "Demanda mensual de la comunidad", "unidad": "MWh",
-             "tabla": "panel", "columna": "demanda_ccaa_mwh", "fecha": "mes", "serie": "codigo_ccaa"},
-            {"fuente": "INE (tabla 53447)", "variable": "Agua suministrada por comunidad", "unidad": "m³",
-             "tabla": "agua_ccaa", "columna": None, "fecha": "anio", "serie": "codigo_ccaa"},
-        ],
-        "grupos": [],
-        "metodo": "Consumo previsto del CPD dividido por la demanda prevista de la comunidad.",
-        "calculo": ["Impacto (%) = 100 × consumo anual del CPD ÷ demanda anual de la comunidad", FORMULA_WAPE],
-        "evaluacion": "Se compara el porcentaje calculado con las previsiones frente al calculado con los datos reales.",
-        "limitaciones": "El agua solo tiene dato anual del INE (último año publicado).",
+        "datos": DATOS_LUZ,
+        "grupos": [(None, ("precio_luz", "1"), ("precio_luz", "1"))],
+        "metodo": "Aprende cuánto se separa el precio de cada día de la media de la última semana, con el precio reciente, el gas, el "
+                  "calendario y el tiempo del día que se prevé. Compara una regresión ridge, gradient boosting y extra trees con "
+                  "cuatro reglas sin entrenar.",
+        "calculo": ["Precio previsto = media de los últimos 7 días + f(precio reciente, gas, calendario, viento, sol, temperatura, parte solar y eólica)", FORMULA_WAPE],
+        "evaluacion": EVAL_LUZ,
+        "limitaciones": "Se examina con el tiempo que hizo de verdad, porque no guardamos las previsiones meteorológicas pasadas: en la "
+                        "práctica acertará algo menos. Además, el mercado publica el precio de mañana hoy sobre las 13 h; lo que no "
+                        "publica nadie son los días siguientes.",
     },
     {
-        "id": "empresas",
-        "nombre": "Atracción empresarial (sociedades creadas)",
-        "filas": ["Atracción empresarial: sociedades creadas a 1 año (mes a mes)", "Atracción empresarial: total de 12 meses"],
-        "pregunta": "¿Cuántas empresas se crearán en cada provincia en los próximos 12 meses?",
-        "uso": "contexto",
-        "uso_texto": "Se muestra en la ficha («Atracción empresarial») como indicador del dinamismo económico.",
-        "importancia": [],
-        "datos": [{"fuente": "INE (tabla 6295)", "variable": "Sociedades mercantiles constituidas", "unidad": "nº",
-                   "tabla": "sociedades_provincia", "columna": "sociedades_creadas", "fecha": "mes",
-                   "serie": "codigo_provincia"}],
-        "grupos": [(None, ("anual", "empresas"), ("anual", "empresas"))],
-        "metodo": "Candidatos de series temporales sobre la cifra mensual y sobre la cifra por día hábil (días "
-                  "laborables menos festivos nacionales, con el Viernes Santo).",
-        "calculo": ["Previsión del mes = previsión por día hábil × días hábiles del mes", FORMULA_WAPE],
-        "evaluacion": EVAL_1_ANIO,
-        "limitaciones": "No usa los festivos autonómicos ni locales.",
-    },
-    {
-        "id": "precio",
+        "id": "precio_luz_anio",
         "nombre": "Precio de la luz a 1 año",
-        "filas": ["Precio de la luz a 1 año (evaluación retrospectiva)", "Precio de la luz: media de 12 meses"],
-        "pregunta": "¿Cuánto costará la electricidad en el mercado mayorista los próximos 12 meses?",
-        "uso": "escenario",
-        "uso_texto": "El VAN del mapa usa la media real de los últimos 12 meses. La previsión y su banda dan el VAN en "
-                     "tres escenarios en la ficha, porque no llega al 85 % de acierto.",
-        "importancia": ["precio_luz_previsto", "precio_luz_inferior", "precio_luz_superior"],
-        "datos": [
-            {"fuente": "Red Eléctrica (REData, OMIE)", "variable": "Precio medio mensual del mercado spot", "unidad": "€/MWh",
-             "tabla": "panel", "columna": "precio_spot_medio_mes_eur_mwh", "fecha": "mes", "serie": None},
-            {"fuente": "MIBGAS", "variable": "Precio diario del gas natural", "unidad": "€/MWh",
-             "tabla": "gas_diario", "columna": "gas_mibgas_es_eur_mwh", "fecha": "fecha", "serie": None},
-            {"fuente": "Red Eléctrica (REData)", "variable": "Generación nacional eólica, solar e hidráulica", "unidad": "MWh",
-             "tabla": "generacion_nacional_detalle", "columna": "eolica", "fecha": "fecha", "serie": None},
-        ],
-        "grupos": [(None, ("anual", "precio"), ("anual", "precio"))],
-        "metodo": "Candidatos: modelos estructurales (el precio explicado por el gas, el mix de generación y la "
-                  "demanda previstos), ETS, mismo mes del año anterior, media de 12 meses y gradient boosting.",
-        "calculo": [
-            "Estructural: regresión ridge de log(precio) con log(gas), la cuota de cada tecnología (eólica, solar, "
-            "hidráulica, nuclear, ciclo combinado y carbón), ciclo combinado × log(gas), el mes (seno y coseno) y "
-            "log(demanda)",
-            FORMULA_WAPE,
-        ],
-        "evaluacion": EVAL_1_ANIO,
-        "limitaciones": "No llega al 85 %: el precio depende del gas y del CO2 (sin dato abierto reutilizable) y de "
-                        "crisis imprevisibles. Por eso no cambia la clase del mapa.",
-    },
-    {
-        "id": "entradas_precio",
-        "nombre": "Gas y tiempo (entradas del precio)",
-        "filas": [
-            "Gas natural (MIBGAS) a 1 año · entrada del precio, inestable",
-            "Eólica de España (tiempo) a 1 año · entrada del precio, inestable",
-            "Solar de España (tiempo) a 1 año · entrada del precio, inestable",
-            "Hidráulica de España (tiempo) a 1 año · entrada del precio, inestable",
-        ],
-        "pregunta": "¿Qué precio tendrá el gas y cuánta energía eólica, solar e hidráulica habrá?",
-        "uso": "entrada",
-        "uso_texto": "Solo alimentan el modelo estructural del precio de la luz.",
+        "filas": ["Precio de la luz a 1 año (solo para comparar)"],
+        "pregunta": "¿Y el precio de la luz dentro de un año, con el mismo método y los mismos datos?",
+        "uso": "comparar",
+        "uso_texto": "No entra en ningún cálculo. Enseña el límite del modelo anterior: con los mismos datos y el mismo método, a un año "
+                     "no acierta más que una media reciente.",
         "importancia": [],
-        "datos": [
-            {"fuente": "MIBGAS", "variable": "Precio diario del gas natural", "unidad": "€/MWh",
-             "tabla": "gas_diario", "columna": "gas_mibgas_es_eur_mwh", "fecha": "fecha", "serie": None},
-            {"fuente": "Red Eléctrica (REData)", "variable": "Generación nacional por tecnología", "unidad": "MWh",
-             "tabla": "generacion_nacional_detalle", "columna": "total", "fecha": "fecha", "serie": None},
-        ],
-        "grupos": [(n, ("anual", s), ("gas_tiempo", s)) for n, s in (("Gas", "gas"), ("Eólica", "eolica"), ("Solar", "solar"), ("Hidráulica", "hidraulica"))],
-        "metodo": "Gas: ETS, «sin cambio» y futuros de MIBGAS. Eólica, solar e hidráulica: ETS (de toda la serie, de "
-                  "cinco años o sobre el logaritmo), climatología y persistencia de la anomalía.",
-        "calculo": [FORMULA_WAPE],
-        "evaluacion": EVAL_1_ANIO,
-        "limitaciones": "Marcados como inestables: el gas y la hidráulica no llegan al 85 %.",
-    },
-    {
-        "id": "demanda_10",
-        "nombre": "Demanda eléctrica nacional a 10 años",
-        "filas": ["Demanda nacional a 10 años (backtesting histórico)"],
-        "pregunta": "¿Cuánta electricidad consumirá España dentro de 10 años?",
-        "uso": "contexto",
-        "uso_texto": "Base de los escenarios de demanda con los nuevos CPD (P5) del panel «Modelos».",
-        "importancia": [],
-        "datos": [{"fuente": "Red Eléctrica (REData)", "variable": "Demanda nacional mensual (sumada por año)",
-                   "unidad": "MWh", "tabla": "demanda_limpia", "columna": "demanda_mwh", "fecha": "fecha", "serie": None}],
-        "grupos": [(None, ("diez", None), ("diez", None))],
-        "metodo": "Candidatos sobre la demanda anual (TWh): Holt amortiguado, tendencia lineal, deriva, media de 3 "
-                  "años y «sin cambio».",
-        "calculo": ["Demanda anual (TWh) = Σ demanda mensual ÷ 1.000.000", FORMULA_WAPE],
-        "evaluacion": "Backtesting con orígenes de 2012 en adelante y horizontes de 1 a 10 años. No hay prueba aparte: "
-                      "la serie anual es corta.",
-        "limitaciones": "No incluye los nuevos grandes consumos (CPD, electrolizadores): eso lo hacen los escenarios P5.",
-    },
-    {
-        "id": "medio_plazo",
-        "nombre": "Clima y agua a 10 años",
-        "filas": ["Temperatura por provincia a 10 años", "Reservas de agua a 10 años: media de la década", "Reservas de agua a 10 años: año a año"],
-        "pregunta": "¿Qué temperatura y qué reservas de agua habrá de media en la próxima década?",
-        "uso": "contexto",
-        "uso_texto": "Se muestra en la ficha («A 10 años») con su banda; el consumo a 10 años usa esta temperatura.",
-        "importancia": [],
-        "datos": [
-            {"fuente": "NASA POWER (mensual)", "variable": "Temperatura media mensual", "unidad": "°C",
-             "tabla": "clima_mensual_largo", "columna": "tmedia_c", "fecha": "mes", "serie": "codigo_provincia"},
-            {"fuente": "MITECO (boletín de embalses)", "variable": "Reserva media mensual del ámbito", "unidad": "%",
-             "tabla": "reservas_ambito_mensual", "columna": "reserva_pct_media_mes", "fecha": "mes", "serie": "ambito"},
-        ],
-        "grupos": [("Temperatura", ("medio", "temperatura"), ("medio", "temperatura")), ("Reservas", ("medio", "reservas"), ("medio", "reservas"))],
-        "metodo": "Candidatos anuales: «sin cambio», media de 10 años, media larga, tendencia de 30 años, media de 10 "
-                  "años con tendencia y Holt amortiguado.",
-        "calculo": ["Previsión anual de cada año de la década; la banda (10-90 %) sale de los errores del backtesting",
-                    FORMULA_WAPE],
-        "evaluacion": EVAL_10_ANIOS,
-        "limitaciones": "Las reservas año a año no llegan al 85 % (orientativo); la media de la década sí.",
-    },
-    {
-        "id": "prob_cpd",
-        "nombre": "Presencia actual de CPD (probabilidad)",
-        "filas": ["Presencia actual de CPD (prob_cpd)"],
-        "pregunta": "¿Se parece la provincia a las que ya tienen centros de datos?",
-        "uso": "contexto",
-        "uso_texto": "Se muestra en la ficha. El score usa directamente los CPD existentes (PeeringDB) y la demanda.",
-        "importancia": [],
-        "datos": [
-            {"fuente": "PeeringDB", "variable": "Centros de datos por provincia", "unidad": "nº",
-             "tabla": "conectividad", "columna": "n_centros_datos", "fecha": None, "serie": "codigo_provincia"},
-            {"fuente": "INE (padrón)", "variable": "Población por provincia", "unidad": "habitantes",
-             "tabla": "poblacion", "columna": "poblacion", "fecha": "anio", "serie": "codigo_provincia"},
-        ],
-        "grupos": [(None, ("prob_cpd", None), ("prob_cpd", None))],
-        "metodo": "Clasificación (regresión logística y variantes con población, codificación de la comunidad y "
-                  "bosque aleatorio).",
-        "calculo": ["P(CPD) = 1 ÷ (1 + e^−(b0 + b1·x1 + …))",
-                    "Acierto = 100 × clasificaciones correctas ÷ casos (validación cruzada dejando fuera una comunidad entera)"],
-        "evaluacion": "Validación cruzada geográfica: en cada pliegue se deja fuera una comunidad autónoma completa, así "
-                      "el modelo no ve provincias vecinas de la que predice. Se elige el candidato con menor log-loss "
-                      "(la probabilidad mejor calibrada); el acierto publicado usa el umbral calculado también fuera de "
-                      "pliegue. La tabla de candidatos da el acierto con el umbral fijo de 0,5.",
-        "limitaciones": "Solo 52 provincias, y pocas tienen CPD: muestra pequeña. Con la validación geográfica "
-                        "(comunidades enteras fuera) su acierto baja mucho, así que se usa solo como orientación. Aprende "
-                        "dónde están hoy, no dónde convendría construir.",
+        "datos": DATOS_LUZ,
+        "grupos": [(None, ("precio_luz", "365"), ("precio_luz", "365"))],
+        "metodo": "El mismo que el del precio de mañana, entrenado para 365 días vista y sin el tiempo de ese día, que nadie conoce con un "
+                  "año de antelación.",
+        "calculo": ["Precio previsto = media de los últimos 28 días + f(precio reciente, gas, calendario, parte solar y eólica)", FORMULA_WAPE],
+        "evaluacion": EVAL_LUZ,
+        "limitaciones": "El precio de un día concreto depende del gas y del tiempo de ese día. A un año no se conoce ninguno de los dos: el gas "
+                        "tampoco se deja prever mejor que repitiendo el último precio.",
     },
     {
         "id": "sismico",
-        "nombre": "Riesgo sísmico anual",
-        "filas": ["Riesgo sísmico: algún M ≥ 3 el año siguiente"],
-        "pregunta": "¿Habrá algún terremoto de magnitud 3 o más en la provincia el año que viene?",
-        "uso": "no_usado",
-        "uso_texto": "No se usa: no llega al 85 %. El riesgo sísmico del score sale de la norma oficial (NCSE-02).",
+        "nombre": "Zonas con terremotos en los próximos 12 meses",
+        "filas": [],
+        "pregunta": "¿En qué zonas de 25 km habrá algún terremoto de magnitud 3 o más en los próximos 12 meses?",
+        "uso": "contexto",
+        "uso_texto": "Ayuda a elegir la zona dentro de la provincia. No cambia la clase: para eso el mapa usa la norma sísmica oficial "
+                     "(NCSE-02), que mide con qué fuerza puede temblar el suelo.",
         "importancia": [],
         "datos": [
-            {"fuente": "EMSC (FDSN)", "variable": "Terremotos M ≥ 3 por provincia y año", "unidad": "nº",
-             "tabla": "sismos", "columna": "n_terremotos_m3_plus", "fecha": "anio", "serie": "codigo_provincia"},
-            {"fuente": "BOE (NCSE-02)", "variable": "Aceleración sísmica básica", "unidad": "g",
-             "tabla": "peligrosidad_sismica", "columna": None, "fecha": None, "serie": "codigo_provincia"},
+            {"fuente": "EMSC (Centro Sismológico Euromediterráneo)", "variable": "Terremotos con su día, posición y magnitud", "unidad": "nº",
+             "tabla": "terremotos", "columna": "magnitud", "fecha": "fecha", "serie": None},
+            {"fuente": "BOE (norma NCSE-02)", "variable": "Aceleración sísmica máxima de la provincia, para comparar", "unidad": "g",
+             "tabla": "peligrosidad_sismica", "columna": "aceleracion_sismica_max_g", "fecha": None, "serie": "codigo_provincia"},
         ],
         "grupos": [(None, ("sismico", None), ("sismico", None))],
-        "metodo": "Clasificación anual con la actividad pasada y la aceleración de la norma; se elige por log-loss.",
-        "calculo": ["Acierto = 100 × clasificaciones correctas ÷ casos"],
-        "evaluacion": "Validación 2018-2024 y prueba 2025. Se elige el candidato con menor log-loss en validación.",
-        "limitaciones": "Los terremotos no se pueden prever año a año; por eso manda la norma.",
+        "metodo": "Divide el mapa en celdas de 0,25° y aprende, con los terremotos pasados de la celda y de alrededor, cuáles tendrán alguno "
+                  "en los 12 meses siguientes. Compara regresión logística, random forest, gradient boosting y su media con tres "
+                  "reglas sin entrenar.",
+        "calculo": ["P(algún terremoto) = f(terremotos en la zona, alrededor a 15-120 km, los del último año, distancia a uno de magnitud 4 o más, posición)",
+                    "Log-loss = −media de [real × ln(P) + (1 − real) × ln(1 − P)]  (menos es mejor)",
+                    "Probabilidad de la provincia = 1 − Π(1 − P de cada zona × parte de la zona que es de la provincia)"],
+        "evaluacion": "Ventanas de 12 meses: se entrena con las anteriores y se examina en la siguiente, solo en las zonas con suelo "
+                      "español. La última ventana es la de prueba.",
+        "limitaciones": "Dice dónde son más frecuentes los terremotos pequeños, no cuándo ni con qué fuerza habrá uno grande: desde 2015 hay muy "
+                        "pocos de magnitud 5 o más para aprenderlo. No sustituye a la norma ni a un estudio del terreno.",
+    },
+    {
+        "id": "cpd_municipal",
+        "nombre": "CPD nuevos por municipio (aprende de Europa)",
+        "filas": [],
+        "pregunta": "¿En qué municipios se darán de alta los próximos centros de datos?",
+        "uso": "contexto",
+        "uso_texto": "Se muestra en este panel, con su examen. No cambia la clase de ninguna provincia: aprende dónde se "
+                     "registran los CPD de interconexión, no dónde conviene un campus.",
+        "importancia": [],
+        "datos": [
+            {"fuente": "PeeringDB", "variable": "Centros de datos de Europa con su año de alta", "unidad": "nº",
+             "tabla": "cpd_europa", "columna": "codigo", "fecha": "anio_alta", "serie": "codigo"},
+            {"fuente": "Eurostat (GISCO LAU 2024)", "variable": "Población, superficie y posición de los municipios de Europa",
+             "unidad": "habitantes y km²", "tabla": "municipios_europa", "columna": "poblacion_gisco_2024", "fecha": None, "serie": "codigo"},
+            {"fuente": "INE (padrón)", "variable": "Población de los municipios de España en 2019 y 2025", "unidad": "habitantes",
+             "tabla": "municipios_europa", "columna": "poblacion_padron_2019", "fecha": None, "serie": "codigo"},
+        ],
+        "grupos": [(None, ("cpd_municipal", None), ("cpd_municipal", None))],
+        "metodo": "Modelo de conteo: una fila por municipio y año, y como objetivo los CPD que se dan de alta el año "
+                  "siguiente. Compara regresiones de Poisson, bosques de árboles y gradient boosting con dos "
+                  "referencias: ordenar por población y la regla «donde ya hay CPD».",
+        "calculo": ["Altas previstas = f(población, densidad, población alrededor, distancia a grandes ciudades, CPD propios, recientes y cercanos)",
+                    "Devianza de Poisson = 2 × Σ(real × ln(real ÷ previsto) − real + previsto)  (menos es mejor)",
+                    "Captura = CPD nuevos en los 50 primeros municipios ÷ CPD nuevos"],
+        "evaluacion": "Validación año a año (2015-2019) en Europa sin España: gana el candidato con menos devianza. "
+                      "Después, un examen con los CPD dados de alta en España en 2020-2026, que el modelo no ha visto: se "
+                      "entrena hasta 2019 con los demás países.",
+        "limitaciones": "PeeringDB registra sobre todo centros de interconexión y colocation: casi no hay campus de "
+                        "hiperescala, así que no los puede aprender. La fecha es la del alta en el registro, no la de "
+                        "apertura. Con pocos CPD nuevos en España, uno más o menos cambia el resultado unos 3 puntos.",
     },
 ]
-
-# Ficheros de métricas de los modelos a 1 año (anual_metricas_<clave>.csv).
-METRICAS_ANUAL = {"demanda", "reservas", "temperatura", "renovables", "generacion_renovable", "empresas", "precio",
-                  "gas", "eolica", "solar", "hidraulica"}
 
 
 def _leer_tabla(nombre: str, curado: Path) -> pd.DataFrame | None:
@@ -416,18 +319,11 @@ def periodo(dato: dict[str, Any], curado: Path = CURADO, cache: dict[str, pd.Dat
     return salida
 
 
-def _wape_por_modelo(backtesting: pd.DataFrame) -> pd.Series:
-    """Acierto (100 − WAPE) de cada modelo del backtesting a 10 años."""
-    error = (backtesting["prevision_twh"] - backtesting["real_twh"]).abs()
-    tabla = backtesting.assign(error=error).groupby("modelo")[["error", "real_twh"]].sum()
-    return 100 * (1 - tabla["error"] / tabla["real_twh"])
-
-
 def candidatos(clave: tuple[str, str | None] | None, elegido: str | None, miembros: list[str], carpeta: Path) -> list[dict[str, Any]]:
     """Modelos candidatos probados con su acierto de validación y de prueba, del mejor al peor en validación.
 
-    Las cifras salen de los ficheros de métricas de `python -m cpd.modelos`. En los clasificadores se da también el
-    ROC-AUC (no depende del umbral). Marca el elegido y los que forman parte de la combinación.
+    Las cifras salen de los ficheros de métricas de `python -m cpd.modelos`. En el modelo municipal se dan el ROC-AUC (no
+    depende del umbral) y la devianza; en el sísmico, el ROC-AUC y la log-loss. Marca el elegido y los que forman parte de la combinación.
     """
     if clave is None:
         return []
@@ -439,41 +335,38 @@ def candidatos(clave: tuple[str, str | None] | None, elegido: str | None, miembr
             return []
         m = pd.read_csv(ruta).pivot_table(index="modelo", columns="particion", values="acierto_pct")
         filas = [{"modelo": mo, "validacion": _r(f.get("validacion")), "prueba": _r(f.get("test"))} for mo, f in m.iterrows()]
-    elif familia == "medio":
-        ruta = carpeta / f"medio_plazo_metricas_{sub}.csv"
+    elif familia == "cpd_municipal":
+        ruta = carpeta / "metricas_cpd_municipal.csv"
         if not ruta.exists():
             return []
-        m = pd.read_csv(ruta).pivot_table(index="modelo", columns="particion", values="acierto")
-        filas = [{"modelo": mo, "validacion": _r(f.get("validacion")), "prueba": _r(f.get("test"))} for mo, f in m.iterrows()]
-    elif familia == "diez":
-        ruta = carpeta / "backtesting_10_anios.csv"
-        if not ruta.exists():
-            return []
-        filas = [{"modelo": mo, "validacion": _r(v), "prueba": None} for mo, v in _wape_por_modelo(pd.read_csv(ruta)).items()]
-    elif familia in ("prob_cpd", "sismico"):
-        ruta = carpeta / ("metricas_prob_cpd.csv" if familia == "prob_cpd" else "metricas_sismico.csv")
+        # Un conteo no tiene «acierto» en %: se publica su error (devianza) y cuántos CPD nuevos pone arriba.
+        filas = [{"modelo": f.modelo, "validacion": None, "prueba": None, "roc_auc": _r(f.roc_auc, 3), "devianza": _r(f.devianza_x1000, 2),
+                  "captura": _r(f.captura_top1pct_pct)} for f in pd.read_csv(ruta).itertuples()]
+    elif familia == "precio_luz":
+        ruta = carpeta / "metricas_precio_luz.csv"
         if not ruta.exists():
             return []
         m = pd.read_csv(ruta)
-        if familia == "prob_cpd":
-            filas = [{"modelo": f.modelo, "validacion": _r(100 * f.accuracy), "prueba": None, "roc_auc": _r(f.roc_auc, 3),
-                      "log_loss": _r(f.log_loss, 3)} for f in m.itertuples()]
-        else:
-            v = m[m["particion"] == "validacion"].set_index("modelo")
-            t = m[m["particion"] == "test"].set_index("modelo")
-            filas = [{"modelo": mo, "validacion": _r(100 * v.loc[mo, "accuracy"]),
-                      "prueba": _r(100 * t.loc[mo, "accuracy"]) if mo in t.index else None,
-                      "roc_auc": _r(v.loc[mo, "roc_auc"], 3), "log_loss": _r(v.loc[mo, "log_loss"], 3)} for mo in v.index]
+        m = m[m["horizonte_dias"] == int(sub)].pivot(index="modelo", columns="particion", values="acierto_pct")
+        filas = [{"modelo": mo, "validacion": _r(f.get("validacion")), "prueba": _r(f.get("test"))} for mo, f in m.iterrows()]
+    elif familia == "sismico":
+        ruta = carpeta / "metricas_sismico.csv"
+        if not ruta.exists():
+            return []
+        # Casi ninguna zona tiembla: en vez de un % de acierto se publica el error de la probabilidad (log-loss).
+        m = pd.read_csv(ruta)
+        filas = [{"modelo": f.modelo, "validacion": None, "prueba": None, "roc_auc": _r(f.roc_auc, 3), "devianza": _r(f.log_loss_x1000, 1),
+                  "captura": _r(f.captura_top_pct)} for f in m[m["particion"] == "validacion"].itertuples()]
     for f in filas:
         f["elegido"] = f["modelo"] == elegido
         f["en_combinacion"] = f["modelo"] in miembros
-    if familia in ("prob_cpd", "sismico"):  # los clasificadores se eligen por log-loss (menor es mejor)
-        return sorted(filas, key=lambda f: (not f["elegido"], f["log_loss"] if f["log_loss"] is not None else 9e9))
+    if familia in ("cpd_municipal", "sismico"):
+        return sorted(filas, key=lambda f: (not f["elegido"], f["devianza"] if f["devianza"] is not None else 9e9))
     return sorted(filas, key=lambda f: (f["elegido"], f["validacion"] if f["validacion"] is not None else -1), reverse=True)
 
 
 def clave_contraste(clave: tuple[str, str | None] | None) -> str | None:
-    """Clave de `significancia_modelos.json` de un grupo: «anual/precio», «medio/reservas», «diez», «prob_cpd»…"""
+    """Clave de `significancia_modelos.json` de un grupo: «anual/demanda», «cpd_municipal»…"""
     if clave is None:
         return None
     familia, sub = clave
@@ -501,21 +394,16 @@ def _elegido(clave: tuple[str, str | None] | None, carpeta: Path) -> tuple[str |
 
     if familia == "anual":
         d = json_de("previsiones_1_anio.json").get(sub, {})
-    elif familia == "gas_tiempo":
-        d = json_de("previsiones_1_anio.json").get("gas_tiempo", {}).get("modelos", {}).get(sub, {})
-    elif familia == "medio":
-        d = json_de("prevision_medio_plazo.json").get(sub, {})
-    elif familia == "diez":
-        d = json_de("prevision_10_anios.json")
-    elif familia == "prob_cpd":
-        ruta = carpeta / "prob_cpd_provincia.csv"
-        return (str(pd.read_csv(ruta)["modelo"].iloc[0]) if ruta.exists() else None), []
+    elif familia == "cpd_municipal":
+        return json_de("cpd_municipal.json").get("modelo"), []
     elif familia == "sismico":
-        ruta = carpeta / "metricas_sismico.csv"
-        if not ruta.exists():
-            return None, []
-        m = pd.read_csv(ruta)
-        return str(m[m["particion"] == "validacion"].set_index("modelo")["log_loss"].idxmin()), []
+        from cpd.modelos.sismico import CANDIDATOS  # la combinación es la media de los tres
+
+        modelo = json_de("sismico.json").get("modelo")
+        return modelo, list(CANDIDATOS) if modelo == "combinacion" else []
+    elif familia == "precio_luz":
+        plazo = next((h for h in json_de("precio_luz.json").get("horizontes", []) if h["dias"] == int(sub)), {})
+        return plazo.get("modelo"), []
     else:
         d = {}
     return d.get("modelo"), list(d.get("miembros") or [])
@@ -560,7 +448,7 @@ def construir(curado: Path = CURADO) -> dict[str, Any]:
             grupo = ficha["grupos"][0] if ficha["grupos"] else {}
             texto = texto_prevision(grupo.get("elegido"), grupo.get("contraste"))
             ficha["calculo"] = [texto if c == PREVISION_ELEGIDO else c for c in ficha["calculo"]]
-        # Las cadenas sin candidatos propios (operación, impacto) se contrastan enteras frente a las referencias.
+        # Las cadenas sin candidatos propios (operación) se contrastan enteras frente a las referencias.
         ficha["contraste"] = contrastes.get(entrada["id"]) if not entrada["grupos"] else None
         fichas.append(ficha)
     from cpd.modelos.informe import NOMBRES_MODELO

@@ -1,4 +1,4 @@
-"""Tests de cpd.modelos.significancia: Diebold-Mariano, Mann-Whitney, regresión lineal y el fichero de contrastes."""
+"""Tests de cpd.modelos.significancia: Diebold-Mariano, regresión lineal y el fichero de contrastes."""
 
 import math
 
@@ -12,8 +12,7 @@ from cpd.modelos import significancia as sig
 
 def test_referencia_por_orden_de_preferencia():
     assert sig.referencia_de(["ets", "naive", "estacional"], "ets") == "estacional"
-    assert sig.referencia_de(["combinacion", "sin_cambio"], "combinacion") == "sin_cambio"
-    assert sig.referencia_de(["logistica", "mayoritaria"], "logistica") == "mayoritaria"
+    assert sig.referencia_de(["combinacion", "climatologia"], "combinacion") == "climatologia"
     assert sig.referencia_de(["ets", "ridge"], "ets") is None
     assert sig.referencia_de(["estacional", "naive"], "estacional") == "naive"  # nunca contra sí mismo
 
@@ -70,15 +69,6 @@ def test_contraste_backtesting_sin_referencia_o_sin_elegido():
     assert sig.contraste_backtesting(datos, "ridge") is None
 
 
-def test_contraste_clasificador():
-    perfecto = sig.contraste_clasificador([0] * 10 + [1] * 10, list(np.linspace(0, 0.4, 10)) + list(np.linspace(0.6, 1, 10)))
-    assert perfecto["estadistico"] == pytest.approx(1.0)
-    assert perfecto["significativo"] is True and perfecto["positivos"] == 10
-    azar = sig.contraste_clasificador([0, 1] * 10, [0.5] * 20)
-    assert azar["estadistico"] == pytest.approx(0.5) and azar["significativo"] is False
-    assert sig.contraste_clasificador([1, 1, 1], [0.2, 0.5, 0.9]) is None  # falta una clase
-
-
 def test_regresion_lineal():
     x = np.arange(10.0)
     exacta = sig.regresion_lineal(x, 2 * x + 1)
@@ -114,20 +104,19 @@ def test_regresion_controlada_separa_la_causa_comun():
 
 
 def test_guardar_y_leer(tmp_path):
-    sig.guardar("anual/precio", {"p_valor": 0.01}, tmp_path)
-    sig.guardar("prob_cpd", {"p_valor": 0.2}, tmp_path)
-    sig.guardar("anual/precio", {"p_valor": 0.03}, tmp_path)
-    assert sig.leer(tmp_path) == {"anual/precio": {"p_valor": 0.03}, "prob_cpd": {"p_valor": 0.2}}
-    sig.guardar("prob_cpd", None, tmp_path)
-    assert list(sig.leer(tmp_path)) == ["anual/precio"]
+    sig.guardar("anual/demanda", {"p_valor": 0.01}, tmp_path)
+    sig.guardar("operacion", {"p_valor": 0.2}, tmp_path)
+    sig.guardar("anual/demanda", {"p_valor": 0.03}, tmp_path)
+    assert sig.leer(tmp_path) == {"anual/demanda": {"p_valor": 0.03}, "operacion": {"p_valor": 0.2}}
+    sig.guardar("operacion", None, tmp_path)
+    assert list(sig.leer(tmp_path)) == ["anual/demanda"]
     assert sig.leer(tmp_path / "no_existe") == {}
 
 
 def test_regla_o_significativo_o_la_referencia():
     claro = _backtesting(0.4)
-    usado, contraste = sig.elegir_con_significancia(claro, "ets", 12, columna_horizonte="horizonte_meses")
+    usado, contraste = sig.elegir_con_significancia(claro, "ets", 12)
     assert usado == "ets" and contraste["usa_referencia"] is False and contraste["candidato"] == "ets"
-    assert contraste["a_un_paso"]["n"] == 24  # contraste a 1 mes: un punto por origen, sin solapes
 
     # Error independiente y de la misma escala que la referencia: no se puede demostrar que mejore.
     dudoso = _backtesting(1.0, semilla=4)
@@ -150,21 +139,19 @@ def test_tabla_de_significancia_del_informe():
     from cpd.modelos import informe
 
     contrastes = {
-        "anual/hidraulica": {"prueba": "Diebold-Mariano (HLN)", "referencia": "estacional", "n": 48, "p_valor": 0.109,
-                             "mejora_pct": 15.7, "significativo": False, "candidato": "combinacion", "usa_referencia": True},
+        "operacion": {"prueba": "Diebold-Mariano (HLN)", "referencia": "estacional", "n": 48, "p_valor": 0.57,
+                      "mejora_pct": 4.6, "significativo": False, "candidato": "combinacion", "usa_referencia": True},
         "anual/demanda": {"prueba": "Diebold-Mariano (HLN)", "referencia": "estacional", "n": 48, "p_valor": 0.0004,
                           "mejora_pct": 21.4, "significativo": True, "candidato": "ets", "usa_referencia": False},
-        "medio/reservas": {"prueba": "Diebold-Mariano (HLN)", "referencia": "sin_cambio", "n": None, "p_valor": None,
+        "anual/reservas": {"prueba": "Diebold-Mariano (HLN)", "referencia": "estacional", "n": None, "p_valor": None,
                            "mejora_pct": None, "significativo": False, "candidato": "combinacion", "usa_referencia": True,
                            "motivo": "pocos orígenes"},
-        "prob_cpd": {"prueba": "Mann-Whitney (AUC > 0,5)", "referencia": "azar (AUC 0,5)", "n": 52, "p_valor": 0.0001,
-                     "mejora_pct": None, "significativo": True},
     }
     texto = informe._seccion_significancia(contrastes)
     filas = [linea for linea in texto.splitlines() if linea.startswith("| ") and "---" not in linea][1:]
     assert [f.split(" | ")[0] for f in filas] == [
-        "| Demanda por comunidad a 1 año", "| Hidráulica a 1 año", "| Reservas de agua a 10 años", "| Probabilidad de CPD"]
+        "| Demanda por comunidad a 1 año", "| Reservas de agua a 1 año", "| Operación del CPD (PUE y consumo)"]
     assert "< 0,001" in filas[0] and "significativo: se usa el modelo" in filas[0]
-    assert "0,109" in filas[1] and "no lo supera: se usa la referencia" in filas[1]
-    assert "pocos orígenes" in filas[2]
+    assert "pocos orígenes" in filas[1]
+    assert "0,570" in filas[2] and "no lo supera: se usa la referencia" in filas[2]
     assert informe._seccion_significancia({}) == ""

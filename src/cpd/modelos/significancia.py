@@ -7,13 +7,12 @@ Responde a dos preguntas por modelo:
      el error absoluto de cada origen del backtesting de validación. Las previsiones de orígenes seguidos se solapan
      (12 meses desde cada mes), así que la varianza es HAC (Newey-West, núcleo de Bartlett, h − 1 rezagos).
      H0: el modelo y la referencia aciertan igual; H1 (unilateral): el modelo yerra menos.
-   - Clasificadores: contraste de Mann-Whitney sobre las probabilidades fuera de muestra, que equivale a contrastar
-     ROC-AUC = 0,5 (el azar). H1 (unilateral): AUC > 0,5.
+   - CPD por municipio: t pareada sobre la devianza de cada municipio (`cpd.modelos.cpd_municipal`).
 2. **¿Cuánto mueve la rentabilidad?** Regresión lineal por mínimos cuadrados del VAN de las provincias (€) sobre la
    salida del modelo en cada provincia: pendiente, R², p-valor de la pendiente (t de Student, n − 2 grados de libertad)
    e intervalo de confianza al 95 %. Es una asociación entre provincias, no un efecto causal.
 
-Nivel de significación: 5 %. Petición del equipo; los contrastes concretos (Diebold-Mariano, HAC, Mann-Whitney) son
+Nivel de significación: 5 %. Petición del equipo; los contrastes concretos (Diebold-Mariano, HAC) son
 recomendación (no viene de clase).
 
 Salida: `data/curated/modelos/significancia_modelos.json`, una entrada por modelo («familia/serie»), que cada etapa de
@@ -35,7 +34,7 @@ from scipy import stats
 ALFA = 0.05
 NOMBRE_FICHERO = "significancia_modelos.json"
 # Referencia ingenua de cada familia, por orden de preferencia: la primera que esté entre los candidatos.
-REFERENCIAS: tuple[str, ...] = ("estacional", "naive", "sin_cambio", "climatologia", "mayoritaria")
+REFERENCIAS: tuple[str, ...] = ("estacional", "naive", "climatologia")
 
 
 def referencia_de(modelos: Iterable[str], elegido: str | None) -> str | None:
@@ -147,34 +146,6 @@ def contraste_backtesting(
     }
 
 
-def contraste_clasificador(real: Iterable[int], probabilidad: Iterable[float], referencia: str = "azar (AUC 0,5)") -> dict[str, Any] | None:
-    """Mann-Whitney de que las probabilidades de los positivos son mayores que las de los negativos (AUC > 0,5).
-
-    Returns:
-        Diccionario para la ficha con el AUC como estadístico, o None si falta alguna de las dos clases.
-    """
-    y = np.asarray(list(real), dtype=int)
-    p = np.asarray(list(probabilidad), dtype=float)
-    validos = np.isfinite(p)
-    y, p = y[validos], p[validos]
-    positivos, negativos = p[y == 1], p[y == 0]
-    if not len(positivos) or not len(negativos):
-        return None
-    resultado = stats.mannwhitneyu(positivos, negativos, alternative="greater")
-    auc = float(resultado.statistic) / (len(positivos) * len(negativos))
-    return {
-        "prueba": "Mann-Whitney (AUC > 0,5)",
-        "referencia": referencia,
-        "particion": "fuera de muestra",
-        "n": int(len(y)),
-        "positivos": int(len(positivos)),
-        "estadistico": round(auc, 3),
-        "p_valor": round(float(resultado.pvalue), 4),
-        "mejora_pct": None,
-        "significativo": bool(resultado.pvalue < ALFA),
-    }
-
-
 def regresion_lineal(x: Iterable[float], y: Iterable[float]) -> dict[str, Any] | None:
     """Regresión lineal por MCO de `y` sobre `x`: y = ordenada + pendiente × x.
 
@@ -271,7 +242,7 @@ def leer(carpeta: Path) -> dict[str, Any]:
 
 
 def elegir_con_significancia(
-    predicciones: pd.DataFrame, candidato: str, horizonte: int, exigir: bool = True, columna_horizonte: str | None = None,
+    predicciones: pd.DataFrame, candidato: str, horizonte: int, exigir: bool = True,
 ) -> tuple[str, dict[str, Any] | None]:
     """Regla del proyecto (01/12/2026): o significativo, o la referencia.
 
@@ -282,10 +253,8 @@ def elegir_con_significancia(
     Args:
         predicciones: backtesting con todos los candidatos (`modelo`, `particion`, origen, `prevision`, `real`).
         candidato: mejor modelo de la validación (o la combinación).
-        horizonte: horizonte máximo en pasos de origen (12 meses, 10 años).
+        horizonte: horizonte máximo en pasos de origen (12 meses).
         exigir: False para elegir solo por el error (lo usan los tests del criterio de elección).
-        columna_horizonte: columna del horizonte de cada previsión; si se da, añade el contraste a un paso vista
-            (sin solapes entre orígenes), que es informativo y no decide.
 
     Returns:
         (modelo que se usa, contraste para la ficha con `candidato` y `usa_referencia`; None si el candidato ya es
@@ -304,8 +273,4 @@ def elegir_con_significancia(
         "motivo": "No hay más orígenes de validación que pasos de horizonte: no se puede demostrar que mejore.",
     }
     salida = {**base, "candidato": candidato, "usa_referencia": usa_referencia}
-    if columna_horizonte and columna_horizonte in predicciones.columns:
-        corto = contraste_backtesting(predicciones[predicciones[columna_horizonte] == 1], candidato, horizonte=1, referencia=referencia)
-        if corto:
-            salida["a_un_paso"] = {k: corto[k] for k in ("n", "p_valor", "mejora_pct", "significativo")}
     return (referencia if usa_referencia else candidato), salida
