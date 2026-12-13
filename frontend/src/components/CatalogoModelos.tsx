@@ -2,16 +2,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Prediccion, ProvinciaPrediccion } from "../data/prediccion";
 import type { EvaluacionModelo, Previsiones } from "../data/previsiones";
 import { ACIERTO_MINIMO } from "../data/previsiones";
+import type { GeoProvincias } from "../data/types";
 import { normalizar, num } from "../format";
 import { idiomaActivo, t, td } from "../i18n";
 import { CascadaVan, CurvaVanPrecio, DesgloseClase, FlujoDecision, PesosPorTipo, PuntosAcierto } from "./Calculos";
 import { etiquetaCpd, EvaluacionesModelos, legible } from "./EvaluacionesModelos";
 import { contarFuentes, ImportanciaModelos, ListaFichas, peorAcierto, tipoActivo } from "./FichasModelos";
+import { ModelosFrenteReal } from "./ExamenReal";
 import { FasesCpd } from "./FasesCpd";
+import { ModelosQuitados } from "./ModelosQuitados";
 import { factoresDecision, RankingFactores } from "./Importancia";
 import { Buscador, Desplegable } from "./Controles";
 import { Flecha } from "./Piezas";
+import { PrecioLuz } from "./PrecioLuz";
 import { SelectorTipo } from "./TipoCpd";
+import { ZonasSismicas } from "./ZonasSismicas";
 
 function EscenariosCalculados({ previsiones }: { previsiones: Previsiones }) {
   const escenario = previsiones.escenarioDemanda;
@@ -64,8 +69,8 @@ const lema = (s: string) => s.match(/^[^.;]+/)?.[0]?.trim() ?? s;
  * de los datos al color, cuánto decide y cuánto acierta cada modelo, el cálculo de una provincia y la ficha de cada
  * modelo con sus gráficos.
  */
-export function CatalogoModelos({ previsiones, prediccion, cargando, zona, codigo, volver, onTipo }: {
-  previsiones: Previsiones | null; prediccion?: Prediccion; cargando: boolean; zona?: string; codigo?: string | null;
+export function CatalogoModelos({ previsiones, prediccion, geo, cargando, zona, codigo, volver, onTipo }: {
+  previsiones: Previsiones | null; prediccion?: Prediccion; geo?: GeoProvincias; cargando: boolean; zona?: string; codigo?: string | null;
   volver: string; onTipo?: (tipo: string) => void;
 }) {
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -76,8 +81,7 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, codig
   const tipo = tipoActivo(prediccion);
   const consulta = normalizar(busqueda.trim());
   const coincide = (fila: EvaluacionModelo) => normalizar(fila.modelo).includes(consulta) || normalizar(legible(fila.modelo)).includes(consulta);
-  const filas = [...control.filter((f) => coincide(f) && f.modelo.startsWith("Precio de la luz")),
-    ...control.filter((f) => coincide(f) && !f.modelo.startsWith("Precio de la luz"))];
+  const filas = control.filter(coincide);
   const fichasVisibles = fichas.filter((f) => normalizar(f.nombre).includes(consulta) || normalizar(td(f.nombre)).includes(consulta)
     || f.filas.some((x) => normalizar(x).includes(consulta) || normalizar(legible(x)).includes(consulta)));
   const hayFichas = fichas.length > 0;
@@ -150,6 +154,18 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, codig
         )}
       </div>
 
+      {previsiones?.precioLuz && <PrecioLuz luz={previsiones.precioLuz} nombres={previsiones.nombresModelo} />}
+
+      {previsiones && (
+        <ModelosFrenteReal examen={previsiones.examenMunicipal} pue={previsiones.pueReal} nombres={previsiones.nombresModelo}
+          provincias={prediccion?.provincias} />
+      )}
+
+      {previsiones?.sismico && (
+        <ZonasSismicas s={previsiones.sismico} geo={geo} nombres={previsiones.nombresModelo} provincia={codigoEjemplo}
+          contraste={fichas.find((f) => f.id === "sismico")?.grupos[0]?.contraste ?? null} />
+      )}
+
       {prediccion && ejemplo && (
         <section className="seccion" aria-labelledby="s-ejemplo">
           <div className="seccion-cab">
@@ -181,10 +197,11 @@ export function CatalogoModelos({ previsiones, prediccion, cargando, zona, codig
             <ListaFichas fichas={fichasVisibles} control={control} previsiones={previsiones} prediccion={prediccion} tipo={tipo}
               provincia={ejemplo} />
           ) : (
-            <EvaluacionesModelos filas={filas} previsiones={previsiones} prediccion={prediccion} />
+            <EvaluacionesModelos filas={filas} previsiones={previsiones} />
           )}
         </section>
       )}
+      {hayFichas && <ModelosQuitados />}
       {previsiones && <EscenariosCalculados previsiones={previsiones} />}
     </section>
   );

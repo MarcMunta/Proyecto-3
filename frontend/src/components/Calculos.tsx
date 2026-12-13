@@ -5,7 +5,7 @@
  * aquí no se recalcula la decisión, solo se dibuja.
  */
 import { useId, type ReactNode } from "react";
-import type { ClaseRentabilidad, Prediccion, ProvinciaPrediccion, TipoCpd } from "../data/prediccion";
+import { vanConEscenario, type ClaseRentabilidad, type EscenarioPrecio, type Prediccion, type ProvinciaPrediccion, type TipoCpd } from "../data/prediccion";
 import type { DatoFicha, EvaluacionModelo } from "../data/previsiones";
 import { ACIERTO_MINIMO } from "../data/previsiones";
 import { mesLegible, millones, num } from "../format";
@@ -263,13 +263,13 @@ interface PuntoPrecio { id: string; precio: number; van: number; etiqueta: strin
 
 /**
  * VAN frente al precio de la luz. El VAN baja en línea recta con el precio: cada €/MWh de más cuesta
- * (1 − repercusión) × consumo anual × factor de anualidad. Marca el precio del mapa, el de equilibrio, la previsión
- * y el rango probable del modelo de precios.
+ * (1 − repercusión) × consumo anual × factor de anualidad. Marca el precio del mapa, el de equilibrio y los que ya han
+ * ocurrido: los 12 meses más baratos, los más caros y el último mes (a un año el precio no se puede prever).
  */
 export function CurvaVanPrecio({ d, prediccion }: { d: ProvinciaPrediccion; prediccion: Prediccion }) {
   const titulo = useId();
   const s = prediccion.supuestosFinancieros;
-  const m = prediccion.modelos?.precio_luz;
+  const escenarios = prediccion.escenariosPrecio ?? [];
   const p0 = d.precio_luz_usado_eur_mwh ?? s?.precio_luz_eur_mwh ?? null;
   const v0 = d.van_eur;
   if (p0 == null || v0 == null) return null;
@@ -285,14 +285,20 @@ export function CurvaVanPrecio({ d, prediccion }: { d: ProvinciaPrediccion; pred
     { id: "mapa", precio: p0, van: v0, etiqueta: t("Media real de 12 meses (la que usa el mapa)", "Actual 12-month mean (the one the map uses)"), corto: t("mapa", "map") },
   ];
   if (pe != null) puntos.push({ id: "equilibrio", precio: pe, van: 0, etiqueta: t("Precio de equilibrio: VAN = 0", "Break-even price: NPV = 0"), corto: t("VAN 0", "NPV 0") });
-  if (m?.media_prevista_eur_mwh != null)
-    puntos.push({ id: "previsto", precio: m.media_prevista_eur_mwh, van: d.van_eur_precio_previsto ?? van(m.media_prevista_eur_mwh),
-      etiqueta: t("Previsión del modelo para los próximos 12 meses", "Model forecast for the next 12 months"), corto: t("previsto", "forecast") });
-  if (m?.ultimo_mes_eur_mwh != null)
-    puntos.push({ id: "ultimo", precio: m.ultimo_mes_eur_mwh, van: d.van_eur_precio_ultimo_mes ?? van(m.ultimo_mes_eur_mwh),
-      etiqueta: t(`Si la luz sigue como ${m.ultimo_mes ? `en ${mesLegible(m.ultimo_mes)}` : "el último mes"}`,
-        `If electricity stays as ${m.ultimo_mes ? `in ${mesLegible(m.ultimo_mes)}` : "in the last month"}`), corto: t("último mes", "last month") });
-  const banda = m?.inferior_eur_mwh != null && m.superior_eur_mwh != null ? [m.inferior_eur_mwh, m.superior_eur_mwh] as const : null;
+  const ROTULO: Record<EscenarioPrecio["id"], { id: string; corto: string; etiqueta: (e: EscenarioPrecio) => string }> = {
+    minimo_12m: { id: "barato", corto: t("más barata", "cheapest"),
+      etiqueta: (e) => t(`Los 12 meses más baratos (hasta ${mesLegible(e.hasta ?? "")})`, `The 12 cheapest months (to ${mesLegible(e.hasta ?? "")})`) },
+    maximo_12m: { id: "caro", corto: t("más cara", "dearest"),
+      etiqueta: (e) => t(`Los 12 meses más caros (hasta ${mesLegible(e.hasta ?? "")})`, `The 12 dearest months (to ${mesLegible(e.hasta ?? "")})`) },
+    ultimo_mes: { id: "ultimo", corto: t("último mes", "last month"),
+      etiqueta: (e) => t(`Si la luz sigue como en ${mesLegible(e.hasta ?? "")}`, `If electricity stays as in ${mesLegible(e.hasta ?? "")}`) },
+  };
+  for (const e of escenarios) {
+    const r = ROTULO[e.id];
+    puntos.push({ id: r.id, precio: e.precio, van: vanConEscenario(d, e.id) ?? van(e.precio), etiqueta: r.etiqueta(e), corto: r.corto });
+  }
+  const barato = escenarios.find((e) => e.id === "minimo_12m"), caro = escenarios.find((e) => e.id === "maximo_12m");
+  const banda = barato && caro ? [barato.precio, caro.precio] as const : null;
 
   const W = 460, H = 232, L = 50, R = 14, T = 20, B = 36;
   const xMax = Math.ceil((Math.max(200, ...puntos.map((q) => q.precio), banda?.[1] ?? 0) * 1.08) / 50) * 50;
@@ -328,7 +334,7 @@ export function CurvaVanPrecio({ d, prediccion }: { d: ProvinciaPrediccion; pred
           ))}
           <text x={W - R} y={H - 3} className="eje" textAnchor="end">€/MWh</text>
           {H - B - cero > 18 && <text x={W - R - 4} y={H - B - 6} className="curva-nota" textAnchor="end">{t("pierde dinero", "loses money")}</text>}
-          {banda && <text x={(sx(banda[0]) + sx(banda[1])) / 2} y={T - 5} className="curva-nota" textAnchor="middle">{t("rango probable", "likely range")}</text>}
+          {banda && <text x={(sx(banda[0]) + sx(banda[1])) / 2} y={T - 5} className="curva-nota" textAnchor="middle">{t("ya ha ocurrido (media de 12 meses)", "has already happened (12-month mean)")}</text>}
           <line x1={sx(0)} y1={sy(yA)} x2={sx(xMax)} y2={sy(yB)} className="curva-linea" />
           {puntos.map((q, i) => (
             <g key={q.id} className={`curva-punto curva-${q.id}`}>
@@ -351,7 +357,7 @@ export function CurvaVanPrecio({ d, prediccion }: { d: ProvinciaPrediccion; pred
             {banda && (
               <li className="curva-rango">
                 <i aria-hidden="true" />
-                <span>{t("Rango probable del precio (modelo)", "Likely price range (model)")}</span>
+                <span>{t("Entre la más barata y la más cara", "Between the cheapest and the dearest")}</span>
                 <strong>{num(banda[0], 0)}-{num(banda[1], 0)} €/MWh</strong>
                 <strong>{signo(van(banda[1]) / 1e6)} {t("a", "to")} {signo(van(banda[0]) / 1e6)} M€</strong>
               </li>
@@ -359,7 +365,7 @@ export function CurvaVanPrecio({ d, prediccion }: { d: ProvinciaPrediccion; pred
           </ul>
           <p className="dato-linea">
             {t("Cada €/MWh de más resta", "Each extra €/MWh takes")} <strong>{num(pendiente / 1e6, 2)} M€</strong> {t("al VAN. El mapa usa la media real de 12 meses", "off the NPV. The map uses the actual 12-month mean")}{" "}
-            {t(`porque la previsión del precio no llega al ${ACIERTO_MINIMO} % de acierto exigido.`, `because the price forecast does not reach the required ${ACIERTO_MINIMO}% accuracy.`)}
+            {t("y la supone igual los 20 años; el resto de puntos son precios que ya han ocurrido.", "and assumes it stays the same for 20 years; the other points are prices that have already happened.")}
           </p>
         </figcaption>
       </figure>
@@ -542,7 +548,7 @@ export function PuntosAcierto({ filas }: { filas: EvaluacionModelo[] }) {
         <span><i className="aciertos-val" aria-hidden="true" /> {conGlosario(t("validación", "validation"))}</span>
         <span><i className="aciertos-test" aria-hidden="true" /> {conGlosario(t("prueba", "test"))}</span>
         <span><i className="aciertos-umbral-ley" aria-hidden="true" /> {t("mínimo exigido", "minimum required")} ({pctN(ACIERTO_MINIMO)})</span>
-        <span>{conGlosario(t("La cifra es el peor de los dos. Acierto = 100 − WAPE (o % de aciertos en clasificación).", "The figure is the worse of the two. Accuracy = 100 − WAPE (or % of correct answers in classification)."))}</span>
+        <span>{conGlosario(t("La cifra es el peor de los dos. Acierto = 100 − WAPE.", "The figure is the worse of the two. Accuracy = 100 − WAPE."))}</span>
       </p>
     </div>
   );

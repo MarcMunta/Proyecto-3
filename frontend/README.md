@@ -98,7 +98,7 @@ Después conserva el orden histórico: **`data/curated/predicciones_provincia.js
 objeto por provincia (`codigo_provincia`, `provincia`, `ccaa`, `rentabilidad_clase` = `alta | media | baja |
 no_rentable`, `score_viabilidad`, `estado`, `van_eur`, `roi`, `payback_anos`, `capex_eur`, `opex_eur_anual`,
 `precio_luz_actual_eur_mwh`, `precio_luz_previsto_eur_mwh`, `temp_media_anual_c`, `horas_free_cooling_anual`,
-`reserva_hidrica_pct`, `estres_hidrico`, `prob_cpd`, `cpd_existentes`, `motivos`, `generado_en`; cualquier número
+`reserva_hidrica_pct`, `estres_hidrico`, `cpd_existentes`, `motivos`, `generado_en`; cualquier número
 puede ser `null`).
 
 - **Si existe**, el plugin de `vite.config.ts` lo sirve en desarrollo y lo copia a `dist/` al compilar; el mapa usa

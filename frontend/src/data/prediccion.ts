@@ -36,7 +36,6 @@ export interface ProvinciaPrediccion {
   horas_free_cooling_anual: number | null;
   reserva_hidrica_pct: number | null;
   estres_hidrico: number | null;
-  prob_cpd: number | null;
   cpd_existentes: number | null;
   motivos: string[];
   generado_en: string | null;
@@ -69,10 +68,9 @@ export interface ProvinciaPrediccion {
   demanda_ccaa_prevision_superior_mwh?: number | null;
   /** Último mes (AAAA-MM) de los 12 meses de demanda. */
   demanda_ccaa_hasta?: string | null;
-  /** VAN (€) con el precio de la luz en el extremo bajo y alto de su rango probable y con el del último mes. */
-  van_eur_precio_previsto?: number | null;
-  van_eur_precio_inferior?: number | null;
-  van_eur_precio_superior?: number | null;
+  /** VAN (€) con precios de la luz que ya han ocurrido: los 12 meses más baratos, los más caros y el último mes. */
+  van_eur_precio_minimo_12m?: number | null;
+  van_eur_precio_maximo_12m?: number | null;
   van_eur_precio_ultimo_mes?: number | null;
   /** Entradas que faltan para esta provincia (se dice en la ficha). */
   faltan?: string[];
@@ -145,8 +143,8 @@ export interface ManoObra {
 export type PerfilProvincia = Pick<ProvinciaPrediccion,
   "clase" | "score" | "estado" | "van_eur" | "roi" | "payback_anos" | "capex_eur" | "opex_eur_anual" | "motivos"> &
   Partial<Pick<ProvinciaPrediccion, "precio_equilibrio_electricidad_eur_mwh" | "filtros_evaluados" | "filtros_totales" |
-    "cobertura_filtros_pct" | "cobertura_score_pct" | "filtros_pendientes" | "pue" | "van_eur_precio_previsto" |
-    "van_eur_precio_inferior" | "van_eur_precio_superior" | "van_eur_precio_ultimo_mes" | "trabajadores_obra_pico" |
+    "cobertura_filtros_pct" | "cobertura_score_pct" | "filtros_pendientes" | "pue" | "van_eur_precio_minimo_12m" |
+    "van_eur_precio_maximo_12m" | "van_eur_precio_ultimo_mes" | "trabajadores_obra_pico" |
     "parados_construccion_industria" | "cobertura_mano_obra_obra" | "red_suficiente" | "score_idoneidad" | "score_demanda" |
     "score_red_otorgada" | "sub_scores" | "finanzas">>;
 
@@ -299,7 +297,7 @@ function leerSalidas(v: unknown): Map<string, SalidaModelo> {
   return salida;
 }
 
-/** Un tipo de CPD (escala) que se puede elegir en el mapa: qué supone y qué modelos y bloques tiene en cuenta. */
+/** Un tipo de CPD (escala) que se puede elegir en el mapa: qué supone y cuánto pesa cada bloque. */
 export interface TipoCpd {
   id: string;
   nombre: string;
@@ -313,7 +311,6 @@ export interface TipoCpd {
   precio_venta_eur_kw_mes?: number | null;
   /** Peso de cada bloque del score (suman 1). */
   pesos: Record<string, number>;
-  modelos: { id: string; nombre: string }[];
   /** Parte de la idoneidad que viene de la demanda (población); el resto es la viabilidad técnica. */
   peso_demanda?: number;
   /** Correlación de Spearman con los CPD existentes (PeeringDB), con y sin la demanda. */
@@ -422,19 +419,31 @@ function leerImportancia(v: unknown): ImportanciaModelo[] | undefined {
   return filas.length ? filas : undefined;
 }
 
-export interface ResumenModelos {
-  prob_cpd?: { modelo: string; roc_auc: number | null; provincias_con_cpd: number | null };
-  demanda?: { modelo: string; mape_test_pct: number | null };
-  precio_luz?: {
-    modelo: string;
-    media_prevista_eur_mwh: number | null;
-    inferior_eur_mwh: number | null;
-    superior_eur_mwh: number | null;
-    ultimo_mes: string | null;
-    ultimo_mes_eur_mwh: number | null;
-    mae_test_eur_mwh: number | null;
-    futuro_gas_anio_eur_mwh?: number | null;
-  };
+/** Precio de la luz que ya ha ocurrido (€/MWh), con el que se repite el VAN de cada provincia. */
+export interface EscenarioPrecio {
+  id: "minimo_12m" | "maximo_12m" | "ultimo_mes";
+  nombre: string;
+  precio: number;
+  /** Primer y último mes del periodo (AAAA-MM). */
+  desde: string | null;
+  hasta: string | null;
+}
+
+const ESCENARIOS_PRECIO = ["minimo_12m", "maximo_12m", "ultimo_mes"] as const;
+
+function leerEscenariosPrecio(v: unknown): EscenarioPrecio[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x): EscenarioPrecio[] => {
+    const e = x as Record<string, unknown> | null;
+    const id = ESCENARIOS_PRECIO.find((i) => i === e?.id);
+    const precio = numero(e?.precio_eur_mwh);
+    return e && id && precio != null ? [{ id, nombre: texto(e.nombre) ?? id, precio, desde: texto(e.desde), hasta: texto(e.hasta) }] : [];
+  });
+}
+
+/** VAN (€) de la provincia con el precio de un escenario. */
+export function vanConEscenario(d: ProvinciaPrediccion, id: EscenarioPrecio["id"]): number | null {
+  return (id === "minimo_12m" ? d.van_eur_precio_minimo_12m : id === "maximo_12m" ? d.van_eur_precio_maximo_12m : d.van_eur_precio_ultimo_mes) ?? null;
 }
 
 export interface Prediccion {
@@ -453,8 +462,8 @@ export interface Prediccion {
   mesReferencia?: string | null;
   /** Lo que el modelo no puede evaluar a escala provincial. */
   noEvaluado?: string[];
-  /** Resumen de los modelos de predicción (python -m cpd.modelos) usados en los datos. */
-  modelos?: ResumenModelos;
+  /** Precios de la luz que ya han ocurrido con los que se repite el VAN. */
+  escenariosPrecio?: EscenarioPrecio[];
   provincias: Map<string, ProvinciaPrediccion>;
   /** Solo en la demostración: clase de cada municipio analizado. */
   clasesMunicipio: Map<string, ClaseRentabilidad>;
@@ -592,7 +601,6 @@ export function normalizarReal(
       horas_free_cooling_anual: numero(fila.horas_free_cooling_anual),
       reserva_hidrica_pct: numero(fila.reserva_hidrica_pct),
       estres_hidrico: numero(fila.estres_hidrico),
-      prob_cpd: numero(fila.prob_cpd),
       cpd_existentes: numero(fila.cpd_existentes),
       motivos: antiguaSinAuditoria
         ? [...motivos.filter((m) => !m.startsWith("Cumple todos")), "La copia de respaldo carece de auditoría de filtros."]
@@ -617,9 +625,8 @@ export function normalizarReal(
       demanda_ccaa_prevision_inferior_mwh: numero(fila.demanda_ccaa_prevision_inferior_mwh),
       demanda_ccaa_prevision_superior_mwh: numero(fila.demanda_ccaa_prevision_superior_mwh),
       demanda_ccaa_hasta: texto(fila.demanda_ccaa_hasta),
-      van_eur_precio_previsto: numero(fila.van_eur_precio_previsto),
-      van_eur_precio_inferior: numero(fila.van_eur_precio_inferior),
-      van_eur_precio_superior: numero(fila.van_eur_precio_superior),
+      van_eur_precio_minimo_12m: numero(fila.van_eur_precio_minimo_12m),
+      van_eur_precio_maximo_12m: numero(fila.van_eur_precio_maximo_12m),
       van_eur_precio_ultimo_mes: numero(fila.van_eur_precio_ultimo_mes),
       faltan: Array.isArray(fila.faltan) ? fila.faltan.filter((m): m is string => typeof m === "string") : [],
       mano_obra: leerManoObra(fila.mano_obra),
@@ -637,7 +644,7 @@ export function normalizarReal(
     noEvaluado: Array.isArray(cabecera?.no_evaluado_a_escala_provincial)
       ? (cabecera!.no_evaluado_a_escala_provincial as unknown[]).filter((m): m is string => typeof m === "string")
       : [],
-    modelos: leerModelos(cabecera?.modelos),
+    escenariosPrecio: leerEscenariosPrecio(cabecera?.escenarios_precio),
     provincias,
     clasesMunicipio: new Map(),
     tipos: leerTipos(cabecera?.tipos_cpd),
@@ -690,9 +697,8 @@ function leerPerfiles(v: unknown): Record<string, PerfilProvincia> | undefined {
       cobertura_score_pct: numero(f.cobertura_score_pct),
       filtros_pendientes: textos(f.filtros_pendientes),
       pue: numero(f.pue),
-      van_eur_precio_previsto: numero(f.van_eur_precio_previsto),
-      van_eur_precio_inferior: numero(f.van_eur_precio_inferior),
-      van_eur_precio_superior: numero(f.van_eur_precio_superior),
+      van_eur_precio_minimo_12m: numero(f.van_eur_precio_minimo_12m),
+      van_eur_precio_maximo_12m: numero(f.van_eur_precio_maximo_12m),
       van_eur_precio_ultimo_mes: numero(f.van_eur_precio_ultimo_mes),
       trabajadores_obra_pico: numero(f.trabajadores_obra_pico),
       parados_construccion_industria: numero(f.parados_construccion_industria),
@@ -760,13 +766,6 @@ function leerTipos(v: unknown): TipoCpd[] | undefined {
           })
         : undefined,
       pesos,
-      modelos: Array.isArray(t.modelos)
-        ? t.modelos.flatMap((m) => {
-            const r = m as Record<string, unknown> | null;
-            const mid = r ? texto(r.id) : null;
-            return mid ? [{ id: mid, nombre: texto(r!.nombre) ?? mid }] : [];
-          })
-        : [],
     });
   }
   return tipos.length ? tipos : undefined;
@@ -786,30 +785,6 @@ export function conTipo(p: Prediccion, tipo: string | null | undefined): Predicc
     provincias.set(codigo, perfil ? { ...d, ...perfil } : d);
   }
   return { ...p, provincias, tipoActivo: efectivo };
-}
-
-/** Valida el bloque `modelos` de la cabecera (lo que falte queda sin definir o en null). */
-function leerModelos(v: unknown): ResumenModelos | undefined {
-  if (!v || typeof v !== "object") return undefined;
-  const m = v as Record<string, Record<string, unknown> | undefined>;
-  const salida: ResumenModelos = {};
-  const p = m.prob_cpd;
-  if (p && texto(p.modelo)) salida.prob_cpd = { modelo: texto(p.modelo)!, roc_auc: numero(p.roc_auc), provincias_con_cpd: numero(p.provincias_con_cpd) };
-  const d = m.demanda;
-  if (d && texto(d.modelo)) salida.demanda = { modelo: texto(d.modelo)!, mape_test_pct: numero(d.mape_test_pct) };
-  const l = m.precio_luz;
-  if (l && texto(l.modelo))
-    salida.precio_luz = {
-      modelo: texto(l.modelo)!,
-      media_prevista_eur_mwh: numero(l.media_prevista_eur_mwh),
-      inferior_eur_mwh: numero(l.inferior_eur_mwh),
-      superior_eur_mwh: numero(l.superior_eur_mwh),
-      ultimo_mes: texto(l.ultimo_mes),
-      ultimo_mes_eur_mwh: numero(l.ultimo_mes_eur_mwh),
-      mae_test_eur_mwh: numero(l.mae_test_eur_mwh),
-      futuro_gas_anio_eur_mwh: numero(l.futuro_gas_anio_eur_mwh),
-    };
-  return salida.prob_cpd || salida.demanda || salida.precio_luz ? salida : undefined;
 }
 
 /**
@@ -869,7 +844,6 @@ export function desdeDemo(v: Viabilidad, meta: ProvinciaMeta[]): Prediccion {
       horas_free_cooling_anual: null,
       reserva_hidrica_pct: null,
       estres_hidrico: m.entradas.estres_hidrico_idx ?? null,
-      prob_cpd: null,
       cpd_existentes: null,
       motivos: m.motivos,
       generado_en: v.generado,

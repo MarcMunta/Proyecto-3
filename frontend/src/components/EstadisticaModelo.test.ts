@@ -27,7 +27,7 @@ describe("significancia y regresión de la rentabilidad de cada modelo", () => {
   });
 
   it("regla: cada modelo entrenado o supera a su referencia con p < 0,05 o se usa la referencia", () => {
-    const REFERENCIAS = ["estacional", "naive", "sin_cambio", "climatologia", "mayoritaria"];
+    const REFERENCIAS = ["estacional", "naive", "climatologia"];
     for (const f of previsiones.fichas) {
       for (const g of f.grupos.filter((x) => x.candidatos.length > 0)) {
         const c = g.contraste;
@@ -35,12 +35,15 @@ describe("significancia y regresión de la rentabilidad de cada modelo", () => {
           expect(REFERENCIAS, `${f.id} ${g.etiqueta ?? ""}`).toContain(g.elegido);  // ya era la referencia
           continue;
         }
-        if (c.prueba.startsWith("Mann")) { expect(c.significativo, f.id).toBe(true); continue; }
+        if (f.uso === "comparar") {
+          expect(c.significativo, f.id).toBe(false);  // el flojo se enseña tal cual, pero no entra en ningún cálculo
+          continue;
+        }
         if (c.usaReferencia) expect(g.elegido, f.id).toBe(c.referencia);
         else expect(c.significativo && c.pValor! < 0.05, f.id).toBe(true);
       }
     }
-    for (const id of ["operacion", "impacto_local"]) expect(previsiones.fichas.find((f) => f.id === id)?.contraste).not.toBeNull();
+    expect(previsiones.fichas.find((f) => f.id === "operacion")?.contraste).not.toBeNull();
   });
 
   it("todas las fichas tienen regresión del VAN o el motivo por el que no la hay", () => {
@@ -50,7 +53,7 @@ describe("significancia y regresión de la rentabilidad de cada modelo", () => {
       expect(r, f.id).toBeDefined();
       expect(r!.motivo != null || (r!.pendiente != null && r!.r2 != null && r!.pValor != null), f.id).toBe(true);
     }
-    expect(colocation.regresion_van!.demanda_10!.motivo).toMatch(/nacional/);
+    expect(colocation.regresion_van!.cpd_municipal!.motivo).toBeTruthy();
   });
 
   it("separa la relación propia del modelo de la que viene del clima (misma temperatura)", () => {
@@ -86,8 +89,8 @@ describe("significancia y regresión de la rentabilidad de cada modelo", () => {
       const opera = f.calendario.flatMap((a, i) => (a.fase !== "obra" ? [i] : []));
       expect(obra.some((i) => fila("mano_obra")[i]?.significativo), id).toBe(true);
       expect(opera.every((i) => !fila("mano_obra")[i]?.significativo), id).toBe(true);
-      expect(opera.every((i) => fila("medio_plazo")[i]?.significativo), id).toBe(true);   // clima previsto → PUE
-      expect(obra.every((i) => !fila("medio_plazo")[i]?.significativo), id).toBe(true);
+      expect(opera.every((i) => fila("clima")[i]?.significativo), id).toBe(true);   // temperatura media → PUE
+      expect(obra.every((i) => !fila("clima")[i]?.significativo), id).toBe(true);
       expect(f.factores.filter((x) => x.motivo).length).toBeGreaterThan(5);                // el resto, con su motivo
       expect(f.flujo[0]!.media!).toBeLessThan(0);
       expect(f.flujo[f.flujo.length - 1]!.media!).toBeGreaterThan(0);

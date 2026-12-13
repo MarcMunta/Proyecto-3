@@ -2,7 +2,7 @@
  * Gráficos de la ficha de cada modelo: qué sale (la serie real y prevista, o el valor de cada provincia) y por qué se
  * eligió (el acierto de cada candidato probado). Solo dibujan cifras ya publicadas en previsiones.json y en el mapa.
  */
-import { Fragment, type ReactNode } from "react";
+import type { ReactElement } from "react";
 import type { Prediccion, ProvinciaPrediccion } from "../data/prediccion";
 import type { CandidatoFicha, FichaModelo, Previsiones, SeriePrevista } from "../data/previsiones";
 import { ACIERTO_MINIMO } from "../data/previsiones";
@@ -11,6 +11,8 @@ import { t, td } from "../i18n";
 import { GraficoPrevision } from "./GraficoPrevision";
 import { conGlosario, nombreModelo } from "./Glosario";
 import { pctN } from "./EvaluacionesModelos";
+import { Barra } from "./Piezas";
+import { SerieLuz } from "./PrecioLuz";
 
 const peor = (s: { aciertoValidacion: number | null; aciertoTest: number | null }) => {
   const v = [s.aciertoValidacion, s.aciertoTest].filter((x): x is number => x != null);
@@ -22,65 +24,20 @@ const nota = (s: SeriePrevista) => {
     `Accuracy ${num(p, 1)}%${p < ACIERTO_MINIMO ? `, below the required ${ACIERTO_MINIMO}%: indicative only` : ""}`);
 };
 
-/** Nombre legible de cada entrada del precio (claves de `gas_tiempo.modelos`), con su unidad y escala. */
-const ENTRADAS_PRECIO: { clave: string; titulo: string; unidad: string; escala: number; decimales: number }[] = [
-  { clave: "gas", get titulo() { return t("Precio del gas natural (MIBGAS)", "Natural gas price (MIBGAS)"); }, unidad: "€/MWh", escala: 1, decimales: 1 },
-  { clave: "eolica", get titulo() { return t("Generación eólica de España", "Wind generation in Spain"); }, unidad: "GWh", escala: 1000, decimales: 0 },
-  { clave: "solar", get titulo() { return t("Generación solar de España", "Solar generation in Spain"); }, unidad: "GWh", escala: 1000, decimales: 0 },
-  { clave: "hidraulica", get titulo() { return t("Generación hidráulica de España", "Hydro generation in Spain"); }, unidad: "GWh", escala: 1000, decimales: 0 },
-];
-
 /**
- * Todos los gráficos de serie del modelo (real en azul, previsto en rosa con su banda y la tabla «Ver los datos»), para
- * la provincia de ejemplo, su comunidad o cuenca, o España. Vacío si el modelo no publica una serie.
+ * Serie real (azul) y prevista (rosa, con su banda y la tabla «Ver los datos») del modelo, para la provincia de ejemplo, su
+ * comunidad o su cuenca. Null si el modelo no publica una serie.
  */
-export function seriesModelo({ ficha, previsiones, d }: { ficha: FichaModelo; previsiones: Previsiones; d: ProvinciaPrediccion | undefined }): ReactNode[] {
-  const extra = previsiones.seriesModelos;
-  switch (ficha.id) {
-    case "generacion_renovable": {
-      const s = d?.codigo_ccaa ? extra.generacion.get(d.codigo_ccaa) : undefined;
-      return s ? [<GraficoPrevision key="g" titulo={t(`Generación renovable de ${s.nombre}`, `Renewable generation in ${s.nombre}`)} historia={s.historia} prevision={s.prevision} unidad="GWh" escala={1000} nota={nota(s)} />] : [];
-    }
-    case "entradas_precio":
-      return ENTRADAS_PRECIO.flatMap((e) => {
-        const s = extra.entradas.get(e.clave);
-        return s ? [<GraficoPrevision key={e.clave} titulo={e.titulo} historia={s.historia} prevision={s.prevision} unidad={e.unidad} escala={e.escala} decimales={e.decimales} nota={nota(s)} />] : [];
-      });
-    case "empresas": {
-      const s = d ? extra.empresas.get(d.codigo) : undefined;
-      return s ? [<GraficoPrevision key="e" titulo={t(`Sociedades creadas al mes en ${d!.nombre}`, `Companies created per month in ${d!.nombre}`)} historia={s.historia} prevision={s.prevision} unidad={t("sociedades", "companies")} nota={nota(s)} />] : [];
-    }
-    case "medio_plazo": {
-      const temp = d ? extra.medioTemperatura.get(d.codigo) : undefined;
-      const ambito = d?.ambito_hidrografico ?? null;
-      const r = ambito ? extra.medioReservas.get(ambito) : undefined;
-      return [
-        ...(temp ? [<GraficoPrevision key="t" titulo={t(`Temperatura media anual en ${d!.nombre}`, `Mean annual temperature in ${d!.nombre}`)} historia={temp.historia} prevision={temp.prevision} unidad="°C" decimales={1} anual nota={nota(temp)} />] : []),
-        ...(r ? [<GraficoPrevision key="r" titulo={t(`Reserva media anual de los embalses (${ambito})`, `Mean annual reservoir level (${ambito})`)} historia={r.historia} prevision={r.prevision} unidad={t("% de la capacidad", "% of capacity")} anual nota={nota(r)} />] : []),
-      ];
-    }
-    default: {
-      const s = SerieModelo({ ficha, previsiones, d });
-      return s ? [<Fragment key="serie">{s}</Fragment>] : [];
-    }
-  }
-}
-
-/** Serie real (azul) y prevista (rosa, con su banda) del modelo, para la provincia de ejemplo o para España. */
-export function SerieModelo({ ficha, previsiones, d }: { ficha: FichaModelo; previsiones: Previsiones; d: ProvinciaPrediccion | undefined }) {
+export function serieModelo({ ficha, previsiones, d }: { ficha: FichaModelo; previsiones: Previsiones; d: ProvinciaPrediccion | undefined }): ReactElement | null {
   const ccaa = d?.codigo_ccaa ?? null;
   switch (ficha.id) {
-    case "precio": {
-      const s = previsiones.precio;
-      return s ? <GraficoPrevision titulo={t("Precio de la luz en España", "Electricity price in Spain")} historia={s.historia} prevision={s.prevision} unidad="€/MWh" nota={nota(s)} /> : null;
+    case "generacion_renovable": {
+      const s = ccaa ? previsiones.generacion.get(ccaa) : undefined;
+      return s ? <GraficoPrevision titulo={t(`Generación renovable de ${s.nombre}`, `Renewable generation in ${s.nombre}`)} historia={s.historia} prevision={s.prevision} unidad="GWh" escala={1000} nota={nota(s)} /> : null;
     }
     case "demanda": {
       const s = ccaa ? previsiones.demanda.get(ccaa) : undefined;
       return s ? <GraficoPrevision titulo={t(`Demanda eléctrica de ${s.nombre}`, `Electricity demand of ${s.nombre}`)} historia={s.historia} prevision={s.prevision} unidad="GWh" escala={1000} nota={nota(s)} /> : null;
-    }
-    case "renovables_pct": {
-      const s = ccaa ? previsiones.renovables.get(ccaa) : undefined;
-      return s ? <GraficoPrevision titulo={t(`Generación renovable de ${s.nombre}`, `Renewable generation in ${s.nombre}`)} historia={s.historia} prevision={s.prevision} unidad={t("% renovable", "% renewable")} nota={nota(s)} /> : null;
     }
     case "temperatura": {
       const s = d ? previsiones.temperatura.get(d.codigo) : undefined;
@@ -91,10 +48,9 @@ export function SerieModelo({ ficha, previsiones, d }: { ficha: FichaModelo; pre
       const s = ambito ? previsiones.reservas.get(ambito) : undefined;
       return s ? <GraficoPrevision titulo={t(`Reserva de los embalses (${ambito})`, `Reservoir level (${ambito})`)} historia={s.historia} prevision={s.prevision} unidad={t("% de la capacidad", "% of capacity")} nota={nota(s)} /> : null;
     }
-    case "demanda_10": {
-      const s = previsiones.demanda10;
-      return s ? <GraficoPrevision titulo={t("Demanda eléctrica de España a 10 años", "Spain's electricity demand, 10 years ahead")} historia={s.historia} prevision={s.prevision} unidad={t("TWh al año", "TWh a year")} anual nota={nota(s)} /> : null;
-    }
+    case "precio_luz_dia":
+    case "precio_luz_anio":
+      return previsiones.precioLuz ? <SerieLuz luz={previsiones.precioLuz} plazo={ficha.id === "precio_luz_dia" ? "dia" : "anio"} /> : null;
     default:
       return null;
   }
@@ -103,29 +59,21 @@ export function SerieModelo({ ficha, previsiones, d }: { ficha: FichaModelo; pre
 interface Salida { titulo: string; unidad: string; decimales: number; valor: (d: ProvinciaPrediccion) => number | null | undefined }
 
 /** Qué sale del modelo en cada provincia, para los modelos sin serie temporal publicada. */
-function salidaDe(ficha: FichaModelo, previsiones: Previsiones): Salida | null {
+function salidaDe(ficha: FichaModelo): Salida | null {
   switch (ficha.id) {
-    case "operacion": return { titulo: t("PUE previsto por provincia", "Forecast PUE by province"), unidad: "", decimales: 2, valor: (d) => d.pue };
+    case "operacion": return { titulo: t("PUE del CPD por provincia", "Data-centre PUE by province"), unidad: "", decimales: 2, valor: (d) => d.pue };
     case "generacion_renovable":
       return { titulo: t("Renovable generada frente a la demanda, por provincia", "Renewable generation against demand, by province"), unidad: "%", decimales: 0, valor: (d) => d.cobertura_renovable_pct };
-    case "impacto_local":
-      return { titulo: t("Consumo del CPD sobre la demanda de su comunidad", "Data-centre consumption as a share of its region's demand"), unidad: "%", decimales: 1, valor: (d) => previsiones.impacto.get(d.codigo)?.pctDemanda };
-    case "empresas":
-      return { titulo: t("Sociedades creadas al año por 10.000 habitantes", "Companies created per year per 10,000 inhabitants"), unidad: "", decimales: 1, valor: (d) => previsiones.empresas?.provincias.get(d.codigo)?.por10000 };
-    case "prob_cpd":
-      return { titulo: t("Probabilidad de tener CPD por provincia", "Probability of having a data centre, by province"), unidad: "%", decimales: 0, valor: (d) => (d.prob_cpd == null ? null : d.prob_cpd * 100) };
-    case "medio_plazo":
-      return { titulo: t("Temperatura media prevista dentro de 10 años", "Forecast mean temperature in 10 years"), unidad: "°C", decimales: 1, valor: (d) => previsiones.medioPlazo.get(d.codigo)?.tempFinal };
     default: return null;
   }
 }
 
 /** Una fila de puntos con las 52 provincias: dónde cae la de ejemplo frente a la mínima y la máxima. */
-export function SalidaProvincias({ ficha, previsiones, prediccion, d }: {
-  ficha: FichaModelo; previsiones: Previsiones; prediccion: Prediccion; d: ProvinciaPrediccion | undefined;
+export function SalidaProvincias({ ficha, prediccion, d }: {
+  ficha: FichaModelo; prediccion: Prediccion; d: ProvinciaPrediccion | undefined;
 }) {
   const titulo = `salida-${ficha.id}`;
-  const salida = salidaDe(ficha, previsiones);
+  const salida = salidaDe(ficha);
   if (!salida) return null;
   const puntos = [...prediccion.provincias.values()]
     .map((p) => ({ p, v: salida.valor(p) }))
@@ -182,7 +130,7 @@ export function CandidatosGrafico({ candidatos, nombres, etiqueta }: {
   const paso = 100 - minimo <= 30 ? 5 : 100 - minimo <= 60 ? 10 : 20;
   const marcas: number[] = [];
   for (let v = minimo; v <= 100; v += paso) marcas.push(v);
-  const clasificador = filas.some((c) => c.rocAuc != null);
+  const negativo = valores.some((v) => v < 0);
   return (
     <figure className="candidatos">
       <figcaption className="salida-titulo">
@@ -215,7 +163,7 @@ export function CandidatosGrafico({ candidatos, nombres, etiqueta }: {
                   {c.prueba != null && <i className="aciertos-test" style={{ left: pos(c.prueba) }} />}
                 </span>
                 <span className="aciertos-v">
-                  {clasificador && c.rocAuc != null ? <>AUC {num(c.rocAuc, 2)}</> : <>{pctN(p, 1)}</>}
+                  {pctN(p, 1)}
                   <span className="sr-only">
                     {c.validacion != null ? `, ${t("validación", "validation")} ${pctN(c.validacion, 1)}` : ""}
                     {c.prueba != null ? `, ${t("prueba", "test")} ${pctN(c.prueba, 1)}` : ""}
@@ -229,7 +177,27 @@ export function CandidatosGrafico({ candidatos, nombres, etiqueta }: {
           <span><i className="aciertos-val" aria-hidden="true" /> {conGlosario(t("validación", "validation"))} {t("(con ella se elige)", "(used to choose)")}</span>
           <span><i className="aciertos-test" aria-hidden="true" /> {conGlosario(t("prueba", "test"))} {t("(examen final)", "(final exam)")}</span>
           <span><i className="aciertos-umbral-ley" aria-hidden="true" /> {t(`${ACIERTO_MINIMO} % exigido`, `${ACIERTO_MINIMO}% required`)}</span>
+          {negativo && <span>{t("Por debajo de 0 %, se equivoca en más de lo que vale el dato.", "Below 0%, it is wrong by more than the figure itself.")}</span>}
         </p>
+      </div>
+    </figure>
+  );
+}
+
+/** Candidatos que dan una probabilidad: su error (log-loss × 1.000) en validación, del que menos falla al que más. */
+export function CandidatosError({ candidatos, nombres }: { candidatos: CandidatoFicha[]; nombres: Record<string, string> }) {
+  const filas = candidatos.flatMap((c) => (c.devianza == null ? [] : [{ ...c, error: c.devianza }])).sort((a, b) => a.error - b.error);
+  if (!filas.length) return null;
+  const max = Math.max(...filas.map((c) => c.error)) * 1.05;
+  return (
+    <figure className="candidatos">
+      <figcaption className="salida-titulo">{conGlosario(t("Error de la probabilidad de cada candidato (log-loss × 1.000)", "Error in the probability of each candidate (log loss × 1,000)"))}</figcaption>
+      <div className="barras examen-barras">
+        {filas.map((c) => (
+          <div key={c.modelo} className={c.elegido ? "es-modelo" : undefined}>
+            <Barra etiqueta={td(nombreModelo(c.modelo, nombres))} valor={c.error} max={max} texto={num(c.error, 1)} />
+          </div>
+        ))}
       </div>
     </figure>
   );
