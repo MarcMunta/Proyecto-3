@@ -84,6 +84,14 @@ def test_pue_estimado_heuristica_orden():
         sim.pue_estimado(15, "magia")
 
 
+def test_pue_estimado_con_la_base_y_la_pendiente_de_un_tipo_de_cpd():
+    assert sim.pue_estimado(15, "aire", 1.11, 0.003) == pytest.approx(1.11)
+    assert sim.pue_estimado(25, "aire", 1.11, 0.003) == pytest.approx(1.14)
+    assert sim.pue_estimado(float("nan"), "aire", 1.11, 0.003) == pytest.approx(1.11)
+    assert sim.pue_estimado(-80, "aire", 1.05, 0.003) == 1.02  # nunca por debajo del mínimo
+    assert sim.pue_estimado(25, "aire", None, None) == sim.pue_estimado(25, "aire")
+
+
 def test_ingresos_anuales():
     # 50 × 1000 × 120 × 12 × 0.85 = 61 200 000 €
     assert sim.ingresos_anuales_eur(50, 120, 0.85) == pytest.approx(61_200_000)

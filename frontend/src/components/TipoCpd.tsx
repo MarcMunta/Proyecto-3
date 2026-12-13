@@ -118,10 +118,6 @@ export function InfoTipo({ tipo, prediccion }: { tipo: TipoCpd; prediccion: Pred
         <h4 className="datos-h4">{t("Peso de cada bloque en la viabilidad técnica", "Weight of each block in the technical score")}</h4>
         <Comparativa items={pesos.map(([bloque, peso]) => ({ etiqueta: NOMBRE_BLOQUE[bloque] ?? bloque, valor: peso * 100 }))}
           unidad="%" />
-        <h4 className="datos-h4">{t("Modelos activos", "Active models")}</h4>
-        <ul className="tipo-modelos">
-          {tipo.modelos.map((m) => <li key={m.id}>{td(m.nombre)}</li>)}
-        </ul>
         <p className="dato-linea">
           {t("Mismo coste por MW y mismo alquiler por kW que el CPD de referencia: cambian la escala, la latencia exigida, el personal, la obra y los pesos. Son supuestos a calibrar.",
             "Same cost per MW and same rent per kW as the reference data centre: what changes is the scale, the required latency, the staff, the construction and the weights. These are assumptions to calibrate.")}

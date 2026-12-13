@@ -253,7 +253,7 @@ con la viabilidad. Produce el **informe de análisis de los datos** (M4RA2) y el
 **Pasos.**
 1. **Lags (retardos).** Para cada variable temporal relevante, crear `valor(t−1)`, `valor(t−3)`, `valor(t−12)`. Son la feature más importante en previsión: "sin ellos no podemos asegurar que nada funciona" [C4 p.12]. Se pueden usar también valores futuros solo como objetivo, nunca como entrada.
 2. **Ventanas móviles (rolling).** Media, máximo, mínimo y desviación típica en ventanas de 3, 6 y 12 meses. Suavizan ruido y capturan la tendencia [C4 p.15]. El repo ya tiene una suma móvil de 12 meses (sequía) en `agua.py`.
-3. **Estacionalidad.** Variables de mes, trimestre y "factor estacional" calculado con datos de entrenamiento [C4 p.16]. El baseline de `forecast.py` ya usa un factor por mes.
+3. **Estacionalidad.** Variables de mes, trimestre y "factor estacional" calculado con datos de entrenamiento [C4 p.16]. El baseline `estacional` de `anual.py` repite el mismo mes del año anterior.
 4. **Estacionariedad.** Si la serie tiene tendencia, usar **diferencias** `y_t − y_{t−1}` [C4 p.17] o restar la tendencia. Comprobarlo con el gráfico y con la media y la varianza por año.
 5. **Transformaciones.** Logaritmo `log1p` en variables muy asimétricas [C4 p.25-26].
 6. **Eventos.** Marcar, como variable binaria, los hechos conocidos que alteran la serie (DANA, cortes, crisis de precios, cambios de regulación). La clase pone de ejemplo la DANA y el Black Friday [C4 p.18].
@@ -273,7 +273,7 @@ con la viabilidad. Produce el **informe de análisis de los datos** (M4RA2) y el
 
 **Errores frecuentes.** Lags que miran al futuro; rolling calculado con la fila actual incluida cuando el objetivo es esa fila; one-hot con miles de columnas; target encoding sin partición; features duplicadas (correlación 1).
 
-**Estado actual.** Hecho para los dos modelos (17/11/2026): `src/cpd/features/demanda.py` (lags, ventanas, estacionalidad, eventos, atípicos) y `src/cpd/features/provincia.py`; diccionario en `data/curated/modelos/diccionario_features.csv`; test de fuga en `tests/test_modelos.py`.
+**Estado actual.** Hecho (17/11/2026): `src/cpd/features/demanda.py` (lags, ventanas, estacionalidad, eventos, atípicos) y `src/cpd/features/municipal.py` (12/12/2026, modelo municipal); diccionario en `data/curated/modelos/diccionario_features.csv`; test de fuga en `tests/test_modelos.py`.
 
 ---
 
@@ -285,20 +285,20 @@ temporal honesta. Responde a los objetivos 7 y 10 y a las preguntas P5.
 **Entradas.** Tabla de features (fase 6), periodo de entrenamiento y validación definido.
 
 **Pasos.**
-1. **Definir el problema.** Qué se predice (demanda mensual nacional o por CCAA, precio, reservas, score de viabilidad), con qué horizonte (en el repo, hasta 120 meses) y con qué frecuencia.
-2. **Baselines.** Empezar siempre por modelos simples: "el último valor" (naive), "el mismo mes del año anterior" (seasonal naive) y la **tendencia + estacionalidad** que ya existe en `forecast.py`. Todo modelo más complejo debe superarlos en la métrica elegida.
+1. **Definir el problema.** Qué se predice (demanda mensual nacional o por CCAA, precio, reservas, score de viabilidad), con qué horizonte (en el repo, 12 meses) y con qué frecuencia.
+2. **Baselines.** Empezar siempre por modelos simples: "el último valor" (naive), "el mismo mes del año anterior" (seasonal naive) y «no cambia». Todo modelo más complejo debe superarlos en la métrica elegida.
 3. **División temporal.** Dividir **por fecha**: entrenamiento (pasado), validación (periodo intermedio, para elegir), test (el más reciente, usado una sola vez). Nunca aleatorio en series temporales [C3 p.4 "ventana temporal"; recomendación para la técnica concreta].
 4. **Modelos ML.** Como mínimo, un modelo de regresión lineal o regularizada con las features, y un modelo de árboles (p. ej., gradient boosting) [recomendación, no viene de clase]. Mismo conjunto de features y mismas particiones para comparar.
 5. **Backtesting.** Repetir la previsión en varias fechas de corte del pasado y promediar el error [recomendación, no viene de clase].
-6. **Intervalos.** Mostrar incertidumbre. El baseline ya calcula un intervalo aproximado ±1,96 σ de los residuos; explicar sus límites.
+6. **Intervalos.** Mostrar incertidumbre. Los intervalos 10-90 % salen de los errores del backtesting; explicar sus límites.
 7. **Ajuste.** Elegir hiperparámetros solo con validación; el test no se toca hasta el final.
 8. **Guardar el modelo** con su **model card** (ver [[08_Plantillas]]) y su fecha de entrenamiento.
-9. **Previsión a 10 años** con la misma metodología, mostrando que el horizonte largo tiene más incertidumbre.
+9. **Horizonte largo:** solo se publica si se puede demostrar que supera a «no cambia». A 10 años no se pudo (p = 0,159) y P5 se responde con escenarios ([selección de modelos](../analisis/seleccion_modelos.md)).
 
 **Técnicas de clase.** Previsión y causas de su fallo: datos mal preparados, mala estacionalidad, variables externas mal integradas, fuga de información, horizonte o ventana temporal incorrectos, métricas mal interpretadas [C3 p.3-4]. Mirar siempre la calidad de la previsión [C3 p.5-6].
 
 **Salidas y dónde viven.**
-- Código → `src/cpd/forecast.py` (baseline) y `src/cpd/modelos/` (a crear; recomendación).
+- Código → `src/cpd/modelos/` (baselines incluidos).
 - Modelos guardados → `models/` (fuera de git si son grandes; recomendación) con su model card en `docs/modelos/`.
 - Resultados de validación → tabla en `docs/analisis/` (ver fase 8).
 
@@ -306,7 +306,7 @@ temporal honesta. Responde a los objetivos 7 y 10 y a las preguntas P5.
 
 **Errores frecuentes.** Dividir al azar; escalar o imputar con datos del test; elegir el modelo por el test; no comparar con un baseline; prever a 10 años sin decir que la incertidumbre es enorme; usar una feature que contiene el objetivo.
 
-**Estado actual.** Hecho (17/11/2026): demanda por comunidad a 1 y 12 meses (3 baselines, Ridge y gradient boosting, validación temporal, test usado una vez, backtesting) y `prob_cpd` por provincia (validación cruzada repetida). Model cards en `docs/modelos/`. Falta la previsión a 10 años validada (P5).
+**Estado actual.** Hecho (17/11/2026): demanda por comunidad a 1 y 12 meses (3 baselines, Ridge y gradient boosting, validación temporal, test usado una vez, backtesting). Revisado el 12/12/2026: quedan 6 modelos (demanda, generación renovable, temperatura y reservas a 1 año, operación del CPD y CPD nuevos por municipio) y se quitan los que no superaban a su referencia o no servían para nada, incluidos los de 10 años ([selección de modelos](../analisis/seleccion_modelos.md)). El 13/12/2026 vuelven, rehechos con datos diarios y por zonas, el precio de la luz (`src/cpd/modelos/precio_luz.py`) y los terremotos (`src/cpd/modelos/sismico.py`). Model cards en `docs/modelos/`.
 
 ---
 
@@ -330,12 +330,12 @@ temporal honesta. Responde a los objetivos 7 y 10 y a las preguntas P5.
 9. **Interpretar siempre.** Cada métrica con una frase: qué mide, qué valor es aceptable y por qué.
 10. **Significancia estadística de cada modelo** (petición del equipo, 01/12/2026; el contraste concreto es recomendación, no viene de clase). Una métrica mejor que la del baseline puede ser suerte. Para cada modelo se contrasta si acierta más que una **referencia ingenua** (mismo mes del año anterior, último valor, «sin cambio» o la clase mayoritaria) por algo más que azar, con un **nivel de significación del 5 %**:
     - **Series temporales:** contraste de **Diebold-Mariano** con la corrección de Harvey, Leybourne y Newbold (HLN) sobre el error absoluto de cada origen del backtesting de **validación** (nunca el test). Como las previsiones de orígenes seguidos se solapan, la varianza es **HAC** (Newey-West, h − 1 rezagos). H1 unilateral: el modelo yerra menos. Se exige que haya más orígenes que pasos de horizonte; si no, se escribe que no se puede contrastar.
-    - **Clasificadores:** contraste de **Mann-Whitney** sobre las probabilidades fuera de muestra, que equivale a contrastar ROC-AUC > 0,5.
-    - **Cadenas de modelos** (operación del CPD, impacto local): la misma cadena con las referencias ingenuas en lugar de los modelos elegidos.
-    - **Regla «o significativo, o la referencia»** (01/12/2026, a petición del equipo: «si no son significativos, ¿para qué ponerlos?»). El mejor candidato de la validación solo se usa si supera a la referencia ingenua con p < 0,05; si no, o si no hay orígenes suficientes para contrastarlo, se usa la referencia (que no tiene que demostrar nada). Si el mejor candidato ya es una referencia, se queda. En las cadenas (operación, impacto local), si la cadena no supera a la misma cadena con las referencias, se publica la cifra del último año. Se aplica en `anual.evaluar`, `medio_plazo.evaluar` y `largo_plazo.evaluar` (`significancia.elegir_con_significancia`).
+    - **Modelo municipal** (CPD nuevos por municipio): **t pareada** por municipio sobre la devianza de Poisson frente a «solo la población», en la validación.
+    - **Cadenas de modelos** (operación del CPD): la misma cadena con las referencias ingenuas en lugar de los modelos elegidos.
+    - **Regla «o significativo, o la referencia»** (01/12/2026, a petición del equipo: «si no son significativos, ¿para qué ponerlos?»). El mejor candidato de la validación solo se usa si supera a la referencia ingenua con p < 0,05; si no, o si no hay orígenes suficientes para contrastarlo, se usa la referencia (que no tiene que demostrar nada). Si el mejor candidato ya es una referencia, se queda. En las cadenas (operación), si la cadena no supera a la misma cadena con las referencias, se publica la cifra del último año. Se aplica en `anual.evaluar` (`significancia.elegir_con_significancia`).
     - **Más evidencia, no menos exigencia:** la validación a 1 año pasa de 24 a 48 orígenes mensuales (cuatro años), porque con 24 orígenes solapados el contraste tenía la potencia de unos dos años independientes. Se añade, solo informativo, el contraste a 1 mes vista (sin solapes).
     - Código: `src/cpd/modelos/significancia.py` (tests en `tests/test_significancia.py`); cada etapa de `python -m cpd.modelos` escribe `data/curated/modelos/significancia_modelos.json` y `cpd.modelos.fichas` lo pega a la ficha de cada modelo.
-11. **Regresión lineal de la rentabilidad** (petición del equipo, 01/12/2026). Para cada modelo y cada tipo de CPD, regresión lineal por mínimos cuadrados del **VAN** de las 52 provincias sobre la **salida del modelo** en cada provincia (temperatura prevista, PUE, cuota renovable, probabilidad de CPD…). Se publican la pendiente, la ordenada, R², el p-valor de la pendiente (t de Student, n − 2 grados de libertad) y su intervalo de confianza al 95 %. El precio de la luz es nacional: su regresión usa el VAN de cada provincia con cada precio de los escenarios. Los modelos solo nacionales (demanda a 10 años, gas y tiempo) no tienen regresión y se dice por qué. Es una **asociación entre provincias, no una causa**: varias salidas van juntas (clima, red, población). Código: `regresiones_van` en `frontend/scripts/simular_provincias.py` → `tipos_cpd[].regresion_van` y `salidas_modelos` en `provincias_simuladas.json`.
+11. **Regresión lineal de la rentabilidad** (petición del equipo, 01/12/2026). Para cada modelo y cada tipo de CPD, regresión lineal por mínimos cuadrados del **VAN** de las 52 provincias sobre la **salida del modelo** en cada provincia (temperatura prevista, PUE, cuota renovable, altas esperadas de CPD…). Se publican la pendiente, la ordenada, R², el p-valor de la pendiente (t de Student, n − 2 grados de libertad) y su intervalo de confianza al 95 %. Es una **asociación entre provincias, no una causa**: varias salidas van juntas (clima, red, población). Código: `regresiones_van` en `frontend/scripts/simular_provincias.py` → `tipos_cpd[].regresion_van` y `salidas_modelos` en `provincias_simuladas.json`.
 12. **Significancia a lo largo de la vida del CPD** (petición del equipo, 01/12/2026). Lo que importa cambia con el tiempo: la mano de obra pesa en la obra y casi nada después. Se calcula el flujo de caja de cada año con un calendario por fases (`config/settings.yaml → fases_cpd`, supuestos a calibrar salvo la dieta del convenio de la construcción): **obra** (inversión repartida, compra del suelo y obreros que la provincia no cubre con sus parados de construcción e industria, que vienen de fuera con dieta), **arranque** (ocupación que sube) y **operación**. Cada año se hace una regresión lineal múltiple entre las 52 provincias del flujo de ese año sobre los factores a la vez, y para cada factor su **aporte único** con su contraste F al 5 %. No vale la regresión de uno en uno: los factores van juntos entre provincias y daría por significativo uno que solo se parece a otro. La mano de obra entra como «obreros que faltan ese año» (0 cuando no hay obra), porque su coste no es lineal en el número de parados. Código: `src/cpd/fases.py` (tests en `tests/test_fases.py`) → `tipos_cpd[].fases` en `provincias_simuladas.json`.
 13. **Mostrarlo en la web.** La ficha de cada modelo (página «Modelos») enseña su gráfico real frente a previsto con la tabla «Ver los datos», el contraste (veredicto, p-valor sobre su escala y referencia) y la nube de provincias con la recta de regresión del VAN y su tabla.
 

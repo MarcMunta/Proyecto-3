@@ -7,7 +7,7 @@
 ## 1. Pregunta y método
 
 **Pregunta.** ¿En qué provincias de España sería viable y rentable instalar un centro de datos (CPD), y qué
-incertidumbre tiene esa respuesta cuando se mira a 1 y a 10 años?
+incertidumbre tiene esa respuesta?
 
 **Método, en cinco pasos.**
 
@@ -22,8 +22,8 @@ incertidumbre tiene esa respuesta cuando se mira a 1 y a 10 años?
    eliminatorio, el VAN, el ROI y la recuperación. Salida en `frontend/public/data/provincias_simuladas.json`.
 5. **Mapa web** que consume esos JSON en modo lectura (R-21). Ver el informe de visualización.
 
-**Qué no es.** El simulador usa supuestos comerciales y técnicos a calibrar (R-16: `config/settings.yaml`). Varios
-modelos no llegan al 85 % y se muestran solo como escenario.
+**Qué no es.** El simulador usa supuestos comerciales y técnicos a calibrar (R-16: `config/settings.yaml`). Solo hay
+previsiones a 1 año, el plazo en el que se puede demostrar que aciertan más que una referencia sin modelo.
 
 ## 2. Análisis exploratorio (EDA)
 
@@ -35,9 +35,8 @@ Fuente principal: `docs/analisis/eda_panel.md`.
   comunidad-mes marcadas como atípicas por fallo de la fuente o cociente interanual fuera de [0,6; 1,6] (tabla del
   apartado 7 de `eda_panel.md`, sobre todo julio-agosto de 2026 y octubre de 2025). Quedan en NaN y se registran en
   `data/curated/calidad_demanda_ccaa.csv`.
-- **Centros de datos.** 70 CPD en 14 provincias según PeeringDB. Madrid (31) y Barcelona (13) concentran el 63 %.
-  La etiqueta de `prob_cpd` es «tiene al menos uno» (`frontend/public/data/provincias_simuladas.json`, campo
-  `cpd_existentes`).
+- **Centros de datos.** 70 CPD en 14 provincias según PeeringDB. Madrid (31) y Barcelona (13) concentran el 63 % (`frontend/public/data/provincias_simuladas.json`,
+  campo `cpd_existentes`).
 - **Correlación con el número de CPD.** La población (log) tiene Spearman 0,63; la temperatura media 0,30; el %
   de free cooling −0,31 (`eda_panel.md`, apartado 5).
 - **Correlación con el VAN simulado.** El VAN depende casi solo de la temperatura: Spearman −0,99 con la temperatura
@@ -47,7 +46,7 @@ Fuente principal: `docs/analisis/eda_panel.md`.
   simulador premia el clima frío, mientras que el mercado se ha instalado donde están la conectividad y los
   clientes.
 - **Multicolinealidad.** Varias variables tienen |Spearman| ≥ 0,8 (temperatura, free cooling, VAN y score). Se
-  conserva el free cooling con cuidado y se usa regularización L2 en la logística (`eda_panel.md`, apartado 5).
+  conserva el free cooling con cuidado y se usa regularización L2 en los modelos lineales (`eda_panel.md`, apartado 5).
 - **Tamaño de la muestra.** Con n = 52, una correlación de 0,3 no es significativa (`eda_panel.md`, apartado 8).
 
 Figuras existentes: `docs/figuras/eda/01_histogramas.png`, `02_boxplots.png`, `03_serie_demanda.png`,
@@ -56,73 +55,98 @@ Figuras existentes: `docs/figuras/eda/01_histogramas.png`, `02_boxplots.png`, `0
 
 ## 3. Modelos y control de acierto
 
-Fuente: `data/curated/modelos/control_acierto.csv` (25 evaluaciones). Acierto = 100 × (1 − WAPE); en clasificación,
-la accuracy. Un acierto ≥ 99,9 % se marca como sospechoso de fuga.
+Hay **8 modelos**: demanda eléctrica, generación renovable, temperatura y reservas de agua a 1 año, la operación del
+CPD (PUE según el clima), los CPD nuevos por municipio, el precio de la luz de los próximos 7 días y las zonas con
+terremotos. Hay uno más, el precio a 1 año, que se enseña solo para comparar. Un modelo se queda si acierta más que su
+referencia sin modelo (p < 0,05) y, además, cambia la clase de alguna provincia o responde a una pregunta que nada más
+responde. La excepción es la operación, que es un cálculo y no un modelo que aprenda: se queda porque decide clases.
+El 12/12/2026 se quitaron los que no lo cumplían: los de 10 años, el precio de la luz con sus entradas (gas, eólica,
+solar e hidráulica), el % renovable, la probabilidad de CPD por provincia, las sociedades creadas, el riesgo sísmico y
+el impacto local. El análisis completo está en `docs/analisis/seleccion_modelos.md`.
 
-**Resumen de las 25 evaluaciones.**
+El 13/12/2026 volvieron dos, rehechos con datos más finos: el **precio de la luz de mañana** (diario, con gas y tiempo) y
+las **zonas con terremotos** (967 zonas de 25 km). Un tercero, el **precio a 1 año**, se enseña solo para comparar (apartado 4).
+Ninguno de los tres cambia la clase de ninguna provincia.
 
-| Estado | Nº | Ejemplos (acierto test, %) |
-|---|---|---|
-| Cumple (≥ 85 %, o ≥ 90 % cuando hay objetivo) | 14 | Demanda por comunidad a 1 año (95,6); Generación renovable, total de 12 meses (93,5); Operación del CPD a 10 años, consumo (99,5) |
-| Diagnóstico en °C (no se evalúa con el WAPE) | 2 | Temperatura por provincia a 1 y 10 años (92,8 y 94,8): se usan MAE, sesgo y cobertura |
-| No cumple (< 85 %) | 9 | Precio de la luz a 1 año (57,1); Gas natural (52,3); Reservas a 10 años, año a año (81,9); Presencia actual de CPD (accuracy 84,6 en validación) |
+Fuente: `data/curated/modelos/control_acierto.csv`. Acierto = 100 × (1 − WAPE); un acierto ≥ 99,9 % se marcaría como
+sospechoso de fuga.
 
-Los 9 modelos que no cumplen se enseñan solo como **escenario orientativo**, con aviso. No alimentan el dato del
-simulador, salvo lo que indica el propio informe (`docs/analisis/previsiones_1_anio.md`, «No cumplen»).
+| Evaluación | Validación (%) | Test (%) | Estado |
+|---|---|---|---|
+| Demanda por comunidad a 1 año | 96,5 | 94,8 | cumple (objetivo 90 %) |
+| Reservas de agua a 1 año | 86,4 | 83,7 | no cumple (< 85 %) |
+| Temperatura por provincia a 1 año | 93,3 | 92,8 | diagnóstico en °C: usar MAE, sesgo y cobertura |
+| Generación renovable por comunidad a 1 año (mes a mes) | 84,6 | 88,2 | no cumple (< 85 %) |
+| Generación renovable por comunidad: total de 12 meses | 90,7 | 93,5 | cumple (objetivo 90 %) |
+| Operación del CPD a 1 año: consumo | 99,6 | — | cumple (objetivo 90 %) |
+| Precio de la luz de mañana | 86,6 | 88,4 | cumple el 85 %, no el objetivo del 90 % |
+| Precio de la luz a 1 año (solo para comparar) | 30,4 | 45,0 | no cumple (< 85 %): no se usa |
 
-**Lectura honesta.** El acierto cae con la antelación. Para el precio, el acierto es 73 % a 1 mes y 52 % a 12 meses
-(`docs/analisis/previsiones_1_anio.md`, «¿Por qué no llega al 85 %?»). Llegar al 85 % exigiría elegir un periodo de
-evaluación tranquilo, algo que el requisito D8 quiere evitar.
+**Frente a la referencia «el mismo mes del año pasado»** (Diebold-Mariano, 48 orígenes de validación;
+`significancia_modelos.json`): la demanda tiene un 21,4 % menos de error (p = 0,001), la generación renovable un
+23,8 % menos de error (p < 0,001), la temperatura un 22,0 % menos de error (p < 0,001) y las reservas un
+27,4 % menos de error (p < 0,001). En la operación del CPD, prever la temperatura no mejora usar la del último año
+(p = 0,614), así que se usa la del último año.
 
 **Transparencia sobre la selección de modelos.** La primera versión eligió el gradient boosting con 12 orígenes;
-en test fue el peor. Se amplió la validación a 24 orígenes y la regla de la combinación se fijó después de ver el
+en test fue el peor. Se amplió la validación a 24 orígenes, y después a 48, y la regla de la combinación se fijó después de ver el
 test, así que los resultados de test son orientativos (`previsiones_1_anio.md`, «Transparencia»).
 
-## 4. Previsiones a 1 año y a 10 años
+## 4. Previsiones a 1 año y escenarios a 10 años
 
 Fuentes: `docs/analisis/previsiones_1_anio.md`, `data/curated/modelos/previsiones_1_anio.json`,
-`data/curated/modelos/prevision_10_anios.json`.
+`data/curated/modelos/escenarios_demanda.json`.
 
-**Demanda por comunidad (1 año).** Modelo elegido: combinación de los 3 mejores (ETS, mismo mes del año anterior y
-Ridge). Error MAPE de 3,90 % en validación y 4,39 % en test, frente a 4,88 % del mejor baseline en test
-(`previsiones_1_anio.md`, apartado de demanda; `frontend/public/data/previsiones.json`, `demanda.error_test`).
+**Demanda por comunidad (1 año).** Modelo elegido: ETS. Acierto de 96,5 % en validación y 94,8 % en test
+(`control_acierto.csv`).
 
-**Precio de la luz (1 año).** Esta es la cifra más sensible del proyecto.
+**Generación renovable por comunidad (1 año).** Combinación de tres candidatos. El total de 12 meses, que es lo que usa el
+mapa, acierta un 90,7 % en validación y 93,5 % en test. Mes a mes se queda en
+84,6 %, por debajo del 85 %.
 
-| Dato | Valor | Fuente |
+**Temperatura por provincia y reservas de agua por ámbito (1 año).** La temperatura acierta un
+93,3 % en validación y 92,8 % en test (en °C). Las reservas, un 86,4 % en validación y 83,7 % en test: en test no llegan
+al 85 %, así que se enseñan como contexto y no cambian el color del mapa.
+
+**Precio de la luz: un modelo que acierta y otro que no.** Con los mismos datos (precio, gas, viento, sol, temperatura,
+calendario) y el mismo método, el precio de mañana se acierta un 86,6 % en validación y un 88,4 % en test, y el de
+dentro de un año, un 30,4 % y un 45,0 % (`docs/modelos/precio_luz.md`). La diferencia es el tiempo que hará, que se conoce
+para mañana y no para dentro de un año. Gana a la mejor regla sencilla hasta 7 días vista (p < 0,001) y a un año no
+(p = 0,416). Sirve para mover trabajo a los días baratos: 35,4 € por MWh movido en la prueba, el 82 % de lo posible. Se
+examina con el tiempo que hizo de verdad; con el tiempo mal previsto a propósito baja a 85,5 % y 86,5 %.
+
+**El VAN no usa ninguna previsión del precio.** Usa la media real de 12 meses y se enseña con precios que ya han ocurrido
+(`frontend/public/data/previsiones.json`, campo `precio`):
+
+| Precio de la luz en España | €/MWh | Periodo |
 |---|---|---|
-| Media prevista para los próximos 12 meses | 136,86 €/MWh (136,9) | `frontend/public/data/provincias_simuladas.json`, `modelos.precio_luz.media_prevista_eur_mwh` |
-| Rango (cuantiles 10-90 %) | 90,72 – 213,73 €/MWh | mismo fichero, `inferior_eur_mwh` y `superior_eur_mwh` |
-| Media real de los últimos 12 meses (la que usa el mapa) | 80,46 €/MWh | mismo fichero, `precio_luz_usado_eur_mwh` |
-| Error medio (MAE) validación / test | 27,06 / 34,54 €/MWh | `modelos.precio_luz.mae_validacion_eur_mwh` y `mae_test_eur_mwh` |
-| Acierto a 1 año, validación / test | 61,7 % / 57,1 % | `control_acierto.csv` |
-| Futuro del gas MIBGAS a 1 año | 68,77 €/MWh | `modelos.precio_luz.futuro_gas_anio_eur_mwh` |
+| Media de los últimos 12 meses (la que usa el mapa) | 80,46 | hasta 10/2026 |
+| Los 12 meses seguidos más baratos | 33,28 | 12/2019 a 11/2020 |
+| Los 12 meses seguidos más caros | 193,32 | 09/2021 a 08/2022 |
+| El último mes | 166,66 | 10/2026 |
 
-Modelo: combinación de los 3 mejores (precio estructural con gas, tiempo y demanda; precio estructural con gas y
-tiempo; ETS). Es inestable porque el gas y el tiempo de dentro de un año no se pueden saber
-(`previsiones_1_anio.md`, «Gas y tiempo»). El diagnóstico muestra que incluso con gas y generación reales el precio
-solo se explica en un 78,9 %: faltan CO2, demanda horaria e interconexiones (`previsiones_1_anio.md`).
+**Zonas con terremotos en los próximos 12 meses (P8).** Aprende con la posición de 46.039 terremotos (EMSC, 2015-2026) y da
+a cada zona de 25 km la probabilidad de alguno de magnitud 3 o más. Se equivoca un 8,0 % menos que la mejor regla
+sencilla (p = 0,001; un 11,4 % menos en la prueba), con una ROC-AUC de 0,84 y 0,83. De las 38 zonas que temblaron en la
+prueba, 19 estaban entre sus 100 primeras; la regla «igual que el último año» acierta las mismas, así que la ventaja está en
+la probabilidad. No predice terremotos grandes y no sustituye a la norma NCSE-02, que es la que cuenta en el mapa
+(`docs/modelos/sismico.md`).
 
-**Reservas de agua por ámbito, temperatura por provincia y renovables (1 año).** Acierto en test de 85,3 % (reservas),
-92,8 % (temperatura, en °C) y 88,6 % (renovables mes a mes; no cumple en validación, 84,8 %). El total de 12 meses de
-la generación renovable cumple (93,5 %). Ver `control_acierto.csv`.
+**Demanda a 10 años (P5): escenarios, no previsión.** El modelo a 10 años se quitó porque no superaba a «la demanda no
+cambia» (p = 0,159 con 14 orígenes). La pregunta se responde con un cálculo: la demanda del último año completo
+(256,3 TWh en 2025) más la red que Red Eléctrica ya ha otorgado a grandes
+consumos (18.535 MW; hay otros 23.500 MW en trámite). Con un factor de
+utilización de 0,8, la demanda en 2035 sería:
 
-**Demanda nacional a 10 años (P5).** Backtesting 2012-2025, acierto 97,3 %, previsión de 251 TWh en 2026 y 244 TWh en
-2035 (intervalo 10-90 %: 221-269 TWh), frente a 256 TWh en 2025 (`previsiones_1_anio.md`, «Demanda eléctrica
-nacional a 10 años»). Es **tendencial**: no incluye electrificación ni nuevos CPD.
+- sin nuevos consumos: 256,3 TWh (0,0 %);
+- con el 25 % de lo otorgado: 288,8 TWh (+12,7 %);
+- con el 50 %: 321,3 TWh (+25,4 %);
+- con el 100 %: 386,2 TWh (+50,7 %);
+- techo (otorgada y en trámite enteras): 550,9 TWh (+115,0 %).
 
-**Escenarios con los grandes consumos (P5).** La capacidad de red otorgada es 18.535 MW y la pendiente 23.500 MW
-(REE). Con los supuestos de `config/settings.yaml` (factor de utilización 0,8; realizaciones 25, 50 y 100 %), la
-demanda en 2035 sería (`data/curated/modelos/escenarios_demanda.json`, campo `final`):
-
-- tendencial: 244,0 TWh (−4,8 %);
-- con el 25 % de lo otorgado: 276,5 TWh (+7,9 %);
-- con el 50 %: 308,9 TWh (+20,5 %);
-- con el 100 %: 373,9 TWh (+45,9 %);
-- techo (otorgada y en trámite enteras): 538,6 TWh (+110,1 %).
-
-Aragón tiene otorgado el 242,7 % de su demanda actual (`escenarios_demanda.json`, campo `ccaa.02`). Estos
-escenarios **no tienen acierto medido**: el supuesto de realización es una recomendación (no viene de clase).
+Aragón tiene otorgado el 242,7 % de su demanda actual (`escenarios_demanda.json`, campo
+`ccaa.02`). Estos escenarios **no tienen acierto medido**: el supuesto de realización es una recomendación (no viene de
+clase).
 
 ## 5. Resultados del mapa por tipo de CPD
 
@@ -146,61 +170,100 @@ se etiqueta «descartada».
 
 Campos de `perfiles.colocation`: `score_idoneidad` (70 % demanda de clientes + 30 % viabilidad técnica, el orden del
 mapa), `score_viabilidad` y `van_eur`. La viabilidad técnica sola premia el frío y el suelo barato: Soria tiene la más
-alta (83,4) y el mayor VAN (8,41 M€), pero queda la 50.ª en idoneidad (26,2, clase baja) porque apenas tiene clientes
+alta (83,3) y el mayor VAN (8,41 M€), pero queda la 50.ª en idoneidad (26,2, clase baja) porque apenas tiene clientes
 cerca y le faltan trabajadores para la obra. Por eso la idoneidad mezcla la demanda: el orden se parece así al de los
 CPD que existen hoy (correlación 0,56 en colocation).
 
 **VAN con el precio real de 12 meses.** Entre 2,78 y 8,41 M€ por provincia, mediana 5,29 M€ (campo `van_eur`). Sin
-embargo, la viabilidad técnica de las provincias viables cae entre 36,5 y 83,4 puntos y la clase sale de los tercios de
+embargo, la viabilidad técnica de las provincias viables cae entre 36,4 y 83,3 puntos y la clase sale de los tercios de
 la idoneidad, no del VAN por sí solo (el VAN solo descarta si es negativo).
 
-**Hallazgo clave: sensibilidad al precio de la luz.** Con la media prevista (136,9 €/MWh) o el límite bajo (90,7
-€/MWh), **49 de 52 provincias pasan a descartada**. Los 3 restantes ya eran no rentables. Con la media prevista,
-el VAN queda entre −60,3 y −50,8 M€ en todas las provincias (campos `van_eur_precio_previsto`,
-`van_eur_precio_inferior`). El precio de equilibrio está entre 82,95 y 88,48 €/MWh (campo
-`precio_equilibrio_electricidad_eur_mwh`): cualquier precio por encima de esa banda hace el CPD no rentable en todo
-el mapa.
+**Hallazgo clave: sensibilidad al precio de la luz.** El precio de equilibrio está entre 82,95 y
+88,48 €/MWh (campo `precio_equilibrio_electricidad_eur_mwh`), solo unos euros por encima del que usa el mapa
+(80,46 €/MWh). Con precios que ya han ocurrido (campos `van_eur_precio_*`):
 
-Por eso el mapa usa la **media real de 12 meses (80,46 €/MWh)** como supuesto, y la media prevista se muestra como
-escenario. Esta decisión es de diseño, no un dato del mercado.
+| Precio de la luz | €/MWh | VAN por provincia (M€) | Provincias con VAN negativo |
+|---|---|---|---|
+| Los 12 meses más baratos | 33,28 | 55,6 a 57,9 | 0 de 52 |
+| Los 12 meses más caros | 193,32 | −123,5 a −110,0 | 52 de 52 |
+| El último mes, mantenido 20 años | 166,66 | −93,7 a −82,0 | 52 de 52 |
+
+Un CPD de alquiler sin contrato de precio fijo solo es rentable con la luz barata. El mapa usa la **media real de 12
+meses** como supuesto. Esta decisión es de diseño, no un dato del mercado.
 
 **Contraste con los CPD existentes.** Campo `tipos_cpd[].validacion`, Spearman entre la idoneidad sin el indicador
 de CPD existentes y el número de CPD actual:
 
 | Tipo | Idoneidad (con demanda o red) | Solo técnica |
 |---|---|---|
-| Edge | 0,574 | −0,177 |
-| Colocation | 0,558 | −0,482 |
-| Hiperescala | −0,469 | −0,533 |
+| Edge | 0,574 | −0,173 |
+| Colocation | 0,558 | −0,479 |
+| Hiperescala | −0,469 | −0,535 |
 | Campus de IA | −0,481 | −0,530 |
 
 Los dos primeros tipos se alinean con los CPD existentes. Los dos grandes tienen correlación **negativa**: el mapa
 de hiperescala y de IA no reproduce dónde están hoy los CPD. Es un resultado a explicar, no un fallo oculto.
 
+### 5.1 Examen con CPD nuevos: el modelo municipal (recomendación, no viene de clase)
+
+`cpd_municipal` aprende dónde se registran los centros de datos en los municipios de Europa **sin España**, con datos
+hasta 2019, y se examina con los 33 que se registraron en España de 2020 a 2026 (`data/curated/modelos/cpd_municipal.json`;
+ficha completa en `docs/modelos/cpd_municipal.md`).
+
+| Orden de los municipios | España: CPD nuevos en los 50 primeros (de 8.131) | Resto de Europa (444 CPD, 54.128 municipios) |
+|---|---|---|
+| Random forest (elegido en validación) | 57,6 % (19 de 33) | 30,9 % |
+| Solo población | 42,4 % | 31,3 % |
+| Regla «donde ya hay CPD», sin entrenar | 57,6 % | 30,9 % |
+| Al azar | 0,6 % | 0,1 % |
+
+- **Qué demuestra.** El orden es muy superior al azar y, en España, gana 15,2 puntos a la población. Con solo 33 CPD la
+  diferencia no es concluyente (intervalo al 95 %: de 0,0 a 34,5).
+- **Qué no demuestra.** Empata con la regla sencilla «donde ya hay CPD». El aprendizaje no aporta un orden mejor; aporta
+  una cifra de altas esperadas por municipio, con un 8,6 % menos de error que la población en validación (p < 0,001).
+- **Por qué acierta.** 16 de los 19 aciertos son municipios que ya tenían CPD (Madrid, Alcobendas, Barcelona).
+- **Por qué falla.** 11 de los 14 fallos son el primer CPD del municipio, sin señal previa (Cerdanyola, San Sebastián
+  de los Reyes), y los otros 3 son municipios pequeños.
+- **Hiperescala.** Los campus anunciados no están en PeeringDB y el modelo los deja muy atrás (El Burgo de Ebro, puesto
+  3.026). Se eligen por la red y el suelo, y eso lo recogen los perfiles de hiperescala e IA del mapa, no este modelo.
+
+### 5.2 PUE del simulador frente al publicado
+
+El simulador usaba el PUE de un CPD refrigerado por aire (1,45 a 15 °C) en los cuatro tipos. Comparado con 32 centros de
+Google (`config/pue_publicado.csv`), se pasaba 0,35 de media. Hiperescala e IA usan ahora 1,11, la media que AWS publica para Europa en
+2025, y suben 0,003 por °C, la pendiente de los centros de Google; el error medio baja a 0,02. Como la pendiente sale de
+esos mismos centros, no es un examen a ciegas. Ningún operador publica un PUE de España. Edge y colocation no cambian.
+
+Con menos gasto de luz, el alquiler calibrado (el mínimo múltiplo de 5 € con el que Madrid es rentable) baja de 125 a
+120 €/kW·mes en hiperescala y de 135 a 130 en IA. Solo cambian de clase dos provincias, las dos de baja a media:
+Albacete en hiperescala y Cádiz en IA.
+
 ## 6. Importancia de cada modelo (ablación)
 
-Campo `tipos_cpd[].importancia`: cuántas provincias cambian de clase si se quita cada modelo o se cambia su entrada.
-Colocation (`provincias_simuladas.json`):
+Campo `tipos_cpd[].importancia` de `provincias_simuladas.json`: cuántas de las 52 provincias cambian de clase si se quita o
+se cambia una sola entrada.
 
-| Variante | Provincias que cambian de clase | Tipo |
-|---|---|---|
-| Sin el precio de la luz previsto (media) | 49 | escenario |
-| Sin el precio de la luz inferior | 49 | escenario |
-| Sin el precio de la luz superior | 49 | escenario |
-| Sin el PUE según clima | 6 | modelo de decisión |
-| Sin la cobertura renovable prevista | 6 | modelo de decisión |
-| Con la cobertura renovable real en vez de prevista | 0 | modelo de decisión |
-| Sin la demanda de clientes (población) | 34 | dato de decisión |
+| Variante | Qué es | Edge | Colocation | Hiperescala | Campus de IA |
+|---|---|---|---|---|---|
+| Sin la cobertura renovable prevista | modelo de decisión | 0 | 6 | 4 | 2 |
+| Cobertura renovable real en vez de prevista | modelo de decisión | 0 | 0 | 2 | 1 |
+| Sin el PUE según el clima (modelo de operación) | modelo de decisión | 4 | 6 | 5 | 2 |
+| Precio de la luz: los 12 meses más baratos | escenario | 0 | 0 | 0 | 0 |
+| Precio de la luz: los 12 meses más caros | escenario | 16 | 49 | 50 | 50 |
+| Precio de la luz: el último mes | escenario | 0 | 49 | 50 | 50 |
+| Sin la demanda de clientes (población, INE) | dato de decisión | 28 | 34 | — | — |
+| Sin la red ya otorgada a grandes consumos (REE) | dato de decisión | — | — | 2 | 3 |
 
-Lectura. La demanda de clientes y el precio son los factores que más mueven el mapa. Los modelos de previsión
-(cobertura renovable y PUE) cambian pocas provincias. Esta lectura se apoya en un solo tipo; para Edge, la
-demanda cambia 28 provincias.
+«—»: ese tipo de CPD no usa ese dato.
 
-**Incoherencia detectada en la documentación.** La descripción de uso de `precio_luz_*` en
-`frontend/public/data/previsiones.json` (`fichas_modelos.usos.escenario`) dice «no cambia la clase», pero el
-campo `importancia` del tipo Colocation muestra 49 cambios. La causa es que la clase de rentabilidad se decide por el
-signo del VAN (`frontend/scripts/simular_provincias.py`, función `clases_rentabilidad`: VAN ≤ 0 → no rentable). La texto de la ficha debe corregirse
-antes de la entrega.
+- **Lo que más mueve el mapa es un dato, no un modelo:** la demanda de clientes en edge y colocation. El precio de la luz
+  decide si hay negocio, pero no cambia el orden de las provincias.
+- **Los modelos mueven pocas provincias**, y lo hacen por dos vías: la cobertura renovable prevista (demanda y generación)
+  y el PUE según el clima.
+- **En la cobertura renovable pesa el indicador, más que preverlo.** Con la cobertura real de los últimos 12 meses en lugar
+  de la prevista solo cambian 3 casos: Cádiz (Hiperescala), La Rioja (Hiperescala) y Badajoz (Campus de IA).
+- **Lo que se quitó el 12/12/2026 no movía ninguna:** el mapa de antes y el de después coinciden en clase, idoneidad,
+  viabilidad técnica y VAN en las 52 provincias y los 4 tipos (`docs/analisis/seleccion_modelos.md`).
 
 ## 7. Impacto socioeconómico
 
@@ -210,9 +273,9 @@ Input-Output 2022 del INE (`docs/analisis/previsiones_1_anio.md`, «Impacto soci
 
 - **Construcción (una vez).** 435 M€ de inversión, 320,6 M€ que se quedan en España, 611,3 M€ de producción inducida
   y **3.700 empleos-año** (`impacto.construccion`).
-- **Operación (cada año).** 60 empleos directos y 224 indirectos, **284 en total** (multiplicador ×4,74). VAB total
-  de **80,5 M€ al año** (47,0 directo y 33,5 indirecto) (`impacto.operacion`).
-- **PIB provincial (2024).** El VAB directo pesa más en provincias pequeñas: Melilla 2,56 %, Ceuta 2,42 %, Soria 1,60 %,
+- **Operación (cada año).** 60 empleos directos y 225 indirectos, **285 en total** (multiplicador ×4,75). VAB total
+  de **80,6 M€ al año** (47,0 directo y 33,6 indirecto) (`impacto.operacion`).
+- **PIB provincial (2024).** El VAB directo pesa más en provincias pequeñas: Melilla 2,55 %, Ceuta 2,41 %, Soria 1,60 %,
   Ávila 1,20 % (`docs/analisis/previsiones_1_anio.md`). Madrid 0,01 % (`impacto.provincias`).
 
 **Límite.** Son coeficientes nacionales medios de 2022, no una previsión: no tienen acierto medido. Los empleos
@@ -226,50 +289,53 @@ Figura: `docs/figuras/previsiones/18_impacto_socioeconomico.png`. Impacto local 
 
 Estado según `docs/metodologia/06_Checklist_entrega.md`, sección C. Este informe no edita la checklist.
 
-- **P1. ¿Qué municipios son los más adecuados?** 🟡. El ranking es provincial. El análisis municipal existe solo como
-  demo sintética (`data/demo/municipios_demo.csv`, marcado «DEMO sintético»). Pendiente: dimensión municipal con
-  INE y GISCO.
-- **P2. ¿Qué impacto tendrá el CPD sobre los recursos locales?** ✅. Consumo previsto del CPD frente a la demanda de
-  su comunidad, con un acierto de 96,1 % (`control_acierto.csv`). Potencia máxima frente a la capacidad de acceso
+- **P1. ¿Qué municipios son los más adecuados?** 🟡. El ranking de viabilidad es provincial. Por municipio hay un
+  modelo que ordena los 8.132 municipios según los CPD que se esperan (sección 5.1): dice dónde es probable que se
+  registren, no dónde es más viable. Pendiente: llevar la viabilidad (red, suelo, agua) al municipio.
+- **P2. ¿Qué impacto tendrá el CPD sobre los recursos locales?** ✅. Consumo del CPD frente a la demanda de su comunidad
+  en los últimos 12 meses (dato real, no previsión; `src/cpd/impacto_local.py`). Potencia máxima frente a la capacidad de acceso
   libre (0 MW en Madrid, Navarra y Ceuta: no cabe). Agua frente a la red pública (INE tabla 53447, 2024). Escala de
   comunidad, no municipal.
 - **P3. ¿Existe suficiente disponibilidad energética?** 🟡. Nudos de la red por provincia (`red_provincia.py`, 88 %
   de los nudos peninsulares) y cobertura renovable prevista en el bloque de energía del score. Pendiente: enlace a
   parcelas.
 - **P4. ¿Existe riesgo hídrico?** ✅. Estrés hídrico WRI, reserva hídrica y previsión de reservas a 1 año por ámbito
-  (acierto 85,3 % en test) y a 10 años (media de la década: 86,6 %; año a año: 81,9 %, no cumple).
-- **P5. ¿Cómo evolucionará la demanda eléctrica en los próximos 10 años?** ✅. Previsión tendencial 244 TWh en 2035,
-  acierto 97,3 % en backtesting, y escenarios con la red otorgada y en trámite (sección 4). Los escenarios no tienen
-  acierto.
-- **P6. ¿Cuál será el coste operativo esperado?** ✅. Simulador de OPEX (`simulator.opex_eur`) y temperatura media
-  por provincia a 1 año (acierto 92,8 %, error medio de 0,5 °C). Calibración de precios pendiente en
+  (86,4 % en validación y 83,7 % en test: en test no llega al 85 %).
+- **P5. ¿Cómo evolucionará la demanda eléctrica en los próximos 10 años?** ✅ con escenarios. De 256 TWh sin nuevos
+  consumos a 386 TWh si se usa toda la red ya otorgada, en 2035 (sección 4). No es una previsión y no tiene
+  acierto: ningún modelo a 10 años superó a «la demanda no cambia».
+- **P6. ¿Cuál será el coste operativo esperado?** ✅. Simulador de OPEX (`simulator.opex_eur`) con la temperatura media
+  de la provincia y el precio real de la luz de 12 meses. Calibración de precios pendiente en
   `config/settings.yaml`.
 - **P7. ¿Cuál será el retorno de inversión estimado?** ✅. VAN, ROI y recuperación por provincia. Con el precio real
   de 12 meses, la recuperación de la provincia con mejor viabilidad técnica, Soria, es de 10,4 años con un ROI de 92 % (campos
-  `payback_anos` y `roi`; no se ha calculado la mediana de todas las provincias). Con la media prevista, el VAN es
-  negativo en todas las provincias (sección 5).
+  `payback_anos` y `roi`; no se ha calculado la mediana de todas las provincias). Con la luz tan cara como en los 12
+  meses peores (2021-2022), el VAN es negativo en todas las provincias (sección 5).
 - **P8. ¿Qué zonas presentan menor riesgo regulatorio o ambiental?** 🟡. Filtros de Natura 2000, inundación y
   sísmico, pero la zona inundable y la Red Natura no tienen dato provincial completo: las fichas muestran
-  «pendiente de verificar» en 49 provincias. El modelo sísmico no cumple (acierto 73,1 % en test) y no se usa.
+  «pendiente de verificar» en 49 provincias. El riesgo sísmico sale de la norma oficial
+  (NCSE-02).
 
 ## 9. Limitaciones
 
-1. **El precio de la luz es el dato más frágil.** Acierto de 57,1 % a 1 año. Por eso el mapa usa la media real de 12
-   meses y no la previsión, y la sensibilidad se enseña explícitamente (sección 5).
+1. **El precio de la luz es el dato más frágil.** No se puede prever a 1 año con un acierto útil (50,4 % en
+   validación), así que el mapa usa la media real de 12 meses y enseña el VAN con precios que ya han ocurrido (sección 5).
 2. **El simulador solo distingue provincias por el clima.** El VAN varía poco entre provincias (2,8-8,4 M€) y
    depende sobre todo de la temperatura. Esto es una limitación del modelo económico, no una conclusión de mercado.
 3. **Contraste negativo para los tipos grandes.** Hiperescala y Campus de IA no reproducen los CPD existentes.
-4. **Supuestos a calibrar (R-16).** Precios, PUE, realizaciones de la red otorgada y factor de utilización están en
+4. **Supuestos a calibrar (R-16).** Precio del alquiler, PUE, realizaciones de la red otorgada y factor de utilización están en
    `config/settings.yaml`. Los valores de realización son recomendación (no viene de clase).
 5. **Cobertura de filtros del 33-50 %.** Faltan datos provinciales de zona inundable, Red Natura 2000 y distancia a
    subestación. Las provincias quedan como «pendiente de verificar».
 6. **Muestra pequeña.** n = 52 provincias; las correlaciones tienen mucha incertidumbre.
-7. **Test de 1 año.** Un solo año de test por serie; el error de test es orientativo.
-8. **Datos de la fuente.** REData no ha publicado bien julio y agosto de 2026 (demanda peninsular termina en junio de
+7. **Examen municipal corto.** Con 33 CPD nuevos en España, uno más o menos mueve el resultado 3 puntos. PeeringDB recoge
+   sobre todo interconexión y colocation, y su fecha es la del registro, no la de apertura.
+8. **Test de 1 año.** Un solo año de test por serie; el error de test es orientativo.
+9. **Datos de la fuente.** REData no ha publicado bien julio y agosto de 2026 (demanda peninsular termina en junio de
    2026; `previsiones_1_anio.md`, «Limitaciones»). Las celdas atípicas se registran en
    `data/curated/calidad_demanda_ccaa.csv`.
-9. **Documentación a corregir.** Incoherencia entre `fichas_modelos.usos.escenario` y el campo `importancia`
-   (sección 6).
+10. **Sin previsiones a más de 1 año.** Ningún modelo a 10 años superó a «sin cambio». La demanda a 10 años se responde con
+   escenarios, y la sostenibilidad a medio plazo (A3) queda sin modelo propio.
 
 ## 10. Reproducción
 
@@ -280,11 +346,12 @@ Estado según `docs/metodologia/06_Checklist_entrega.md`, sección C. Este infor
 ## 11. Figuras
 
 - Control de acierto: ![Control de acierto](../figuras/previsiones/08_control_acierto.png)
-- Precio de la luz a 1 año: ![Precio de la luz](../figuras/previsiones/01_precio_luz_1_anio.png)
 - Demanda por comunidad a 1 año: ![Demanda por comunidad](../figuras/previsiones/02_demanda_ccaa_1_anio.png)
-- Demanda nacional a 10 años: ![Demanda a 10 años](../figuras/previsiones/07_demanda_nacional_10_anios.png)
 - Escenarios de demanda (P5): ![Escenarios](../figuras/previsiones/19_escenarios_demanda.png)
 - Impacto socioeconómico: ![Impacto socioeconómico](../figuras/previsiones/18_impacto_socioeconomico.png)
-- Probabilidad de CPD por provincia: ![Prob CPD](../figuras/modelos/prob_cpd_provincias.png)
+- Examen del modelo municipal: ![Examen](../figuras/modelos/cpd_municipal_examen.png)
+- Curva ROC del modelo municipal: ![ROC](../figuras/modelos/cpd_municipal_roc.png)
+- Precio de la luz, de mañana a un año: ![Precio de la luz](../figuras/modelos/precio_luz_plazos.png)
+- Examen de las zonas con terremotos: ![Terremotos](../figuras/modelos/sismico_examen.png)
 - Correlaciones de Spearman: ![Spearman](../figuras/eda/08_correlacion_spearman.png)
 - Mapa web y capturas: ver `informe_visualizacion.md` (`../figuras/mapa/`).

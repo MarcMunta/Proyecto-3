@@ -50,7 +50,7 @@ MAX_CAMPOS_JSON = 400
 NO_SON_BRONZE = (".gitkeep",)
 
 # Linaje de cada modelo, sacado del código que lo entrena (src/cpd/modelos/__main__.py, src/cpd/features y
-# src/cpd/fuentes; revisado el 11/12/2026):
+# src/cpd/fuentes; revisado el 13/12/2026):
 #   silver           tablas Silver que lee directamente (data/curated/tablas, data/clean y el registro de calidad)
 #   panel            tablas Silver de las que salen las columnas del panel provincia-mes que usa
 #   gold_entrada     tablas Gold que lee (el panel provincia-mes)
@@ -61,20 +61,14 @@ MODELOS: dict[str, dict[str, tuple[str, ...]]] = {
         "silver": ("provincias", "calidad_demanda_ccaa"),
         "panel": ("ccaa_demanda",),
         "gold_entrada": ("panel_provincia_mes",),
-        "gold": ("metricas_demanda.csv", "seleccion_demanda.csv", "predicciones_demanda.csv", "backtesting_demanda.csv",
-                 "prevision_demanda_ccaa.csv", "resumen_demanda_ccaa.csv", "serie_demanda_preparada.csv",
-                 "anual_metricas_demanda.csv", "anual_por_horizonte_demanda.csv", "anual_prevision_demanda.csv",
+        "gold": ("anual_metricas_demanda.csv", "anual_por_horizonte_demanda.csv", "anual_prevision_demanda.csv",
                  "estacionariedad_demanda.csv", "atipicos_demanda.csv"),
     },
     "generacion_renovable": {
         "silver": ("ccaa_generacion", "ccaa_generacion_tecnologia", "reservas_ambito_mensual"),
-        "modelos_entrada": ("demanda", "renovables_pct"),
+        "modelos_entrada": ("demanda",),
         "gold": ("anual_metricas_generacion_renovable.csv", "anual_por_horizonte_generacion_renovable.csv",
                  "anual_prevision_generacion_renovable.csv", "cobertura_renovable_ccaa.csv"),
-    },
-    "renovables_pct": {
-        "silver": ("ccaa_generacion", "reservas_ambito_mensual", "provincias"),
-        "gold": ("anual_metricas_renovables.csv", "anual_por_horizonte_renovables.csv", "anual_prevision_renovables.csv"),
     },
     "temperatura": {
         "silver": ("clima_diario", "provincias"),
@@ -86,55 +80,41 @@ MODELOS: dict[str, dict[str, tuple[str, ...]]] = {
         "gold": ("anual_metricas_reservas.csv", "anual_por_horizonte_reservas.csv", "anual_prevision_reservas.csv"),
     },
     "operacion": {
-        "silver": ("provincias",),
-        "modelos_entrada": ("temperatura", "renovables_pct", "reservas"),
+        "silver": ("provincias", "ccaa_generacion"),
+        "modelos_entrada": ("temperatura", "reservas"),
         "gold": ("operacion_backtesting.csv", "operacion_cpd_provincia.csv"),
     },
+    "cpd_municipal": {
+        "silver": ("municipios_europa", "cpd_europa"),
+        "gold": ("cpd_municipal.json", "cpd_municipal_espana.csv", "metricas_cpd_municipal.csv",
+                 "examen_cpd_municipal.csv", "examen_cpd_municipal_espana.csv", "confusion_cpd_municipal.csv"),
+    },
+    "precio_luz": {
+        "silver": ("precios_diarios", "gas_diario", "clima_diario", "ccaa_generacion_tecnologia", "generacion_nacional_detalle", "poblacion", "provincias"),
+        "gold": ("precio_luz.json", "metricas_precio_luz.csv", "previsiones_precio_luz.csv", "ahorro_precio_luz.csv"),
+    },
+    "sismico": {
+        "silver": ("terremotos", "peligrosidad_sismica", "provincias"),
+        "gold": ("sismico.json", "metricas_sismico.csv", "sismico_celdas.csv", "sismico_provincia.csv"),
+    },
+    # Cálculos con datos reales: no prevén nada, pero también dejan ficheros en Gold.
+    "precio_real": {
+        "silver": ("precios_diarios",),
+        "gold": ("previsiones_1_anio.json",),
+    },
     "impacto_local": {
-        "silver": ("poblacion", "capacidad_ccaa", "agua_ccaa", "provincias"),
-        "modelos_entrada": ("temperatura", "demanda", "operacion"),
+        "silver": ("poblacion", "capacidad_ccaa", "agua_ccaa", "provincias", "ccaa_demanda"),
+        "modelos_entrada": ("operacion",),
         "gold": ("impacto_local_provincia.csv",),
     },
     "empresas": {
         "silver": ("sociedades_provincia", "poblacion"),
-        "gold": ("anual_metricas_empresas.csv", "anual_prevision_empresas.csv", "atraccion_empresarial_provincia.csv"),
+        "gold": ("atraccion_empresarial_provincia.csv",),
     },
-    "precio": {
-        "silver": ("precios_diarios", "reservas_ambito_mensual", "co2", "gas_diario", "gas_futuros",
-                   "generacion_nacional_detalle", "ccaa_generacion", "ree_demanda_mensual"),
-        "gold": ("metricas_precio.csv", "seleccion_precio.csv", "predicciones_precio.csv", "media_anual_precio.csv",
-                 "prevision_precio_luz.csv", "resumen_precio_luz.json", "anual_metricas_precio.csv",
-                 "anual_por_horizonte_precio.csv", "anual_prevision_precio.csv"),
-    },
-    "entradas_precio": {
-        "silver": ("gas_diario", "gas_futuros", "generacion_nacional_detalle", "ccaa_generacion",
-                   "reservas_ambito_mensual"),
-        "gold": ("anual_metricas_gas.csv", "anual_prevision_gas.csv", "anual_metricas_eolica.csv",
-                 "anual_prevision_eolica.csv", "anual_metricas_solar.csv", "anual_prevision_solar.csv",
-                 "anual_metricas_hidraulica.csv", "anual_prevision_hidraulica.csv"),
-    },
-    "demanda_10": {
+    "escenarios": {
         "silver": ("ree_demanda_mensual", "capacidad_ccaa"),
         "modelos_entrada": ("demanda",),
-        "gold": ("backtesting_10_anios.csv", "prevision_10_anios.csv", "prevision_10_anios.json",
-                 "escenarios_demanda.json", "escenarios_demanda_10_anios.csv", "escenarios_demanda_ccaa.csv"),
-    },
-    "medio_plazo": {
-        "silver": ("provincias", "clima_mensual_largo", "reservas_ambito_mensual"),
-        "gold": ("medio_plazo_metricas_temperatura.csv", "medio_plazo_metricas_reservas.csv",
-                 "medio_plazo_diagnosticos_temperatura.csv", "medio_plazo_diagnosticos_reservas.csv",
-                 "medio_plazo_prevision_temperatura.csv", "medio_plazo_prevision_reservas.csv",
-                 "medio_plazo_operacion_cpd.csv", "prevision_medio_plazo.json"),
-    },
-    "prob_cpd": {
-        "panel": ("provincias", "conectividad", "poblacion", "renta", "paro", "clima_diario", "free_cooling", "sismos",
-                  "estres_hidrico_wri", "subestaciones", "natura", "capacidad_ccaa"),
-        "gold_entrada": ("panel_provincia_mes",),
-        "gold": ("prob_cpd_provincia.csv", "metricas_prob_cpd.csv", "sesgos_prob_cpd.csv"),
-    },
-    "sismico": {
-        "silver": ("sismos", "peligrosidad_sismica"),
-        "gold": ("metricas_sismico.csv", "prevision_sismico.csv"),
+        "gold": ("escenarios_demanda.json", "escenarios_demanda_10_anios.csv", "escenarios_demanda_ccaa.csv"),
     },
     "socioeconomico": {
         "silver": ("tio_ramas", "tio_leontief_interior", "paro", "pib_provincia"),
@@ -148,7 +128,13 @@ MODELOS: dict[str, dict[str, tuple[str, ...]]] = {
                  "fichas_modelos.json", "diccionario_features.csv"),
     },
 }
-NOMBRES_EXTRA = {"socioeconomico": "Impacto socioeconómico (tablas input-output)",
+NOMBRES_EXTRA = {"precio_real": "Precio real de la luz (cálculo)",
+                 "impacto_local": "Impacto del CPD en su comunidad (cálculo)",
+                 "empresas": "Sociedades creadas por provincia (dato real)",
+                 "escenarios": "Escenarios de demanda con la red otorgada (cálculo)",
+                 "precio_luz": "Precio de la luz, de mañana a 1 año",
+                 "sismico": "Zonas con terremotos en los próximos 12 meses",
+                 "socioeconomico": "Impacto socioeconómico (tablas input-output)",
                  "comun": "Salidas comunes a todos los modelos"}
 
 # Tabla Silver → carpetas o ficheros de data/raw de los que sale (sacado de src/cpd/fuentes). Sin entrada: tablas
@@ -167,6 +153,8 @@ BRONZE_DE_SILVER: dict[str, tuple[str, ...]] = {
     "co2": ("data/raw/api/ree/co2",),
     "precios_diarios": ("data/raw/api/ree/precios",),
     "conectividad": ("data/raw/api/peeringdb", "data/raw/api/provincias"),
+    "cpd_europa": ("data/raw/api/peeringdb/fac_Europa.json", "data/raw/municipios/gisco_lau_2024_4326.shp.zip"),
+    "municipios_europa": ("data/raw/municipios/gisco_lau_2024_4326.shp.zip", "data/raw/api/ine/padron_municipios_29005.csv"),
     "estres_hidrico_wri": ("data/raw/agua/wri_aqueduct40_rankings_pais_provincia.zip",),
     "gas_diario": ("data/raw/api/mibgas",),
     "gas_futuros": ("data/raw/api/mibgas",),
@@ -185,6 +173,7 @@ BRONZE_DE_SILVER: dict[str, tuple[str, ...]] = {
                                 "data/raw/api/miteco/embalses_ambito_semanal.csv",
                                 "data/raw/api/miteco/embalses_ambito_mensual.csv"),
     "sismos": ("data/raw/api/emsc_v2", "data/raw/api/provincias"),
+    "terremotos": ("data/raw/api/emsc_v2",),
     "sociedades_provincia": ("data/raw/api/ine/tabla_6295.json",),
     "subestaciones": ("data/raw/api/overpass", "data/raw/api/provincias"),
     "suelo_provincia": ("data/raw/api/suelo",),

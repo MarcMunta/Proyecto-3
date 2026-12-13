@@ -19,7 +19,7 @@ const CORTO: Record<string, string> = {
   get mano_obra() { return t("Obreros que faltan", "Missing workers"); },
   get suelo() { return t("Precio del suelo", "Land price"); },
   get temperatura() { return t("Temperatura", "Temperature"); },
-  get medio_plazo() { return t("Clima previsto (PUE)", "Forecast climate (PUE)"); },
+  get clima() { return t("Clima (PUE)", "Climate (PUE)"); },
 };
 const EN_FASE: Record<string, string> = {
   get obra() { return t("la obra", "the build"); },

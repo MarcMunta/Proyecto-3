@@ -88,9 +88,7 @@ const EXACTOS: Record<string, string> = {
   // Nombres de los modelos (previsiones.json, fichas_modelos.nombres)
   "Último valor (naive)": "Last value (naive)",
   "Mismo mes del año anterior (estacional)": "Same month of the previous year (seasonal)",
-  "Media de los últimos 12 meses (la del simulador)": "Mean of the last 12 months (the one the simulator uses)",
   "ETS (Holt-Winters amortiguado)": "ETS (damped Holt-Winters)",
-  "Ridge con gas (ML)": "Ridge with gas (ML)",
   "Mismo mes del año anterior × tendencia": "Same month of the previous year × trend",
   "Combinación de los 3 mejores": "Combination of the 3 best",
   "Climatología (media del mes en los años anteriores)": "Climatology (mean of the month in previous years)",
@@ -101,32 +99,11 @@ const EXACTOS: Record<string, string> = {
   "ETS de 5 años con tendencia amortiguada": "5-year ETS with damped trend",
   "ETS de 5 años sin tendencia": "5-year ETS without trend",
   "ETS de 5 años sobre el logaritmo": "5-year ETS on the logarithm",
-  "Persistencia (como el año anterior)": "Persistence (same as the previous year)",
-  "Ridge sobre anomalías con la reserva de los embalses (ML)": "Ridge on anomalies with reservoir storage (ML)",
   "Suma de tecnologías (ETS de solar, eólica, hidráulica y resto)": "Sum of technologies (ETS for solar, wind, hydro and the rest)",
   "Suma de tecnologías con la hidráulica desde los embalses": "Sum of technologies with hydro from the reservoirs",
-  "Precio estructural con el gas y el tiempo previstos": "Structural price with forecast gas and weather",
-  "Precio estructural con el gas, el tiempo y la demanda previstos": "Structural price with forecast gas, weather and demand",
-  "Futuros del gas (MIBGAS)": "Gas futures (MIBGAS)",
-  "Sin cambio (último año)": "No change (last year)",
-  "Media de 3 años": "3-year mean",
-  "Deriva (cambio medio anual)": "Drift (mean yearly change)",
-  "Tendencia lineal": "Linear trend",
-  "Holt con tendencia amortiguada": "Holt with damped trend",
-  "Media de 10 años": "10-year mean",
-  "Media larga (30 años)": "Long mean (30 years)",
-  "Tendencia lineal de 30 años": "30-year linear trend",
-  "Media de 10 años + tendencia de 30": "10-year mean + 30-year trend",
   "Ridge (ML)": "Ridge (ML)",
   "Gradient boosting (ML)": "Gradient boosting (ML)",
-  "Clase mayoritaria (baseline)": "Majority class (baseline)",
-  "Logística solo con población (baseline)": "Logistic with population only (baseline)",
-  "Logística con todas las features (ML)": "Logistic with all features (ML)",
   "Random forest (ML)": "Random forest (ML)",
-  "Logística con winsorizing (percentiles 1-99, ML)": "Logistic with winsorizing (percentiles 1-99, ML)",
-  "Logística con población y población² (polinómica)": "Logistic with population and population² (polynomial)",
-  "Logística con población y frequency encoding de la comunidad": "Logistic with population and frequency encoding of the region",
-  "Logística con población y target encoding de la comunidad": "Logistic with population and target encoding of the region",
 };
 
 /** Nombre de una columna del panel que aparece en un aviso de cobertura. */
@@ -159,8 +136,6 @@ const REGLAS: [RegExp, (m: RegExpMatchArray) => string][] = [
   // Errores de las APIs en directo
   [/^REData respondió (\d+)$/, (m) => `REData responded ${m[1]}`],
   [/^Open-Meteo respondió (\d+)$/, (m) => `Open-Meteo responded ${m[1]}`],
-  // Nombres de modelos con sufijo: «… , por día hábil»
-  [/^(.+), por día hábil$/, (m) => `${interno(m[1]!)}, per working day`],
 ];
 
 /** Textos de los datos (en español) que se muestran en la zona «datos», con su traducción al inglés. */

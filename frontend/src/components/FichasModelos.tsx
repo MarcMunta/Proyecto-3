@@ -2,19 +2,22 @@ import { useState } from "react";
 import type { ClaseRentabilidad, ImportanciaModelo, Prediccion, ProvinciaPrediccion, TipoCpd } from "../data/prediccion";
 import type { CandidatoFicha, EvaluacionModelo, FichaModelo, Previsiones, UsoModelo } from "../data/previsiones";
 import { ACIERTO_MINIMO } from "../data/previsiones";
+import type { ExamenMunicipal } from "../data/examen";
+import { contarAciertos } from "../data/examen";
 import { num } from "../format";
 import { idiomaActivo, t, td } from "../i18n";
 import { NOMBRE_CLASE } from "../model/colores";
 import { IconoClase } from "./IconoClase";
 import { anioDe, LineaDatos } from "./Calculos";
-import { CandidatosGrafico, SalidaProvincias, seriesModelo } from "./GraficosModelo";
+import { ExamenBarras } from "./ExamenReal";
+import { CandidatosError, CandidatosGrafico, SalidaProvincias, serieModelo } from "./GraficosModelo";
 import { ContrasteTarjeta, RegresionVanGrafico } from "./EstadisticaModelo";
 import { conGlosario, nombreModelo } from "./Glosario";
 import { etiquetaCpd, legible, METODOS, NotasEvaluacion, porcentaje } from "./EvaluacionesModelos";
 import { Barra } from "./Piezas";
 
 const PROVINCIAS = 52;
-const ORDEN_USO: Record<UsoModelo, number> = { decision: 0, escenario: 1, entrada: 2, contexto: 3, no_usado: 4 };
+const ORDEN_USO: Record<UsoModelo, number> = { decision: 0, operar: 1, contexto: 2, comparar: 3 };
 
 /** El peor de los aciertos publicados de una fila (validación o prueba); null si no tiene ninguno. */
 export function peorAcierto(fila: EvaluacionModelo): number | null {
@@ -29,20 +32,14 @@ export function tipoActivo(prediccion: Prediccion | undefined): TipoCpd | undefi
 }
 
 /** Primera letra en minúscula, sin tocar siglas del resto («Operación del CPD» → «operación del CPD»). */
-const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** Inicial en minúscula para seguir una frase; las siglas («CPD nuevos…») se quedan como están. */
+const minuscula = (s: string) => (/^\p{Lu}{2}/u.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
 /** Fuente sin el detalle entre paréntesis: «Red Eléctrica (REData)» → «Red Eléctrica». */
 export const fuenteCorta = (fuente: string) => fuente.replace(/\s*\(.*\)\s*$/, "");
 
 function nombreCandidato(modelo: string, nombres: Record<string, string>): string {
   return td(nombreModelo(modelo, nombres));
-}
-
-function describir(modelo: string): string | undefined {
-  if (METODOS[modelo]) return METODOS[modelo];
-  const base = modelo.replace(/_dias_habiles$/, "");
-  return base !== modelo && METODOS[base]
-    ? `${METODOS[base]} ${t("Calculado por día hábil y escalado a los días hábiles del mes.", "Calculated per working day and scaled to the working days of the month.")}` : undefined;
 }
 
 /** Fuentes distintas con las que se entrenan los modelos (por su nombre corto). */
@@ -79,7 +76,7 @@ export function ImportanciaModelos({ tipo, fichas }: { tipo: TipoCpd | undefined
   const decision = filas.filter((f) => f.uso === "decision");
   const escenario = filas.filter((f) => f.uso === "escenario");
   const conCambios = filas.filter((f) => f.cambios.length > 0);
-  const contexto = fichas.filter((f) => f.uso !== "decision" && f.uso !== "escenario");
+  const contexto = fichas.filter((f) => f.uso !== "decision");
   const grupo = (lista: ImportanciaModelo[]) => (
     <div className="barras">
       {lista.map((f) => (
@@ -97,7 +94,7 @@ export function ImportanciaModelos({ tipo, fichas }: { tipo: TipoCpd | undefined
       {decision.length > 0 && <><h4 className="datos-h4">{t("Entran en la clase publicada", "Included in the published class")}</h4>{grupo(decision)}</>}
       {escenario.length > 0 && (
         <>
-          <h4 className="datos-h4">{t("Si el VAN usara el precio previsto", "If the NPV used the forecast price")} <span className="h-nota">{t(`no se usa: acierta menos del ${ACIERTO_MINIMO} %`, `not used: accuracy is below ${ACIERTO_MINIMO}%`)}</span></h4>
+          <h4 className="datos-h4">{t("Si la luz volviera a costar lo que ya ha costado", "If electricity went back to prices it has already had")} <span className="h-nota">{t("precios reales, no previsiones", "actual prices, not forecasts")}</span></h4>
           {grupo(escenario)}
         </>
       )}
@@ -125,21 +122,25 @@ export function ImportanciaModelos({ tipo, fichas }: { tipo: TipoCpd | undefined
         </details>
       )}
       {contexto.length > 0 && (
-        <p className="dato-linea">{t("No cambian la clase (contexto o entrada de otro modelo):", "They do not change the class (context or input to another model):")} {contexto.map((f) => minuscula(td(f.nombre))).join("; ")}.</p>
+        <p className="dato-linea">{t("No cambian la clase:", "They do not change the class:")} {contexto.map((f) => minuscula(td(f.nombre))).join("; ")}.</p>
       )}
     </section>
   );
 }
 
-function TablaCandidatos({ candidatos, nombres }: { candidatos: CandidatoFicha[]; nombres: Record<string, string> }) {
-  const clasificador = candidatos.some((c) => c.logLoss != null);
+function TablaCandidatos({ candidatos, nombres, zonas }: {
+  candidatos: CandidatoFicha[]; nombres: Record<string, string>;
+  /** El modelo da la probabilidad de cada zona (sísmico), no un número de CPD por municipio. */
+  zonas: boolean;
+}) {
+  const conteo = candidatos.some((c) => c.devianza != null);
   return (
     <table className="datos-tabla ficha-candidatos">
       <thead>
         <tr>
           <th scope="col">{t("Candidato", "Candidate")}</th>
-          {clasificador
-            ? <><th scope="col">Log-loss</th><th scope="col">ROC-AUC</th><th scope="col">{t("Acierto (0,5)", "Accuracy (0.5)")}</th></>
+          {conteo
+            ? <><th scope="col">{zonas ? t("Log-loss × 1.000", "Log loss × 1,000") : t("Devianza × 1.000", "Deviance × 1,000")}</th><th scope="col">ROC-AUC</th><th scope="col">{zonas ? t("Entre las 100 primeras", "In the top 100") : t("Captura en el 1 %", "Capture in the top 1%")}</th></>
             : <><th scope="col">{t("Validación", "Validation")}</th><th scope="col">{t("Prueba", "Test")}</th></>}
         </tr>
       </thead>
@@ -150,8 +151,8 @@ function TablaCandidatos({ candidatos, nombres }: { candidatos: CandidatoFicha[]
               {conGlosario(nombreCandidato(c.modelo, nombres))}
               {c.elegido ? <small>{t("elegido", "chosen")}</small> : c.enCombinacion ? <small>{t("en la combinación", "in the blend")}</small> : null}
             </th>
-            {clasificador
-              ? <><td>{c.logLoss == null ? "—" : num(c.logLoss, 3)}</td><td>{c.rocAuc == null ? "—" : num(c.rocAuc, 3)}</td><td>{porcentaje(c.validacion)}</td></>
+            {conteo
+              ? <><td>{c.devianza == null ? "—" : num(c.devianza, zonas ? 1 : 2)}</td><td>{c.rocAuc == null ? "—" : num(c.rocAuc, 3)}</td><td>{porcentaje(c.captura)}</td></>
               : <><td>{porcentaje(c.validacion)}</td><td>{porcentaje(c.prueba)}</td></>}
           </tr>
         ))}
@@ -161,8 +162,9 @@ function TablaCandidatos({ candidatos, nombres }: { candidatos: CandidatoFicha[]
 }
 
 /** Qué se ha hecho con el modelo, como una cadena: datos → candidatos → elegido → acierto → uso en el mapa. */
-function ProcesoModelo({ ficha, filas, ablacion, nombres, tipo }: {
+function ProcesoModelo({ ficha, filas, ablacion, nombres, tipo, examen }: {
   ficha: FichaModelo; filas: EvaluacionModelo[]; ablacion: ImportanciaModelo[]; nombres: Record<string, string>; tipo: TipoCpd | undefined;
+  examen: ExamenMunicipal | null;
 }) {
   const fuentes = new Set(ficha.datos.map((d) => fuenteCorta(d.fuente))).size;
   const anios = ficha.datos.flatMap((d) => [anioDe(d.desde), anioDe(d.hasta)]).filter((v): v is number => v != null);
@@ -170,6 +172,9 @@ function ProcesoModelo({ ficha, filas, ablacion, nombres, tipo }: {
   const elegidos = ficha.grupos.filter((g) => g.elegido).map((g) => (g.etiqueta ? `${td(g.etiqueta)}: ` : "") + nombreCandidato(g.elegido!, nombres));
   const peores = filas.map(peorAcierto).filter((v): v is number => v != null);
   const acierto = peores.length ? Math.min(...peores) : null;
+  const aciertos = examen ? contarAciertos(examen) : null;
+  // Sin un % de acierto que tenga sentido (casi todas las zonas están siempre tranquilas): lo que mejora a su referencia.
+  const mejora = ficha.id === "sismico" ? ficha.grupos[0]?.contraste?.mejoraPct ?? null : null;
   const cambia = ablacion.length ? Math.max(...ablacion.map((f) => f.cambian_clase)) : null;
   return (
     <ol className="ficha-proceso" aria-label={t("Qué se ha hecho con este modelo", "What has been done with this model")}>
@@ -188,16 +193,23 @@ function ProcesoModelo({ ficha, filas, ablacion, nombres, tipo }: {
         <strong className="ficha-proceso-texto">{elegidos.length ? conGlosario(elegidos.join(" · ")) : t("Fórmula directa", "Direct formula")}</strong>
         <small>{candidatos ? t("el mejor en validación", "the best in validation") : t("detalle en «Cómo funciona»", "details in “How it works”")}</small>
       </li>
-      <li className={acierto == null ? undefined : acierto >= ACIERTO_MINIMO ? "cumple" : "no-cumple"}>
-        <span>{t("Acierto", "Accuracy")}</span>
-        <strong>{porcentaje(acierto)}</strong>
-        <small>{acierto == null ? t("sin prueba separada", "no separate test")
+      {mejora != null ? (
+        <li>
+          <span>{t("Examen", "Exam")}</span>
+          <strong>{t(`${num(mejora, 1)} % menos error`, `${num(mejora, 1)}% less error`)}</strong>
+          <small>{t("que la mejor regla sencilla", "than the best simple rule")}</small>
+        </li>
+      ) : <li className={acierto == null ? undefined : acierto >= ACIERTO_MINIMO ? "cumple" : "no-cumple"}>
+        <span>{aciertos ? t("Examen real", "Real exam") : t("Acierto", "Accuracy")}</span>
+        <strong>{aciertos ? t(`${num(aciertos.dentro)} de ${num(aciertos.total)} CPD`, `${num(aciertos.dentro)} of ${num(aciertos.total)}`) : porcentaje(acierto)}</strong>
+        <small>{examen ? t(`en sus ${num(examen.tope)} primeros municipios`, `in its top ${num(examen.tope)} municipalities`) : acierto == null ? t("sin prueba separada", "no separate test")
           : acierto >= ACIERTO_MINIMO ? t(`cumple el ${ACIERTO_MINIMO} %`, `meets the ${ACIERTO_MINIMO}%`)
-            : t(`no llega al ${ACIERTO_MINIMO} %: orienta`, `below ${ACIERTO_MINIMO}%: indicative`)}</small>
-      </li>
+            : ficha.uso === "comparar" ? t(`no llega al ${ACIERTO_MINIMO} %: no se usa`, `below ${ACIERTO_MINIMO}%: not used`)
+              : t(`no llega al ${ACIERTO_MINIMO} %: orienta`, `below ${ACIERTO_MINIMO}%: indicative`)}</small>
+      </li>}
       <li>
         <span>{t("Uso", "Use")}</span>
-        <strong>{td(ficha.usoEtiqueta)}</strong>
+        <strong>{td(ficha.usoEtiqueta).replace(/ \(.*\)$/, "")}</strong>
         <small>{cambia != null ? t(`cambia la clase de ${num(cambia)} de ${PROVINCIAS} (${tipo?.nombre ?? "CPD"})`, `changes the class of ${num(cambia)} of ${PROVINCIAS} (${tipo?.nombre ? td(tipo.nombre) : "data centre"})`)
           : t("no cambia la clase", "does not change the class")}</small>
       </li>
@@ -211,14 +223,15 @@ function FichaTecnica({ ficha, filas, tipo, previsiones, prediccion, provincia }
 }) {
   const nombres = previsiones.nombresModelo;
   const ablacion = (tipo?.importancia ?? []).filter((f) => ficha.importancia.includes(f.id));
-  const series = seriesModelo({ ficha, previsiones, d: provincia });
+  const serie = serieModelo({ ficha, previsiones, d: provincia });
   const tipoActivo = prediccion?.tipos?.find((t) => t.id === prediccion.tipoActivo);
   const regresion = prediccion && tipoActivo?.regresion_van?.[ficha.id]
     ? <RegresionVanGrafico ficha={ficha} prediccion={prediccion} d={provincia} />
     : null;
   // Sin serie ni regresión, al menos la fila de puntos con lo que sale en cada provincia.
-  const salida = !series.length && !regresion && prediccion ? SalidaProvincias({ ficha, previsiones, prediccion, d: provincia }) : null;
+  const salida = !serie && !regresion && prediccion ? SalidaProvincias({ ficha, prediccion, d: provincia }) : null;
   const grupos = ficha.grupos.filter((g) => g.candidatos.length > 0);
+  const examen = ficha.id === "cpd_municipal" ? previsiones.examenMunicipal : null;
   // Las versiones publicadas antes del 01/12/2026 no traen contrastes: entonces no se dice nada (no es «sin orígenes»).
   const versionConContrastes = previsiones.fichas.some((f) => f.contraste || f.grupos.some((g) => g.contraste));
   const contrastes = !versionConContrastes ? [] : ficha.grupos.length
@@ -227,12 +240,14 @@ function FichaTecnica({ ficha, filas, tipo, previsiones, prediccion, provincia }
   return (
     <div className="modelo-detalle ficha-modelo">
       <p className="ficha-pregunta">{conGlosario(legible(ficha.pregunta))}</p>
-      <ProcesoModelo ficha={ficha} filas={filas} ablacion={ablacion} nombres={nombres} tipo={tipo} />
+      <ProcesoModelo ficha={ficha} filas={filas} ablacion={ablacion} nombres={nombres} tipo={tipo} examen={examen} />
 
-      {(series.length > 0 || salida || grupos.length > 0) && (
+      {(serie || salida || grupos.length > 0) && (
         <div className="ficha-graficos">
-          {series}
+          {serie}
           {salida}
+          {examen && <ExamenBarras examen={examen} nombres={nombres} />}
+          {ficha.id === "sismico" && grupos.map((g) => <CandidatosError key={g.etiqueta ?? "unico"} candidatos={g.candidatos} nombres={nombres} />)}
           {grupos.map((g) => <CandidatosGrafico key={g.etiqueta ?? "unico"} candidatos={g.candidatos} nombres={nombres} etiqueta={g.etiqueta} />)}
         </div>
       )}
@@ -241,7 +256,7 @@ function FichaTecnica({ ficha, filas, tipo, previsiones, prediccion, provincia }
         <>
           <h4 className="datos-h4">{conGlosario(t("¿Es significativo y cuánto mueve la rentabilidad?", "Is it significant, and how much does it move profitability?"))}</h4>
           <div className="ficha-estadistica">
-            {contrastes.map((c) => <ContrasteTarjeta key={c.etiqueta ?? "unico"} contraste={c.contraste} etiqueta={c.etiqueta} nombres={nombres} elegido={c.elegido} />)}
+            {contrastes.map((c) => <ContrasteTarjeta key={c.etiqueta ?? "unico"} contraste={c.contraste} etiqueta={c.etiqueta} nombres={nombres} elegido={c.elegido} soloComparar={ficha.uso === "comparar"} />)}
             {regresion}
           </div>
         </>
@@ -292,9 +307,9 @@ function FichaTecnica({ ficha, filas, tipo, previsiones, prediccion, provincia }
           </p>
           {g.elegido === "combinacion" && g.miembros.length > 0 ? (
             <ul className="modelo-metodos">
-              {g.miembros.map((m) => <li key={m}><strong>{conGlosario(nombreCandidato(m, nombres))}</strong>{describir(m) && <> · {conGlosario(describir(m))}</>}</li>)}
+              {g.miembros.map((m) => <li key={m}><strong>{conGlosario(nombreCandidato(m, nombres))}</strong>{METODOS[m] && <> · {conGlosario(METODOS[m])}</>}</li>)}
             </ul>
-          ) : describir(g.elegido) && <p>{conGlosario(describir(g.elegido))}</p>}
+          ) : METODOS[g.elegido] && <p>{conGlosario(METODOS[g.elegido])}</p>}
         </div>
       ))}
 
@@ -306,7 +321,7 @@ function FichaTecnica({ ficha, filas, tipo, previsiones, prediccion, provincia }
       {filas.map((f) => (
         <div key={f.modelo} className="ficha-evaluacion">
           <p><strong>{legible(f.modelo)}</strong> · {td(f.estado)}</p>
-          <NotasEvaluacion fila={f} previsiones={previsiones} prediccion={prediccion} conFormula={false} />
+          <NotasEvaluacion fila={f} previsiones={previsiones} conFormula={false} />
         </div>
       ))}
 
@@ -314,7 +329,7 @@ function FichaTecnica({ ficha, filas, tipo, previsiones, prediccion, provincia }
       {ficha.grupos.map((g) => g.candidatos.length > 0 && (
         <div key={g.etiqueta ?? "unico"} className="ficha-grupo">
           {g.etiqueta && <p className="ficha-grupo-titulo">{td(g.etiqueta)}</p>}
-          <TablaCandidatos candidatos={g.candidatos} nombres={nombres} />
+          <TablaCandidatos candidatos={g.candidatos} nombres={nombres} zonas={ficha.id === "sismico"} />
         </div>
       ))}
 

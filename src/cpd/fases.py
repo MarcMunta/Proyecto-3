@@ -88,7 +88,6 @@ def flujos_provincia(
     disponibles: float | None,
     ocupacion_final: float,
     vida_util_anos: int,
-    escala_energia: list[float] | None = None,
 ) -> list[float]:
     """Flujo de caja (€) de cada año de la vida del CPD en una provincia, en el orden de `calendario`.
 
@@ -102,12 +101,9 @@ def flujos_provincia(
         disponibles: parados de construcción e industria de la provincia (personas); None = sin dato.
         ocupacion_final: ocupación en régimen (fracción); la del arranque se escala sobre ella.
         vida_util_anos: años de operación.
-        escala_energia: por año de operación, PUE previsto ÷ PUE del simulador (el clima cambia la factura de la luz y
-            la parte que se repercute al cliente); None = el PUE del simulador todos los años.
 
     Returns:
-        Una cifra por año: negativa en la obra, creciente en el arranque y, en la operación, la del simulador corregida
-        por el PUE previsto de cada año.
+        Una cifra por año: negativa en la obra, creciente en el arranque y, en la operación, la del simulador.
     """
     desplazados = obreros_desplazados(obreros_pico, disponibles, fases)
     flujos = [
@@ -118,8 +114,7 @@ def flujos_provincia(
     fijo = finanzas["opex_personal_eur"] + finanzas["opex_mantenimiento_eur"] + finanzas["opex_impuestos_eur"]
     for j in range(vida_util_anos):
         escala = fases.arranque_ocupacion[j] / ocupacion_final if j < len(fases.arranque_ocupacion) else 1.0
-        pue = escala_energia[j] if escala_energia and j < len(escala_energia) else 1.0
-        variable = finanzas["ingresos_alquiler_eur"] + energia_neta * pue - finanzas["opex_agua_eur"]
+        variable = finanzas["ingresos_alquiler_eur"] + energia_neta - finanzas["opex_agua_eur"]
         flujos.append(escala * variable - fijo)
     return flujos
 

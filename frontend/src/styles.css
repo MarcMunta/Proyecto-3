@@ -1956,6 +1956,12 @@ kbd {
 .datos-tabla thead th { color: var(--texto-2); font-weight: 500; }
 .datos-tabla td { font-family: var(--f-num); font-variant-numeric: tabular-nums; color: var(--texto); }
 .datos-tabla td:first-of-type { font-family: var(--f-texto); color: var(--texto-2); }
+/* Modelos quitados: tres columnas de texto, alineadas a la izquierda */
+.tabla-quitados { margin-top: 0.8rem; overflow-x: auto; }
+.tabla-quitados .datos-tabla { min-width: 40rem; }
+.tabla-quitados :is(th, td) { padding: 0.55rem 1rem 0.55rem 0; text-align: left; vertical-align: top; line-height: 1.45; }
+.tabla-quitados td { font-family: var(--f-texto); color: var(--texto-2); }
+.tabla-quitados th[scope="row"] { width: 26%; }
 .datos .modelo-detalle a { color: var(--texto); overflow-wrap: anywhere; }
 @media (max-width: 520px) {
   .datos-kpi strong { font-size: 1.15rem; }
@@ -2051,7 +2057,8 @@ kbd {
 .pagina-titulo .sub { max-width: 68ch; font-size: 1rem; }
 .pagina-cab .tipo-cpd { grid-area: tipo; width: min(30rem, 100%); }
 
-.seccion { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+/* minmax(0, 1fr): una tabla ancha se desplaza dentro de su marco y no ensancha la página en el móvil */
+.seccion { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }
 .seccion > .bloque { gap: 1rem; }
 .seccion-titulo,
 .seccion .bloque > h3 {
@@ -2224,14 +2231,16 @@ kbd {
 .curva-etiqueta { fill: var(--texto); font-family: var(--f-num); font-size: 11.5px; font-weight: 560; }
 .curva-punto circle { fill: var(--texto); stroke: var(--suelo); stroke-width: 2; }
 .curva-equilibrio circle { fill: var(--suelo); stroke: var(--texto); stroke-width: 1.8; }
-.curva-previsto circle,
+.curva-barato circle,
+.curva-caro circle,
 .curva-ultimo circle { fill: var(--serie-prev); }
 .curva-lista { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; font-size: 0.84rem; color: var(--texto-2); }
 .curva-lista li { display: grid; grid-template-columns: 0.7rem minmax(0, 1fr) auto minmax(5.2rem, auto); align-items: center; gap: 0.6rem; }
 .curva-lista strong { text-align: right; white-space: nowrap; font: 560 0.84rem var(--f-num); font-stretch: 82%; color: var(--texto); font-variant-numeric: tabular-nums; }
 .curva-lista i { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--texto); }
 .curva-lista .curva-equilibrio i { border: 1.6px solid var(--texto); background: transparent; }
-.curva-lista .curva-previsto i,
+.curva-lista .curva-barato i,
+.curva-lista .curva-caro i,
 .curva-lista .curva-ultimo i { background: var(--serie-prev); }
 .curva-lista .curva-rango i { border-radius: 2px; background: color-mix(in oklab, var(--serie-prev) 40%, transparent); }
 
@@ -2530,6 +2539,86 @@ kbd {
 .reg-punto:hover { fill: var(--texto); fill-opacity: 1; }
 .reg-punto.es-elegido { fill: var(--serie-real); fill-opacity: 1; stroke: var(--suelo); stroke-width: 2; }
 .reg-linea { stroke: var(--texto); stroke-width: 2; stroke-linecap: round; }
+
+/* Los modelos frente a los CPD reales (ExamenReal.tsx): azul de serie para el modelo, tinta para las referencias */
+.examen { display: grid; gap: 1.1rem; }
+.examen + .examen { margin-top: 1.6rem; padding-top: 1.9rem; border-top: 1px solid var(--linea); }
+.examen-titulo { margin: 0; font-size: 1.02rem; font-weight: 650; color: var(--texto); }
+.examen .aciertos-resumen { max-width: 78ch; line-height: 1.5; }
+.examen .aciertos-resumen strong { white-space: nowrap; }
+.examen .pila-secciones { gap: 1.7rem; }
+.examen-barras .es-modelo .barra-relleno { background: var(--serie-real); }
+.examen-barras .es-modelo .barra-cab { color: var(--texto); font-weight: 650; }
+.examen-lectura { display: grid; gap: 0.6rem; max-width: 68ch; font-size: 0.88rem; line-height: 1.5; color: var(--texto-2); }
+.examen-motivos { display: grid; gap: 0.6rem; margin: 0.6rem 0 0.8rem; padding: 0; list-style: none; font-size: 0.88rem; }
+.examen-motivos li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: baseline; gap: 0.6rem; color: var(--texto-2); }
+.examen-motivos strong { text-align: right; font: 560 1rem var(--f-num); font-stretch: 82%; color: var(--texto); }
+.examen-motivos small { display: block; margin-top: 0.1rem; font-size: 0.78rem; line-height: 1.4; color: var(--texto-3); }
+.examen .barras { margin-top: 0.6rem; }
+.examen-grupo { margin: 0.7rem 0 0.35rem; font-size: 0.82rem; font-weight: 650; color: var(--texto-2); }
+.examen-tabla { margin-top: 0.6rem; }
+.examen-tabla a { color: inherit; text-underline-offset: 0.2em; }
+.pue-antes, .pue-ahora { fill: none; stroke-width: 2; stroke-linecap: round; }
+.pue-antes { stroke: var(--texto-2); stroke-dasharray: 5 5; }
+.pue-ahora { stroke: var(--serie-real); }
+.pue-et { font: 560 12px var(--f-texto); fill: var(--texto-2); }
+.pue-et.es-ahora { fill: var(--texto); }
+
+/* Un modelo bueno y otro flojo: el precio de la luz (PrecioLuz.tsx). Rosa = previsto, azul = real, tinta = la regla */
+.luz-mitad { display: grid; align-content: start; gap: 0.55rem; min-width: 0; }
+.luz-cifra { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; margin: 0; font-size: 0.88rem; color: var(--texto-2); }
+.luz-cifra strong { font: 560 2.6rem/1 var(--f-num); font-stretch: 78%; letter-spacing: -0.01em; color: var(--texto); }
+.luz-mitad.es-flojo .luz-cifra strong { color: var(--texto-3); }
+.luz-veredicto { min-height: 4.4em; margin: 0 0 0.3rem; max-width: 60ch; font-size: 0.88rem; line-height: 1.5; color: var(--texto-2); }
+.luz-veredicto strong { color: var(--texto); }
+.luz-bloque { margin-top: 1.1rem; padding-top: 1.7rem; border-top: 1px solid var(--linea); }
+.luz-linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.luz-linea.es-real { stroke: var(--serie-real); }
+.luz-linea.es-prev { stroke: var(--serie-prev); }
+.luz-linea.es-regla { stroke: var(--texto-3); }
+.luz-punto.es-real { fill: var(--serie-real); }
+.luz-punto.es-prev { fill: var(--serie-prev); }
+.luz-punto.es-regla { fill: var(--texto-3); }
+.luz-ley { display: inline-block; flex: none; width: 0.95rem; height: 2px; border-radius: 2px; }
+.luz-ley.es-real { background: var(--serie-real); }
+.luz-ley.es-prev { background: var(--serie-prev); }
+.luz-ley.es-regla { background: var(--texto-3); }
+.luz-barras { gap: 0.7rem; margin-top: 0.3rem; }
+.luz-barras .es-modelo .barra-relleno { background: var(--serie-prev); }
+.luz-barras .es-modelo .barra-cab { color: var(--texto); font-weight: 650; }
+
+/* Zonas con terremotos (ZonasSismicas.tsx): un solo tono, más claro = más probable */
+:root {
+  --zona-0: #1c2532;
+  --zona-1: #1f3d63;
+  --zona-2: #22599a;
+  --zona-3: #3987e5;
+  --zona-4: #86b6ef;
+  --zona-5: #d5e6fb;
+}
+.zona-0 { fill: var(--zona-0); background: var(--zona-0); }
+.zona-1 { fill: var(--zona-1); background: var(--zona-1); }
+.zona-2 { fill: var(--zona-2); background: var(--zona-2); }
+.zona-3 { fill: var(--zona-3); background: var(--zona-3); }
+.zona-4 { fill: var(--zona-4); background: var(--zona-4); }
+.zona-5 { fill: var(--zona-5); background: var(--zona-5); }
+.zonas { display: grid; gap: 0.8rem; min-width: 0; margin: 0; }
+.conmutador { justify-self: start; }
+.conmutador button { padding: 0 0.95rem; letter-spacing: 0; }
+.zonas-mapa { width: 100%; height: auto; }
+.zonas-borde { fill: none; stroke: var(--suelo); stroke-width: 0.9; stroke-linejoin: round; }
+.zonas-elegida { fill: none; stroke: var(--texto); stroke-width: 1.6; stroke-linejoin: round; }
+.zonas-recuadro { fill: none; stroke: var(--linea); stroke-width: 1; }
+.zonas-terremoto circle { fill: transparent; stroke: var(--texto); stroke-width: 1.5; }
+.zonas-terremoto .zonas-halo { fill: none; stroke: var(--suelo); stroke-width: 4; }
+.zonas-leyenda { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 0 0 0.5rem; font-size: 0.78rem; color: var(--texto-2); }
+.zonas-leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.zonas-leyenda i { flex: none; width: 1.05rem; height: 0.7rem; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--linea); }
+.zonas-leyenda .zonas-terremoto-ley { width: 0.7rem; border: 1.5px solid var(--texto); border-radius: 50%; box-shadow: none; }
+.zonas-detalle { margin-top: 0.8rem; }
+.zonas-tabla { max-height: 26rem; overflow: auto; }
+.zonas-tabla thead th { position: sticky; top: 0; background: var(--suelo); }
+.zonas-detalle .datos-tabla td:first-of-type { font-family: var(--f-num); color: var(--texto); }
 
 /* Fichas de las fuentes (CatalogoDatos.tsx) */
 .fuente-grupo {

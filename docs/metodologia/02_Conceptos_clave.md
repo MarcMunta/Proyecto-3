@@ -251,7 +251,7 @@ Las definiciones están en lenguaje sencillo; cuando se dan por supuestas, es "d
 | **Filtro eliminatorio** | Condición que, si se cumple, pone la zona en "No viable" sin importar el resto. | `src/cpd/scoring.py` (`aplicar_filtros`) |
 | **Sub-score** | Puntuación de un bloque (energía, agua, riesgo…) entre 0 y 100. | `scoring.calcular_sub_scores` |
 | **Escenario** | Conjunto de supuestos (precio de la luz, sequía, refrigeración) para comparar resultados. | `scoring.preparar_escenario` |
-| **Baseline** | Modelo simple de referencia. Todo modelo más complejo debe superarlo. | `src/cpd/forecast.py` (tendencia + estacionalidad) |
+| **Baseline** | Modelo simple de referencia. Todo modelo más complejo debe superarlo. | `estacional` (mismo mes del año anterior), `naive` y `sin_cambio` en `src/cpd/modelos/anual.py` |
 | **Capa raw / curated / clean** | Datos tal cual (raw), datos limpios (clean) y tabla lista para usar (curated). | `data/raw`, `data/clean`, `data/curated` |
 | **DuckDB** | Base de datos local tipo archivo, de análisis. | `data/almacen/p3_cpd.duckdb` |
 | **CCAA / ámbito hidrográfico** | Comunidad autónoma / cuenca de río, usados como claves territoriales. | Panel (`ccaa`, `ambito_hidrografico`) |

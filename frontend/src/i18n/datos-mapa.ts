@@ -34,13 +34,6 @@ const exactos: Record<string, string> = {
 
   // Modelos que usa cada tipo
   "Precio de la luz a 1 año": "Electricity price at 1 year",
-  "Demanda eléctrica por comunidad": "Electricity demand by region",
-  "Probabilidad de que la provincia tenga CPD": "Probability that the province has a data centre",
-  "Temperatura (PUE y free cooling)": "Temperature (PUE and free cooling)",
-  "Reservas de agua de los embalses": "Reservoir water reserves",
-  "Generación renovable por comunidad": "Renewable generation by region",
-  "Precio del gas (entrada del precio de la luz)": "Gas price (input to the electricity price)",
-  "Capacidad de red y escenarios de demanda": "Grid capacity and demand scenarios",
 
   // Grandes campus anunciados
   "AWS (El Burgo de Ebro, Villanueva de Gállego), Blackstone/QTS en Calatorao (7.500 M€), Microsoft":
@@ -57,32 +50,22 @@ const exactos: Record<string, string> = {
   "Obreros que faltan en la provincia (frente a sus parados de construcción e industria)":
     "Workers missing in the province (against its unemployed in construction and industry)",
   "Precio del suelo urbano": "Urban land price",
-  "Clima previsto para ese año (modelo de clima a 10 años): más calor, más PUE y más factura":
-    "Forecast climate for that year (10-year climate model): more heat, higher PUE and a bigger bill",
   "Demanda eléctrica por comunidad a 1 año": "Electricity demand by region at 1 year",
   "Generación renovable por comunidad a 1 año": "Renewable generation by region at 1 year",
-  "Porcentaje renovable por comunidad a 1 año": "Renewable share by region at 1 year",
   "Temperatura por provincia a 1 año": "Temperature by province at 1 year",
   "Reservas de agua a 1 año": "Water reserves at 1 year",
   "Operación del CPD (consumo y emisiones)": "Data-centre operation (consumption and emissions)",
-  "Impacto eléctrico local (P2)": "Local electricity impact (P2)",
-  "Atracción empresarial (sociedades creadas)": "Business attraction (companies created)",
-  "Gas y tiempo (entradas del precio)": "Gas and weather (price inputs)",
-  "Demanda eléctrica nacional a 10 años": "National electricity demand at 10 years",
-  "Presencia actual de CPD (probabilidad)": "Current data-centre presence (probability)",
-  "Riesgo sísmico anual": "Annual earthquake risk",
   "personas": "people",
   "Cambia la clase del mapa, no el flujo de caja: el mismo CPD paga y cobra lo mismo en cada provincia.":
     "Changes the map class, not the cash flow: the same data centre pays and earns the same in every province.",
+  "Temperatura media de la provincia: más calor, más PUE y más factura": "Mean temperature of the province: more heat, higher PUE and a bigger bill",
+  "Prevé los 12 meses siguientes, que caen en la obra; en la operación cuenta la temperatura media (fila del clima).":
+    "It forecasts the next 12 months, which fall in the construction phase; during operation the mean temperature counts (climate row).",
+  "El PUE sale de la temperatura: su efecto está en la fila del clima.": "PUE comes from the temperature: its effect is in the climate row.",
+  "PUE del CPD según el clima": "Data-centre PUE based on climate",
+  "El precio es el mismo en toda la península y el ahorro de mover trabajo de día no está en el flujo de caja.":
+    "The price is the same across the peninsula, and the saving from moving work to other days is not in the cash flow.",
   "Se enseña en la ficha: no cambia ni la clase ni el flujo de caja.": "Shown on the province sheet: it changes neither the class nor the cash flow.",
-  "Prevé los 12 meses siguientes, que caen en la obra; en la operación manda el clima a 10 años.":
-    "It forecasts the next 12 months, which fall in the construction phase; during operation the 10-year climate takes over.",
-  "El PUE sale del clima previsto: su efecto está en la fila del clima a 10 años.": "PUE comes from the forecast climate: its effect is in the 10-year climate row.",
-  "Es nacional: mueve el flujo de todas las provincias por igual, así que no las separa.":
-    "It is national: it moves the cash flow of every province equally, so it does not tell them apart.",
-  "Entra en el precio de la luz, que es nacional: no separa a las provincias.": "It feeds into the electricity price, which is national: it does not tell provinces apart.",
-  "Es nacional: la misma cifra en todas las provincias.": "It is national: the same figure in every province.",
-  "No se usa en la decisión.": "Not used in the decision.",
 };
 
 /** Traduce una lista «a, b, c» de las frases exactas de arriba (lo que no está se deja tal cual). */

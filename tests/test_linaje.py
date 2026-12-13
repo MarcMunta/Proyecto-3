@@ -62,7 +62,7 @@ def proyecto(tmp_path):
     pd.DataFrame({"codigo_provincia": ["08", "28"], "cpd_existentes": [12, 30]}).to_csv(
         curado / "provincias_actual.csv", index=False)
     pd.DataFrame({"modelo": ["ets", "naive"], "mape_pct": [4.0, 6.2]}).to_csv(
-        curado / "modelos" / "metricas_demanda.csv", index=False)
+        curado / "modelos" / "anual_metricas_demanda.csv", index=False)
     (curado / "modelos" / "previsiones_1_anio.json").write_text(json.dumps({"demanda": [1, 2, 3]}), encoding="utf-8")
     return tmp_path, raw, curado, registro
 
@@ -132,7 +132,7 @@ def test_cargar_capas_crea_bronze_silver_gold_y_meta(proyecto):
         assert con.execute("SELECT ambito FROM bronze.api_miteco_embalses ORDER BY fecha").fetchall()[0][0] == \
             "Tinto, Odiel y Piedras"
         assert con.execute("SELECT count(*) FROM silver.ccaa_demanda").fetchall()[0][0] == 2
-        assert con.execute("SELECT count(*) FROM gold.metricas_demanda").fetchall()[0][0] == 2
+        assert con.execute("SELECT count(*) FROM gold.anual_metricas_demanda").fetchall()[0][0] == 2
         assert con.execute("SELECT count(*) FROM gold.panel_provincia_mes").fetchall()[0][0] == 2
     assert cat.loc[("bronze", "api_miteco_informe"), "tipo"] == "fichero"
     assert cat.loc[("bronze", "api_boe_norma"), "nota"].startswith("DuckDB no lee")
@@ -146,7 +146,7 @@ def test_cargar_capas_crea_bronze_silver_gold_y_meta(proyecto):
     assert cat.loc[("silver", "ccaa_demanda"), "relacion"] == "Sale de bronze: api_ree_demanda_ccaa"
     demanda = lin[lin.modelo == "demanda"]
     assert {"bronze", "silver", "gold"} <= set(demanda.capa)
-    assert ("gold", "metricas_demanda", "salida") in set(zip(demanda.capa, demanda.tabla, demanda.papel))
+    assert ("gold", "anual_metricas_demanda", "salida") in set(zip(demanda.capa, demanda.tabla, demanda.papel))
 
 
 def test_catalogo_escribe_indice_filas_y_csv(proyecto, tmp_path):
@@ -155,7 +155,7 @@ def test_catalogo_escribe_indice_filas_y_csv(proyecto, tmp_path):
     salida = tmp_path / "catalogo"
     indice = catalogo.generar(ruta, salida, raiz)
     html = indice.read_text(encoding="utf-8")
-    assert "bronze.api_ree_demanda_ccaa" in html and "gold.metricas_demanda" in html
+    assert "bronze.api_ree_demanda_ccaa" in html and "gold.anual_metricas_demanda" in html
     assert "Datos → provincia" in html  # columnas del Excel que DuckDB no lee
     assert (salida / "filas" / "silver" / "ccaa_demanda.html").exists()
     assert (salida / "filas" / "bronze" / "api_miteco_embalses.html").exists()

@@ -8,6 +8,9 @@ Asignación a provincia:
   si no tienen coordenadas se usa la ciudad.
 - IXP: PeeringDB no publica coordenadas del IXP; se asigna por su ciudad (nombre de
   provincia o ciudad conocida). Los IXP sin ciudad reconocible quedan sin provincia.
+
+Europa (`centros_de_datos_europa`): https://www.peeringdb.com/api/fac?region_continent=Europe, para entrenar el modelo
+municipal `cpd_municipal`. Solo se piden los campos necesarios (sin correos ni teléfonos de contacto, R-13).
 """
 
 from __future__ import annotations
@@ -28,6 +31,7 @@ CARPETA: Path = RUTA_API / "peeringdb"
 TTL_HORAS: float = 7 * 24  # listados semiestáticos: se reutilizan una semana (clase 27/11, caché con TTL)
 URL_FAC: str = "https://www.peeringdb.com/api/fac"
 URL_IX: str = "https://www.peeringdb.com/api/ix"
+CAMPOS_EUROPA: tuple[str, ...] = ("id", "name", "city", "country", "latitude", "longitude", "net_count", "created")
 
 # Ciudades habituales de centros de datos e IXP que no coinciden con el nombre de la provincia.
 CIUDAD_PROVINCIA: dict[str, str] = {
@@ -89,6 +93,46 @@ def centros_de_datos() -> pd.DataFrame:
         DataFrame: id, nombre, ciudad, lat, lon, provincia (código o None), redes, ixp.
     """
     return _leer_fac(_descargar(URL_FAC, "fac"))
+
+
+def centros_de_datos_europa() -> pd.DataFrame:
+    """Centros de datos (PeeringDB 'fac') de Europa, con la fecha de alta en el registro.
+
+    La fecha es la del **alta en PeeringDB**, no la de apertura del centro (PeeringDB empieza en 2010).
+
+    Returns:
+        DataFrame: id, nombre, ciudad, pais (ISO-2), lat, lon (WGS84, NaN si faltan), redes, anio_alta.
+    """
+    ruta = CARPETA / "fac_Europa.json"
+    registros = leer_cache_json(ruta, ttl_horas=TTL_HORAS)
+    if registros is None:
+        datos = json_de(URL_FAC, params={"region_continent": "Europe", "fields": ",".join(CAMPOS_EUROPA)}, etiqueta=f"{FUENTE} fac Europa", reintentos=4)
+        if isinstance(datos, dict) and datos.get("data"):
+            registros = datos["data"]
+            guardar_cache_json(ruta, registros)
+            registrar(FUENTE, "Listado fac Europa", f"{URL_FAC}?region_continent=Europe", ruta, ruta.stat().st_size / 1024)
+        else:
+            registros = leer_cache_json(ruta)
+            if registros is None:
+                raise ErrorFuente(f"{FUENTE}: respuesta inesperada para fac Europa")
+    return leer_fac_europa(registros)
+
+
+def leer_fac_europa(registros: list[dict[str, Any]]) -> pd.DataFrame:
+    """Tabla tipada de los centros de datos de Europa a partir de los registros de PeeringDB."""
+    tabla = pd.DataFrame(registros, columns=list(CAMPOS_EUROPA))
+    return pd.DataFrame(
+        {
+            "id": tabla["id"],
+            "nombre": tabla["name"],
+            "ciudad": tabla["city"],
+            "pais": tabla["country"],
+            "lat": pd.to_numeric(tabla["latitude"], errors="coerce"),
+            "lon": pd.to_numeric(tabla["longitude"], errors="coerce"),
+            "redes": pd.to_numeric(tabla["net_count"], errors="coerce"),
+            "anio_alta": pd.to_numeric(tabla["created"].astype("string").str[:4], errors="coerce").astype("Int64"),
+        }
+    )
 
 
 def _leer_fac(registros: list[dict[str, Any]]) -> pd.DataFrame:

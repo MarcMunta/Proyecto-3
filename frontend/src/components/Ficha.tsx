@@ -10,7 +10,7 @@ import { COLOR_CLASE, nombreClaseDe } from "../model/colores";
 import { UMBRAL_FREE_COOLING_C, recalcularConPrecio } from "../model/finanzas";
 import { BloqueManoObra, SelectorTipo } from "./TipoCpd";
 import { CascadaVan, CurvaVanPrecio, DesgloseClase } from "./Calculos";
-import { conGlosario } from "./Glosario";
+import { conGlosario, nombreModelo } from "./Glosario";
 import { BloqueTerritorio } from "./BloqueTerritorio";
 import { Flap } from "./Flap";
 import { IconoClase } from "./IconoClase";
@@ -18,7 +18,7 @@ import { fraseVan } from "./Ranking";
 import { Barra, Comparativa, Flecha, GraficoPrecio, Vivo, type ItemComparativa } from "./Piezas";
 import { GraficoPrevision } from "./GraficoPrevision";
 import { ModeloZona } from "./ModeloZona";
-import { ACIERTO_MINIMO, type ImpactoLocal, type MedioPlazo, type OperacionPrevista, type Previsiones, type RenovablePrevista, type SeriePrevista, type TemperaturaPrevista } from "../data/previsiones";
+import { ACIERTO_MINIMO, type ImpactoLocal, type OperacionPrevista, type PrecioReal, type Previsiones, type RenovableReal, type SeriePrevista, type TemperaturaPrevista } from "../data/previsiones";
 
 interface Props {
   meta: ProvinciaMeta;
@@ -84,12 +84,12 @@ export function Ficha(p: Props) {
   const comunidad = d?.ccaa ?? t("Comunidad autónoma", "Region");
   const ambito = d?.ambito_hidrografico;
   const renovables = d?.codigo_ccaa ? p.previsiones?.renovables.get(d.codigo_ccaa) : undefined;
+  const generacion = d?.codigo_ccaa ? p.previsiones?.generacion.get(d.codigo_ccaa) : undefined;
   const reservas = ambito ? p.previsiones?.reservas.get(ambito) : undefined;
   const temperatura = p.previsiones?.temperatura.get(meta.codigo);
   const operacion = p.previsiones?.operacion.get(meta.codigo);
-  const medio = p.previsiones?.medioPlazo.get(meta.codigo);
   const impacto = p.previsiones?.impacto.get(meta.codigo);
-  const modelos = { previsiones: p.previsiones, prediccion };
+  const modelos = { previsiones: p.previsiones };
   const tipoInfo = prediccion.tipos?.find((x) => x.id === prediccion.tipoActivo);
   const notaVan = fraseVan(d?.capex_eur ?? tipoInfo?.inversion_eur, tipoInfo?.potencia_ti_mw, prediccion, d);
   const otroTipo = Boolean(prediccion.tipoActivo && prediccion.tipoPorDefecto && prediccion.tipoActivo !== prediccion.tipoPorDefecto);
@@ -114,7 +114,7 @@ export function Ficha(p: Props) {
       )}
       {otroTipo && (
         <p className="dato-linea">
-          {t("Idoneidad, VAN, viabilidad, inversión y mano de obra son de un CPD", "Suitability, NPV, technical score, investment and workforce are for a")} <span className="tipo-nombre">{td(tipoInfo?.nombre)}</span>{t(".", " data centre.")} {t("Las previsiones de operación e impacto se calculan para el CPD de referencia", "The operation and impact forecasts are calculated for the reference data centre")} ({td(prediccion.tipos?.find((x) => x.id === prediccion.tipoPorDefecto)?.nombre)}).
+          {t("Idoneidad, VAN, viabilidad, inversión y mano de obra son de un CPD", "Suitability, NPV, technical score, investment and workforce are for a")} <span className="tipo-nombre">{td(tipoInfo?.nombre)}</span>{t(".", " data centre.")} {t("La operación y el impacto se calculan para el CPD de referencia", "Operation and impact are calculated for the reference data centre")} ({td(prediccion.tipos?.find((x) => x.id === prediccion.tipoPorDefecto)?.nombre)}).
         </p>
       )}
 
@@ -219,20 +219,16 @@ export function Ficha(p: Props) {
             )}
 
             <ModeloZona {...modelos} titulo={t("Precio de la luz", "Electricity price")}
-              alcance={precio?.mediaPrevista != null ? t("Media prevista de 12 meses · peninsular", "Forecast 12-month average · mainland") : t("Mercado peninsular", "Mainland market")}
-              cifra={precio?.mediaPrevista != null ? `${num(precio.mediaPrevista, 1)} €/MWh` : undefined}
-              aviso={precio?.aciertoTest != null ? `${t("Acierto en prueba", "Test accuracy")} · ${num(precio.aciertoTest, 1)}${pc()} ${t("mensual", "monthly")}${precio.aciertoAnualTest != null
-                ? ` · ${num(precio.aciertoAnualTest, 1)}${pc()} ${t("en la media anual", "on the annual average")}` : ""}` : undefined}
-              evaluaciones={["Precio de la luz"]}>
+              alcance={t("Media real de 12 meses · peninsular", "Actual 12-month average · mainland")}
+              cifra={precio?.media12m != null ? `${num(precio.media12m, 1)} €/MWh` : undefined}>
               <BloqueLuz {...p} d={d} municipio={demo ? elegido : undefined} />
             </ModeloZona>
 
-            {(d.capex_eur != null || d.opex_eur_anual != null || d.prob_cpd != null || d.cpd_existentes != null ||
+            {(d.capex_eur != null || d.opex_eur_anual != null || d.cpd_existentes != null ||
               d.capacidad_acceso_disponible_mw != null || empresaProvincia) && (
               <ModeloZona {...modelos} titulo={t("Inversión, red y mercado", "Investment, grid and market")}
                 alcance={d.capacidad_acceso_disponible_mw != null ? `${t("Red disponible", "Available grid")} · ${comunidad}` : `${t("Provincia de", "Province of")} ${meta.nombre}`}
-                cifra={d.capacidad_acceso_disponible_mw != null ? `${num(d.capacidad_acceso_disponible_mw)} MW` : undefined}
-                evaluaciones={[...(empresaProvincia ? ["Atracción empresarial"] : []), ...(d.prob_cpd != null ? ["Presencia actual de CPD"] : [])]}>
+                cifra={d.capacidad_acceso_disponible_mw != null ? `${num(d.capacidad_acceso_disponible_mw)} MW` : undefined}>
                 <section className="bloque" aria-labelledby="b-inv">
                   <h3 id="b-inv">{t("Inversión, red y mercado", "Investment, grid and market")}</h3>
                   <dl className="pares">
@@ -377,22 +373,12 @@ export function Ficha(p: Props) {
                   )}
                   {empresaProvincia?.por10000 != null && (
                     <p className="dato-linea">
-                      {t("Atracción empresarial:", "Business attraction:")} <strong>{num(empresaProvincia.por10000, 1)} {t("sociedades nuevas", "new companies")}</strong> {t("al año por cada 10.000 habitantes previstas para los próximos 12 meses", "a year per 10,000 inhabitants forecast for the next 12 months")}
+                      {t("Atracción empresarial:", "Business attraction:")} <strong>{num(empresaProvincia.por10000, 1)} {t("sociedades nuevas", "new companies")}</strong> {t("por cada 10.000 habitantes en los últimos 12 meses", "per 10,000 inhabitants over the last 12 months")}
                       {empresaProvincia.cambioPct != null && (
                         <> ({empresaProvincia.cambioPct >= 0 ? "+" : ""}{num(empresaProvincia.cambioPct, 1)}{pc()} {t("frente a los 12 anteriores)", "compared with the previous 12)")}</>
                       )}
-                      {p.previsiones?.empresas?.aciertoAnualTest != null && <>. {t("Acierto del total anual en test:", "Accuracy of the annual total in the test:")} {num(p.previsiones.empresas.aciertoAnualTest, 1)}{pc()}</>}
                       {p.previsiones?.empresas?.hasta ? ` (INE, ${t("datos hasta", "data up to")} ${mesLegible(p.previsiones.empresas.hasta)})` : ""}.
                     </p>
-                  )}
-                  {d.prob_cpd != null && (
-                    <Barra
-                      etiqueta={t("Probabilidad de tener un CPD (modelo)", "Probability of having a data centre (model)")}
-                      valor={d.prob_cpd}
-                      max={1}
-                      texto={pct(d.prob_cpd)}
-                      nota={notaProbCpd(prediccion)}
-                    />
                   )}
                 </section>
               </ModeloZona>
@@ -401,16 +387,16 @@ export function Ficha(p: Props) {
             {(d.demanda_ccaa_prevision_12m_mwh != null || d.demanda_ccaa_ultimos_12m_mwh != null) && (
               <ModeloZona {...modelos} titulo={t("Demanda eléctrica", "Electricity demand")} alcance={`${comunidad} · ${t("próximos 12 meses", "next 12 months")}`}
                 cifra={d.demanda_ccaa_prevision_12m_mwh != null ? `${num(d.demanda_ccaa_prevision_12m_mwh / 1e3)} GWh` : undefined}
-                evaluaciones={["Demanda por comunidad", "Demanda nacional"]}>
-                <BloqueDemanda d={d} prediccion={prediccion} previsiones={p.previsiones} />
+                evaluaciones={["Demanda por comunidad"]}>
+                <BloqueDemanda d={d} previsiones={p.previsiones} />
               </ModeloZona>
             )}
 
-            {renovables && (
-              <ModeloZona {...modelos} titulo={t("Cuota renovable", "Renewable share")} alcance={`${renovables.nombre} · ${t("media prevista de 12 meses", "forecast 12-month average")}`}
-                cifra={renovables.mediaPrevista != null ? `${num(renovables.mediaPrevista, 1)}${pc()}` : undefined}
-                evaluaciones={["Renovables por comunidad", "Generación renovable"]}>
-                <div className="bloque"><Renovables serie={renovables} /></div>
+            {(generacion || renovables) && (
+              <ModeloZona {...modelos} titulo={t("Renovables", "Renewables")} alcance={`${comunidad} · ${t("generación prevista ÷ demanda prevista, 12 meses", "forecast generation ÷ forecast demand, 12 months")}`}
+                cifra={d.cobertura_renovable_pct != null ? `${num(d.cobertura_renovable_pct, 0)}${pc()}` : undefined}
+                evaluaciones={generacion ? ["Generación renovable"] : []}>
+                <div className="bloque"><Renovables generacion={generacion} cuota={renovables} /></div>
               </ModeloZona>
             )}
 
@@ -418,10 +404,9 @@ export function Ficha(p: Props) {
               alcance={ambito ? `${t("Provincia y cuenca", "Province and river basin")} (${ambito}) · ${t("12 meses", "12 months")}` : t("Temperatura media prevista · 12 meses", "Forecast average temperature · 12 months")}
               cifra={temperatura?.mediaPrevista != null ? `${num(temperatura.mediaPrevista, 1)} °C` : undefined}
               aviso={operacion?.reservaMinimaPct != null ? `${num(operacion.reservaMinimaPct, 1)}${pc()} ${t("de reserva mínima prevista", "forecast minimum reserve")}` : undefined}
-              evaluaciones={[...(temperatura ? ["Temperatura por provincia a 1 año"] : []), ...(reservas ? ["Reservas de agua a 1 año"] : []),
-                ...(medio?.tempFinal != null ? ["Temperatura por provincia a 10 años"] : []), ...(medio?.reservaDecadaPct != null ? ["Reservas de agua a 10 años"] : [])]}>
+              evaluaciones={[...(temperatura ? ["Temperatura por provincia a 1 año"] : []), ...(reservas ? ["Reservas de agua a 1 año"] : [])]}>
               <BloqueClima d={d} tiempo={tiempo} vivo={p.tiempo} capital={meta.capital} reservas={reservas} ambito={ambito ?? null}
-                temperatura={temperatura} medio={medio} />
+                temperatura={temperatura} />
               {operacion?.reservaMinimaPct != null && <p className="dato-linea">{t("Reserva mínima prevista de los embalses", "Forecast minimum reservoir level")} <strong>{num(operacion.reservaMinimaPct, 1)}{pc()}</strong>
                 {operacion.mesReservaMinima ? ` ${t("en", "in")} ${mesLegible(operacion.mesReservaMinima)}` : ` ${t("en los próximos 12 meses", "in the next 12 months")}`}.</p>}
             </ModeloZona>
@@ -429,9 +414,8 @@ export function Ficha(p: Props) {
             {(operacion || impacto) && (
               <ModeloZona {...modelos} titulo={t("Operación e impacto", "Operation and impact")} alcance={`${t("CPD de referencia", "Reference data centre")} · ${comunidad}`}
                 cifra={operacion?.consumoMwh != null ? `${num(operacion.consumoMwh / 1e3, 1)} ${t("GWh/año", "GWh/year")}` : undefined}
-                evaluaciones={[...(operacion ? ["Operación del CPD a 1 año"] : []), ...(medio?.pueFinal != null ? ["Operación del CPD a 10 años"] : []),
-                  ...(impacto?.pctDemanda != null ? ["Impacto eléctrico local"] : [])]}>
-                <BloqueOperacion operacion={operacion} impacto={impacto} medio={medio} />
+                evaluaciones={operacion ? ["Operación del CPD a 1 año"] : []}>
+                <BloqueOperacion operacion={operacion} impacto={impacto} />
               </ModeloZona>
             )}
 
@@ -544,34 +528,7 @@ function BloqueLuz(p: Props & { d: ProvinciaPrediccion; municipio: Municipio | u
           </div>
         </dl>
       )}
-      {!demo && p.previsiones?.precio && (
-        <>
-          <GraficoPrevision
-            titulo={t("Precio de la luz: últimos 3 años y previsión a 1 año", "Electricity price: last 3 years and 1-year forecast")}
-            historia={p.previsiones.precio.historia}
-            prevision={p.previsiones.precio.prevision}
-            unidad="€/MWh"
-            nota={`${NOMBRE_MODELO[p.previsiones.precio.modelo] ?? p.previsiones.precio.modelo}${p.previsiones.precio.errorTest != null ? `; ${t("MAE retrospectivo a un año", "one-year backtest MAE")} ${num(p.previsiones.precio.errorTest, 0)} €/MWh` : ""}`}
-            aviso={simulacion ? t("Escenario orientativo. El VAN base usa el precio medio observado de los últimos 12 meses.", "Indicative scenario. The base NPV uses the average price observed over the last 12 months.") : undefined}
-          />
-          <dl className="pares">
-            {p.previsiones.precio.aciertoTest != null && (
-              <div>
-                <dt>{conGlosario(t("Acierto mes a mes en la prueba", "Month-by-month accuracy in the test"))}</dt>
-                <dd>{num(p.previsiones.precio.aciertoTest, 1)}{pc()}</dd>
-              </div>
-            )}
-            {p.previsiones.precio.aciertoAnualTest != null && (
-              <div>
-                <dt>{conGlosario(t("Acierto del precio medio de 12 meses", "Accuracy of the 12-month average price"))}</dt>
-                <dd>{num(p.previsiones.precio.aciertoAnualTest, 1)}{pc()}</dd>
-              </div>
-            )}
-          </dl>
-          <p className="dato-linea">{t("Acierto = 100 % − WAPE en la prueba retrospectiva.", "Accuracy = 100% − WAPE in the backtest.")}
-            {p.previsiones.precio.aciertoTest != null && p.previsiones.precio.aciertoTest < ACIERTO_MINIMO && ` ${t("El resultado mensual queda por debajo del", "The monthly result is below the required")} ${ACIERTO_MINIMO}${pc()}${t(" exigido.", ".")}`}</p>
-        </>
-      )}
+      {!demo && p.previsiones?.precio && <PrecioObservado precio={p.previsiones.precio} simulacion={simulacion} />}
       {simulacion && <CurvaVanPrecio d={d} prediccion={prediccion} />}
       {(demanda.datos?.ahora || mix.datos?.renovableAyer) && (
         <p className="linea-vivo">
@@ -585,28 +542,50 @@ function BloqueLuz(p: Props & { d: ProvinciaPrediccion; municipio: Municipio | u
   );
 }
 
-/**
- * % de generación renovable de la comunidad: gráfico mes a mes (orientativo si no llega al mínimo de acierto) y el %
- * medio de los próximos 12 meses, que es la cifra útil para un CPD y tiene su propio acierto.
- */
-function Renovables({ serie }: { serie: RenovablePrevista }) {
-  const anual = [serie.aciertoAnualValidacion, serie.aciertoAnualTest].filter((v): v is number => v != null);
+/** Precio mensual de los últimos 3 años y los 12 meses seguidos más baratos y más caros. No hay previsión: ninguna supera a «seguirá como ahora». */
+function PrecioObservado({ precio, simulacion }: { precio: PrecioReal; simulacion: boolean }) {
+  const tramo = (x: PrecioReal["minimo12m"]) => (x?.desde && x.hasta ? `${mesLegible(x.desde)} ${t("a", "to")} ${mesLegible(x.hasta)}` : null);
+  const filas = [
+    { etiqueta: t("Últimos 12 meses", "Last 12 months"), valor: precio.media12m, nota: precio.media12mHasta ? `${t("hasta", "to")} ${mesLegible(precio.media12mHasta)}` : null },
+    { etiqueta: t("Los 12 meses más baratos", "The 12 cheapest months"), valor: precio.minimo12m?.valor ?? null, nota: tramo(precio.minimo12m) },
+    { etiqueta: t("Los 12 meses más caros", "The 12 dearest months"), valor: precio.maximo12m?.valor ?? null, nota: tramo(precio.maximo12m) },
+  ].filter((f) => f.valor != null);
   return (
     <>
-      <GraficoPrevision
-        titulo={t(`Generación renovable de ${serie.nombre}: últimos 3 años y previsión a 1 año`, `Renewable generation in ${serie.nombre}: last 3 years and 1-year forecast`)}
-        historia={serie.historia}
-        prevision={serie.prevision}
-        unidad={t("% renovable", "% renewable")}
-        nota={textoAcierto(serie) ? `${textoAcierto(serie)} ${t("mes a mes", "month by month")}` : undefined}
-        aviso={avisoAcierto(serie)}
-      />
-      {serie.mediaPrevista != null && (
+      <GraficoPrevision titulo={t("Precio de la luz: últimos 3 años, dato real", "Electricity price: last 3 years, actual data")} historia={precio.historia} unidad="€/MWh" />
+      <dl className="pares">
+        {filas.map((f) => (
+          <div key={f.etiqueta}>
+            <dt>{f.etiqueta}</dt>
+            <dd>{num(f.valor, 1)} €/MWh{f.nota && <span className="h-nota">{f.nota}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="dato-linea">{t("A un año el precio no se puede prever: ningún modelo acierta más que una media reciente.", "The price cannot be forecast a year ahead: no model does better than a recent mean.")}
+        {simulacion && ` ${t("El VAN usa la media real de los últimos 12 meses.", "The NPV uses the actual average of the last 12 months.")}`}</p>
+    </>
+  );
+}
+
+/** Generación renovable prevista de la comunidad (la que entra en la clase) y su cuota real sobre toda la generación. */
+function Renovables({ generacion, cuota }: { generacion: (SeriePrevista & { nombre: string }) | undefined; cuota: RenovableReal | undefined }) {
+  return (
+    <>
+      {generacion && (
+        <GraficoPrevision
+          titulo={t(`Generación renovable de ${generacion.nombre}: últimos 3 años y previsión a 1 año`, `Renewable generation in ${generacion.nombre}: last 3 years and 1-year forecast`)}
+          historia={generacion.historia}
+          prevision={generacion.prevision}
+          unidad="GWh"
+          escala={1000}
+          nota={textoAcierto(generacion)}
+          aviso={avisoAcierto(generacion)}
+        />
+      )}
+      {cuota?.media12m != null && (
         <p className="dato-linea">
-          {t("Renovable previsto para los próximos 12 meses:", "Forecast renewable share for the next 12 months:")} <strong>{num(serie.mediaPrevista, 0)}{pc()}</strong>
-          {serie.mediaInferior != null && serie.mediaSuperior != null ? ` (${num(serie.mediaInferior, 0)}-${num(serie.mediaSuperior, 0)}${pc()})` : ""}
-          {serie.media12m != null ? `; ${t("último año", "last year")} ${num(serie.media12m, 0)}${pc()}` : ""}
-          {anual.length ? `. ${t("Acierto de este % anual:", "Accuracy of this annual %:")} ${num(Math.min(...anual), 1)}${pc()}.` : "."}
+          {t("De todo lo que generó la comunidad en los últimos 12 meses, fue renovable el", "Renewable share of everything the region generated over the last 12 months:")} <strong>{num(cuota.media12m, 0)}{pc()}</strong>
+          {cuota.hasta ? ` (${t("dato real hasta", "actual data to")} ${mesLegible(cuota.hasta)})` : ""}.
         </p>
       )}
     </>
@@ -630,45 +609,13 @@ function avisoAcierto(s: SeriePrevista): string | undefined {
   );
 }
 
-const NOMBRE_MODELO: Record<string, string> = {
-  get solo_poblacion() { return t("regresión logística con la población", "logistic regression on population"); },
-  get poblacion_target_ccaa() { return t("regresión logística con la población y la comunidad (target encoding)", "logistic regression on population and region (target encoding)"); },
-  get poblacion_polinomica() { return t("regresión logística con la población (polinómica)", "logistic regression on population (polynomial)"); },
-  get logistica() { return t("regresión logística", "logistic regression"); },
-  bosque: "random forest",
-  get estacional() { return t("mismo mes del año anterior", "same month of the previous year"); },
-  get media_12m() { return t("media de los últimos 12 meses", "average of the last 12 months"); },
-  get combinacion() { return t("combinación de los 3 mejores modelos", "combination of the 3 best models"); },
-  ets: "ETS (Holt-Winters)",
-  get naive() { return t("último valor", "last value"); },
-  get tendencia_estacionalidad() { return t("tendencia + estacionalidad", "trend + seasonality"); },
-  get ridge() { return t("regresión Ridge", "Ridge regression"); },
-  gradient_boosting: "gradient boosting",
-  get ridge_gas() { return t("regresión Ridge con el gas", "Ridge regression with gas"); },
-  get climatologia() { return t("climatología", "climatology"); },
-  get anomalia_persistente() { return t("anomalía persistente", "persistent anomaly"); },
-};
-
-/** Nota de la barra de prob_cpd: qué modelo es y cuánto acierta (sale de docs/modelos/prob_cpd.md). */
-function notaProbCpd(p: Prediccion): string {
-  const m = p.modelos?.prob_cpd;
-  if (!m) return t("semejanza con provincias que ya alojan un CPD", "similarity to provinces that already host a data centre");
-  return [
-    `${NOMBRE_MODELO[m.modelo] ?? m.modelo}: ${t("provincias parecidas a las que ya tienen CPD", "provinces similar to those that already have a data centre")}`,
-    m.provincias_con_cpd != null ? `${num(m.provincias_con_cpd)} ${t("de 52 tienen", "of 52 have one")}` : null,
-    m.roc_auc != null ? `ROC-AUC ${num(m.roc_auc, 2)}` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
 /** Demanda eléctrica de la comunidad: último año con datos válidos y previsión de los 12 meses siguientes. */
-function BloqueDemanda({ d, prediccion, previsiones }: { d: ProvinciaPrediccion; prediccion: Prediccion; previsiones: Previsiones | null }) {
+function BloqueDemanda({ d, previsiones }: { d: ProvinciaPrediccion; previsiones: Previsiones | null }) {
   const ultimos = d.demanda_ccaa_ultimos_12m_mwh;
   const prevision = d.demanda_ccaa_prevision_12m_mwh;
   if (ultimos == null && prevision == null) return null;
   const gwh = (v: number | null | undefined) => (v == null ? "—" : `${num(v / 1e3)} GWh`);
-  const modelo = prediccion.modelos?.demanda;
+  const modelo = previsiones?.demandaModelo;
   const serieDemanda = d.codigo_ccaa ? previsiones?.demanda.get(d.codigo_ccaa) : undefined;
   return (
     <section className="bloque" aria-labelledby="b-demanda">
@@ -684,17 +631,6 @@ function BloqueDemanda({ d, prediccion, previsiones }: { d: ProvinciaPrediccion;
           escala={1000}
           nota={textoAcierto(serieDemanda)}
           aviso={avisoAcierto(serieDemanda)}
-        />
-      )}
-      {previsiones?.demanda10 && (
-        <GraficoPrevision
-          titulo={t("Demanda eléctrica de España: desde 2007 y previsión a 10 años", "Electricity demand in Spain: since 2007 and 10-year forecast")}
-          historia={previsiones.demanda10.historia}
-          prevision={previsiones.demanda10.prevision}
-          unidad={t("TWh al año", "TWh a year")}
-          anual
-          nota={textoAcierto(previsiones.demanda10)}
-          aviso={avisoAcierto(previsiones.demanda10)}
         />
       )}
       <dl className="pares">
@@ -716,8 +652,7 @@ function BloqueDemanda({ d, prediccion, previsiones }: { d: ProvinciaPrediccion;
           )}
           {modelo && (
             <>
-              {t("Modelo:", "Model:")} {NOMBRE_MODELO[modelo.modelo] ?? modelo.modelo}
-              {modelo.mape_test_pct != null ? ` (${t("error medio en test", "average error in the test")} ${num(modelo.mape_test_pct, 1)}${pc()})` : ""}.
+              {t("Modelo:", "Model:")} {conGlosario(td(nombreModelo(modelo.modelo, previsiones?.nombresModelo)))}.
             </>
           )}
         </p>
@@ -727,7 +662,7 @@ function BloqueDemanda({ d, prediccion, previsiones }: { d: ProvinciaPrediccion;
 }
 
 function BloqueClima({
-  d, tiempo, vivo, capital, reservas, ambito, temperatura, medio,
+  d, tiempo, vivo, capital, reservas, ambito, temperatura,
 }: {
   d: ProvinciaPrediccion;
   tiempo: TiempoActual | undefined;
@@ -736,10 +671,9 @@ function BloqueClima({
   reservas?: SeriePrevista;
   ambito: string | null;
   temperatura?: TemperaturaPrevista;
-  medio?: MedioPlazo;
 }) {
   const hayModelo =
-    d.horas_free_cooling_anual != null || d.reserva_hidrica_pct != null || d.estres_hidrico != null || d.temp_media_anual_c != null || medio != null;
+    d.horas_free_cooling_anual != null || d.reserva_hidrica_pct != null || d.estres_hidrico != null || d.temp_media_anual_c != null;
   const notaTemperatura = temperatura?.errorTest != null
     ? `${t("Error absoluto medio de", "Mean absolute error of")} ${num(temperatura.errorTest, 1)} °C ${t("al mes", "a month")}`
     : undefined;
@@ -795,19 +729,6 @@ function BloqueClima({
               )}
             </p>
           )}
-          {medio && medio.tempFinal != null && (
-            <p className="dato-linea">
-              {t("A 10 años", "At 10 years")} ({medio.anioFinal}): {t("temperatura media", "average temperature")} <strong>{num(medio.tempFinal, 1)} °C</strong>
-              {medio.tempInferior != null && medio.tempSuperior != null ? ` (${num(medio.tempInferior, 1)}-${num(medio.tempSuperior, 1)} °C)` : ""}
-              {medio.temp10a != null && <> {t("frente a", "compared with")} {num(medio.temp10a, 1)} °C {t("de media en los últimos 10 años", "on average over the last 10 years")}</>}
-              {medio.reservaDecadaPct != null && (
-                <> · {t("reserva media de los embalses del ámbito en la década", "average reservoir level in the river basin over the decade")} <strong>{num(medio.reservaDecadaPct)}{pc()}</strong></>
-              )}
-              {medio.maeTemperaturaFinal != null && <>. {t("Error medio en el décimo año de test:", "Average error in the tenth test year:")} {num(medio.maeTemperaturaFinal, 1)} °C</>}
-              {medio.coberturaTemperaturaFinalPct != null && <> · {t("cobertura observada de la banda:", "observed coverage of the band:")} {num(medio.coberturaTemperaturaFinalPct, 1)}{pc()}</>}
-              {medio.aciertoReservaDecadaTest != null && <>. {t("Agua media de la década:", "Average water over the decade:")} {num(medio.aciertoReservaDecadaTest, 1)}{pc()} {t("según 100 − WAPE.", "by 100 − WAPE.")}</>}
-            </p>
-          )}
         </div>
       )}
       {tiempo ? (
@@ -832,7 +753,7 @@ function BloqueClima({
 }
 
 /** Consumo, emisiones y carga del CPD de referencia sobre los recursos de su comunidad. */
-function BloqueOperacion({ operacion, impacto, medio }: { operacion?: OperacionPrevista; impacto?: ImpactoLocal; medio?: MedioPlazo }) {
+function BloqueOperacion({ operacion, impacto }: { operacion?: OperacionPrevista; impacto?: ImpactoLocal }) {
   return (
     <dl className="pares">
       {operacion?.pue != null && <div><dt>{conGlosario(t("PUE previsto (12 meses)", "Forecast PUE (12 months)"))}</dt><dd>{num(operacion.pue, 2)}</dd></div>}
@@ -846,8 +767,6 @@ function BloqueOperacion({ operacion, impacto, medio }: { operacion?: OperacionP
       )}
       {impacto?.pctAgua != null && <div><dt>{conGlosario(t("Consumo del CPD sobre el agua distribuida en la comunidad", "Data-centre consumption as a share of the water supplied in the region"))}</dt>
         <dd>{num(impacto.pctAgua, 2)}{pc()}{impacto.habitantesAgua != null && <span className="h-nota">{t("Equivale al consumo de", "Equivalent to the consumption of")} {num(impacto.habitantesAgua)} {t("habitantes", "inhabitants")}{impacto.anioAgua != null ? ` · INE ${impacto.anioAgua}` : ""}</span>}</dd></div>}
-      {medio?.pueFinal != null && <div><dt>{t("PUE previsto a 10 años", "Forecast PUE at 10 years")} ({medio.anioFinal})</dt><dd>{num(medio.pueFinal, 2)}</dd></div>}
-      {medio?.cambioConsumoPct != null && <div><dt>{conGlosario(t("Cambio de consumo estimado a 10 años", "Estimated change in consumption at 10 years"))}</dt><dd>{num(medio.cambioConsumoPct, 2)}{pc()}</dd></div>}
     </dl>
   );
 }

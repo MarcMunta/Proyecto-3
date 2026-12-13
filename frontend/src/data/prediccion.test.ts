@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import metaJson from "./provincias.json";
-import { desdeDemo, normalizarReal, rangoVanClasificadas } from "./prediccion";
+import { desdeDemo, normalizarReal, rangoVanClasificadas, vanConEscenario } from "./prediccion";
 import { nombreClaseDe } from "../model/colores";
 import type { ProvinciaMeta, Viabilidad } from "./types";
 
@@ -99,13 +99,12 @@ describe("rangoVanClasificadas y nombreClaseDe", () => {
 });
 
 describe("salidas de los modelos en la simulación", () => {
-  it("lee prob_cpd, la demanda de la comunidad y el resumen de modelos; descarta lo inválido", () => {
+  it("lee la demanda de la comunidad y los filtros; descarta lo inválido", () => {
     // Datos de PRUEBA (valores inventados solo para el test).
     const json = {
-      modelos: { prob_cpd: { modelo: "solo_poblacion", roc_auc: 0.88, provincias_con_cpd: 14 }, demanda: { modelo: "", mape_test_pct: 4.9 } },
       provincias: [
         {
-          codigo_provincia: "28", prob_cpd: 0.95, demanda_ccaa_ultimos_12m_mwh: 2.9e7, demanda_ccaa_prevision_12m_mwh: "x", demanda_ccaa_hasta: "2026-06",
+          codigo_provincia: "28", demanda_ccaa_ultimos_12m_mwh: 2.9e7, demanda_ccaa_prevision_12m_mwh: "x", demanda_ccaa_hasta: "2026-06",
           estado: "Pendiente de verificar", filtros_evaluados: 6, filtros_totales: 8, cobertura_filtros_pct: 75,
           filtros_pendientes: ["zona inundable"], precio_equilibrio_electricidad_eur_mwh: 91.5,
         },
@@ -113,7 +112,6 @@ describe("salidas de los modelos en la simulación", () => {
     };
     const p = normalizarReal(json, META, "simulacion")!;
     const mad = p.provincias.get("28")!;
-    expect(mad.prob_cpd).toBe(0.95);
     expect(mad.demanda_ccaa_ultimos_12m_mwh).toBe(2.9e7);
     expect(mad.demanda_ccaa_prevision_12m_mwh).toBeNull();
     expect(mad.demanda_ccaa_hasta).toBe("2026-06");
@@ -123,23 +121,25 @@ describe("salidas de los modelos en la simulación", () => {
     expect(mad.cobertura_filtros_pct).toBe(75);
     expect(mad.filtros_pendientes).toEqual(["zona inundable"]);
     expect(mad.precio_equilibrio_electricidad_eur_mwh).toBe(91.5);
-    expect(p.modelos?.prob_cpd).toEqual({ modelo: "solo_poblacion", roc_auc: 0.88, provincias_con_cpd: 14 });
-    expect(p.modelos?.demanda).toBeUndefined();
   });
 });
 
-describe("modelo del precio de la luz en la simulación", () => {
-  it("lee el resumen del precio y los VAN con distintos precios", () => {
+describe("VAN con precios de la luz que ya han ocurrido", () => {
+  it("lee los escenarios y el VAN de cada uno; descarta los que no tienen precio", () => {
     // Datos de PRUEBA (valores inventados solo para el test).
     const json = {
-      modelos: { precio_luz: { modelo: "media_12m", media_prevista_eur_mwh: 80, inferior_eur_mwh: 45, superior_eur_mwh: "x", ultimo_mes: "2026-10", ultimo_mes_eur_mwh: 167, mae_test_eur_mwh: 36 } },
-      provincias: [{ codigo_provincia: "28", van_eur_precio_ultimo_mes: -7e7, van_eur_precio_inferior: 6e7 }],
+      escenarios_precio: [
+        { id: "minimo_12m", nombre: "Los 12 meses más baratos", precio_eur_mwh: 33.9, desde: "2019-07", hasta: "2020-06" },
+        { id: "maximo_12m", precio_eur_mwh: "x" },
+        { id: "previsto", precio_eur_mwh: 80 },
+      ],
+      provincias: [{ codigo_provincia: "28", van_eur_precio_ultimo_mes: -7e7, van_eur_precio_minimo_12m: 6e7 }],
     };
     const p = normalizarReal(json, META, "simulacion")!;
-    expect(p.modelos?.precio_luz?.superior_eur_mwh).toBeNull();
-    expect(p.modelos?.precio_luz?.ultimo_mes).toBe("2026-10");
+    expect(p.escenariosPrecio).toEqual([{ id: "minimo_12m", nombre: "Los 12 meses más baratos", precio: 33.9, desde: "2019-07", hasta: "2020-06" }]);
     const mad = p.provincias.get("28")!;
-    expect(mad.van_eur_precio_ultimo_mes).toBe(-7e7);
-    expect(mad.van_eur_precio_superior).toBeNull();
+    expect(vanConEscenario(mad, "minimo_12m")).toBe(6e7);
+    expect(vanConEscenario(mad, "ultimo_mes")).toBe(-7e7);
+    expect(vanConEscenario(mad, "maximo_12m")).toBeNull();
   });
 });

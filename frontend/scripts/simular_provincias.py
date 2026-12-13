@@ -39,7 +39,7 @@ import pandas as pd  # noqa: E402
 
 from cpd.config import cargar_settings  # noqa: E402
 from cpd.scoring import INDICADORES_POR_BLOQUE, evaluar, normalizar_min_max, pesos_normalizados  # noqa: E402
-from cpd.simulator import CPDParams, dimensionado, latencia_rtt_ms, pue_estimado  # noqa: E402
+from cpd.simulator import CPDParams, dimensionado, latencia_rtt_ms  # noqa: E402
 from cpd.modelos import significancia  # noqa: E402
 from cpd import fases as cpd_fases  # noqa: E402
 
@@ -86,17 +86,6 @@ PROYECTOS_ANUNCIADOS = {
     "13": "Solaria en Puertollano (40 MW, hasta 200 MW, >150 M€)",
 }
 
-# Modelos que cada tipo de CPD tiene en cuenta (claves de tipos_cpd.tipos.<tipo>.modelos en settings.yaml).
-NOMBRE_MODELO = {
-    "precio_luz": "Precio de la luz a 1 año",
-    "demanda": "Demanda eléctrica por comunidad",
-    "prob_cpd": "Probabilidad de que la provincia tenga CPD",
-    "temperatura": "Temperatura (PUE y free cooling)",
-    "reservas": "Reservas de agua de los embalses",
-    "renovables": "Generación renovable por comunidad",
-    "gas": "Precio del gas (entrada del precio de la luz)",
-    "red": "Capacidad de red y escenarios de demanda",
-}
 # Nombre de cada indicador del score (cpd.scoring.INDICADORES_POR_BLOQUE) para explicarlo en la web.
 NOMBRE_INDICADOR = {
     "capacidad_acceso_mw": "Capacidad de acceso a la red (MW)",
@@ -417,113 +406,66 @@ def _motivos(fila: pd.Series, extra: pd.Series, faltan: list[str]) -> list[str]:
     return motivos
 
 
-def salidas_modelos(curado: Path, panel: pd.DataFrame) -> tuple[pd.DataFrame | None, pd.DataFrame | None, dict[str, Any]]:
-    """Lee las salidas de `python -m cpd.modelos` si existen (probabilidad de CPD y demanda por comunidad).
+def salidas_modelos(curado: Path, panel: pd.DataFrame) -> tuple[pd.DataFrame | None, dict[str, Any] | None]:
+    """Lee de `python -m cpd.modelos` la demanda prevista por comunidad y el precio real de la luz.
 
     Returns:
-        (prob_cpd por provincia, demanda por provincia vía su comunidad, resumen de los modelos para la ficha).
-        Si no se han ejecutado los modelos, devuelve None y el mapa sigue funcionando sin esos campos.
+        (demanda de la comunidad de cada provincia en MWh, precio de la luz observado en €/MWh: ver
+        `cpd.features.precio.resumen_precio_real`). Si no se han ejecutado los modelos, devuelve None y el mapa sigue
+        funcionando sin esos campos.
     """
-    carpeta = curado / "modelos"
-    prob = demanda = None
-    resumen: dict[str, Any] = {}
-    ruta_prob = carpeta / "prob_cpd_provincia.csv"
-    if ruta_prob.exists():
-        prob = pd.read_csv(ruta_prob, dtype={"codigo_provincia": str}).set_index("codigo_provincia")
-        metricas = pd.read_csv(carpeta / "metricas_prob_cpd.csv").set_index("modelo")
-        elegido = str(prob["modelo"].iloc[0])
-        resumen["prob_cpd"] = {
-            "modelo": elegido,
-            "roc_auc": round(float(metricas.loc[elegido, "roc_auc"]), 3),
-            "provincias_con_cpd": int(prob["tiene_cpd"].sum()),
-            "generado": str(prob["generado_en"].iloc[0]),
+    ruta = curado / "modelos" / "previsiones_1_anio.json"
+    if not ruta.exists():
+        return None, None
+    anual = json.loads(ruta.read_text(encoding="utf-8"))
+    filas = [
+        {
+            "codigo_ccaa": codigo,
+            "ultimos_12m_mwh": c["ultimos_12m"],
+            "prevision_12m_mwh": c["prevision_12m"],
+            "prevision_12m_inferior_mwh": c["prevision_12m_inferior"],
+            "prevision_12m_superior_mwh": c["prevision_12m_superior"],
+            "ultimos_12m_hasta": c["hasta"],
         }
+        for codigo, c in anual["demanda"]["ccaa"].items()
+    ]
     mapa_ccaa = panel.drop_duplicates("codigo_provincia").set_index("codigo_provincia")["codigo_ccaa"].astype(str).str.zfill(2)
-    ruta_anual = carpeta / "previsiones_1_anio.json"
-    if ruta_anual.exists():
-        # Previsión a 1 año (cpd.modelos.anual): la que usa el mapa para el precio y la demanda.
-        anual = json.loads(ruta_anual.read_text(encoding="utf-8"))
-        p = anual["precio"]
-        resumen["precio_luz"] = {
-            "modelo": p["modelo"],
-            "miembros": p["miembros"],
-            "media_prevista_eur_mwh": p["media_prevista"],
-            "inferior_eur_mwh": p["media_inferior"],
-            "superior_eur_mwh": p["media_superior"],
-            "ultimo_mes": p["ultimo_mes"],
-            "ultimo_mes_eur_mwh": p["ultimo_mes_valor"],
-            "mae_test_eur_mwh": round(p["error_test"], 2),
-            "mae_validacion_eur_mwh": round(p["error_validacion"], 2),
-            "futuro_gas_anio_eur_mwh": p.get("futuro_gas_anio"),
-            "generado": anual["generado"],
-        }
-        filas = [
-            {
-                "codigo_ccaa": codigo,
-                "ultimos_12m_mwh": c["ultimos_12m"],
-                "prevision_12m_mwh": c["prevision_12m"],
-                "prevision_12m_inferior_mwh": c["prevision_12m_inferior"],
-                "prevision_12m_superior_mwh": c["prevision_12m_superior"],
-                "ultimos_12m_hasta": c["hasta"],
-            }
-            for codigo, c in anual["demanda"]["ccaa"].items()
-        ]
-        demanda = mapa_ccaa.rename("codigo_ccaa").reset_index().merge(pd.DataFrame(filas), on="codigo_ccaa", how="left").set_index("codigo_provincia")
-        resumen["demanda"] = {
-            "modelo": anual["demanda"]["modelo"],
-            "mape_test_pct": round(anual["demanda"]["error_test"], 2),
-            "generado": anual["generado"],
-        }
-        return prob, demanda, resumen
-    ruta_precio = carpeta / "resumen_precio_luz.json"
-    if ruta_precio.exists():
-        p = json.loads(ruta_precio.read_text(encoding="utf-8"))
-        resumen["precio_luz"] = {
-            "modelo": p["modelo"],
-            "media_prevista_eur_mwh": round(p["media_prevista_eur_mwh"], 2),
-            "inferior_eur_mwh": round(p["inferior_eur_mwh"], 2),
-            "superior_eur_mwh": round(p["superior_eur_mwh"], 2),
-            "ultimo_mes": p["ultimo_mes"],
-            "ultimo_mes_eur_mwh": round(p["ultimo_mes_eur_mwh"], 2),
-            "mae_test_eur_mwh": round(p["mae_test_eur_mwh"], 2),
-            "generado": p["generado_en"],
-        }
-    ruta_dem = carpeta / "resumen_demanda_ccaa.csv"
-    if ruta_dem.exists():
-        por_ccaa = pd.read_csv(ruta_dem, dtype={"codigo_ccaa": str})
-        demanda = mapa_ccaa.rename("codigo_ccaa").reset_index().merge(por_ccaa, on="codigo_ccaa", how="left").set_index("codigo_provincia")
-        metricas = pd.read_csv(carpeta / "metricas_demanda.csv")
-        prevision = pd.read_csv(carpeta / "prevision_demanda_ccaa.csv")
-        modelo_12 = str(prevision["modelo"].iloc[0])
-        fila = metricas[(metricas["horizonte_meses"] == 12) & (metricas["modelo"] == modelo_12) & (metricas["particion"] == "test")]
-        resumen["demanda"] = {
-            "modelo": modelo_12,
-            "mape_test_pct": round(float(fila["mape_pct"].iloc[0]), 2) if not fila.empty else None,
-            "generado": str(prevision["generado_en"].iloc[0]),
-        }
-    return prob, demanda, resumen
+    demanda = mapa_ccaa.rename("codigo_ccaa").reset_index().merge(pd.DataFrame(filas), on="codigo_ccaa", how="left").set_index("codigo_provincia")
+    return demanda, anual["precio"]
+
+
+def escenarios_precio(precio: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Precios de la luz que ya han ocurrido (€/MWh), para ver cuánto cambiaría el VAN con cada uno.
+
+    A un año el precio no se puede prever (docs/modelos/precio_luz.md): la incertidumbre se enseña con los 12 meses seguidos
+    más baratos y más caros del histórico y con el último mes completo.
+    """
+    if not precio:
+        return []
+    barato, caro = precio["minimo_12m"], precio["maximo_12m"]
+    return [
+        {"id": "minimo_12m", "nombre": "Los 12 meses más baratos", "precio_eur_mwh": barato["valor"], "desde": barato["desde"], "hasta": barato["hasta"]},
+        {"id": "maximo_12m", "nombre": "Los 12 meses más caros", "precio_eur_mwh": caro["valor"], "desde": caro["desde"], "hasta": caro["hasta"]},
+        {"id": "ultimo_mes", "nombre": "El último mes", "precio_eur_mwh": precio["ultimo_mes_valor"], "desde": precio["ultimo_mes"], "hasta": precio["ultimo_mes"]},
+    ]
 
 
 # Salida de cada modelo en cada provincia: la que se cruza con el VAN en la regresión de la rentabilidad.
 VARIABLES_MODELO: dict[str, tuple[str, str]] = {
     "demanda": ("Demanda prevista de su comunidad (12 meses)", "GWh"),
     "generacion_renovable": ("Renovable generada frente a la demanda de su comunidad (prevista)", "%"),
-    "renovables_pct": ("Cuota renovable prevista de su comunidad", "%"),
     "temperatura": ("Temperatura media prevista (12 meses)", "°C"),
     "reservas": ("Reserva media prevista de los embalses de su cuenca (12 meses)", "%"),
-    "operacion": ("PUE previsto del CPD", ""),
-    "impacto_local": ("Consumo del CPD sobre la demanda de su comunidad", "%"),
-    "empresas": ("Sociedades creadas al año por 10.000 habitantes (previsión)", ""),
-    "medio_plazo": ("Temperatura media prevista dentro de 10 años", "°C"),
-    "prob_cpd": ("Probabilidad de tener CPD", "%"),
-    "sismico": ("Probabilidad de algún terremoto M ≥ 3 el año siguiente", "%"),
+    "operacion": ("PUE del CPD según el clima", ""),
 }
 # Modelos cuya salida es el propio clima (temperatura o PUE): su regresión del VAN no se controla por la temperatura.
-MODELOS_CLIMA: frozenset[str] = frozenset({"temperatura", "operacion", "medio_plazo"})
-# Modelos con una sola cifra para España: no se pueden cruzar con el VAN de cada provincia.
-NACIONALES: dict[str, str] = {
-    "entradas_precio": "Gas, eólica, solar e hidráulica son series nacionales: entran en el VAN solo a través del precio de la luz.",
-    "demanda_10": "La demanda a 10 años es nacional: es la misma cifra para todas las provincias.",
+MODELOS_CLIMA: frozenset[str] = frozenset({"temperatura", "operacion"})
+# Modelos sin una cifra por provincia: no se pueden cruzar con el VAN de cada provincia.
+SIN_PROVINCIA: dict[str, str] = {
+    "cpd_municipal": "Es un modelo por municipio y no entra en el VAN: solo dice dónde se registran CPD.",
+    "precio_luz_dia": "El precio es el mismo en toda la península, así que no separa provincias. El VAN usa el precio real de 12 meses.",
+    "precio_luz_anio": "No se usa en ningún cálculo: solo enseña el límite del modelo.",
+    "sismico": "No entra en el VAN. La clase usa la norma sísmica oficial, no este modelo.",
 }
 
 
@@ -533,25 +475,13 @@ def salidas_modelos_provincia(curado: Path, ccaa_de: dict[str, str], ambito_de: 
     Los modelos por comunidad o por cuenca dan a cada provincia el valor de la suya. Si falta una salida de
     `python -m cpd.modelos`, su columna queda vacía (no se inventa).
     """
-    carpeta = curado / "modelos"
-
-    def json_de(nombre: str) -> dict[str, Any]:
-        ruta = carpeta / nombre
-        return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
-
-    def csv_de(nombre: str, columna: str) -> dict[str, Any]:
-        ruta = carpeta / nombre
-        if not ruta.exists():
-            return {}
-        t = pd.read_csv(ruta, dtype={"codigo_provincia": str})
-        return t.drop_duplicates("codigo_provincia", keep="last").set_index("codigo_provincia")[columna].to_dict()
+    ruta = curado / "modelos" / "previsiones_1_anio.json"
+    anual = json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
 
     def escalar(valor: Any, escala: float = 1.0) -> float | None:
         v = _num(valor)
         return None if v is None else v * escala
 
-    anual = json_de("previsiones_1_anio.json")
-    medio = json_de("prevision_medio_plazo.json")
     codigos = sorted(ccaa_de)
 
     def de_ccaa(bloque: dict[str, Any], clave: str, escala: float = 1.0) -> dict[str, float | None]:
@@ -565,30 +495,20 @@ def salidas_modelos_provincia(curado: Path, ccaa_de: dict[str, str], ambito_de: 
         ambitos = (anual.get("reservas") or {}).get("ambitos") or {}
         valores = [v for v in (_num(x.get("valor")) for x in (ambitos.get(ambito_de.get(c, "")) or {}).get("prevision") or []) if v is not None]
         reservas[c] = float(np.mean(valores)) if valores else None
-    prob = csv_de("prob_cpd_provincia.csv", "prob_cpd")
-    sismo = csv_de("prevision_sismico.csv", "prob")
     columnas = {
         "demanda": de_ccaa((anual.get("demanda") or {}).get("ccaa") or {}, "prevision_12m", 1e-3),
         "generacion_renovable": de_ccaa((anual.get("cobertura_renovable") or {}).get("ccaa") or {}, "cobertura_prevista_pct"),
-        "renovables_pct": de_ccaa((anual.get("renovables") or {}).get("ccaa") or {}, "media_prevista"),
         "temperatura": de_provincia((anual.get("temperatura") or {}).get("provincias") or {}, "media_prevista"),
         "reservas": reservas,
         "operacion": de_provincia((anual.get("operacion") or {}).get("provincias") or {}, "pue_previsto"),
-        "impacto_local": de_provincia((anual.get("impacto_local") or {}).get("provincias") or {}, "pct_demanda_ccaa"),
-        "empresas": de_provincia((anual.get("empresas") or {}).get("provincias") or {}, "por_10000_hab"),
-        "medio_plazo": de_provincia(medio.get("provincias") or {}, "temp_final_c"),
-        "prob_cpd": {c: escalar(prob.get(c), 100) for c in codigos},
-        "sismico": {c: escalar(sismo.get(c), 100) for c in codigos},
     }
     return pd.DataFrame(columnas, index=codigos).astype(float)
 
 
-def regresiones_van(van: pd.Series, salidas: pd.DataFrame, van_precio: dict[str, pd.Series], precios: dict[str, float],
-                    temperatura: pd.Series | None = None) -> dict[str, Any]:
+def regresiones_van(van: pd.Series, salidas: pd.DataFrame, temperatura: pd.Series | None = None) -> dict[str, Any]:
     """Regresión lineal del VAN (€) de las provincias sobre la salida de cada modelo (`cpd.modelos.significancia`).
 
-    El precio de la luz es nacional: su regresión usa el VAN de cada provincia con cada precio (media de 12 meses del
-    mapa y escenarios del modelo de precios). Los modelos solo nacionales llevan el motivo por el que no hay regresión.
+    Los modelos sin cifra por provincia llevan el motivo por el que no hay regresión.
 
     Con `temperatura` (°C, la que fija el PUE en el simulador), cada regresión lleva también `controlada`: la pendiente
     con la misma temperatura. Entre provincias el VAN depende casi solo del clima, así que una salida que se mueve con
@@ -602,12 +522,7 @@ def regresiones_van(van: pd.Series, salidas: pd.DataFrame, van_precio: dict[str,
         if res and temperatura is not None and modelo not in MODELOS_CLIMA:
             res["controlada"] = significancia.regresion_controlada(x, van, temperatura.reindex(van.index))
         salida[modelo] = res or {"motivo": "Sin datos suficientes o sin variación entre provincias."}
-    pares = [(precios[clave], v) for clave, serie in van_precio.items() if clave in precios for v in serie]
-    res = significancia.regresion_lineal([x for x, _ in pares], [y for _, y in pares])
-    if res:
-        res["nota"] = f"VAN de cada provincia con {len(van_precio)} precios de la luz (media de 12 meses y escenarios del modelo)"
-    salida["precio"] = res or {"motivo": "Sin escenarios de precio."}
-    salida.update({m: {"motivo": motivo} for m, motivo in NACIONALES.items()})
+    salida.update({m: {"motivo": motivo} for m, motivo in SIN_PROVINCIA.items()})
     return salida
 
 
@@ -616,87 +531,60 @@ def regresiones_van(van: pd.Series, salidas: pd.DataFrame, van_precio: dict[str,
 FACTORES_FASES: dict[str, tuple[str, str]] = {
     "mano_obra": ("Obreros que faltan en la provincia (frente a sus parados de construcción e industria)", "personas"),
     "suelo": ("Precio del suelo urbano", "€/m²"),
-    "medio_plazo": ("Clima previsto para ese año (modelo de clima a 10 años): más calor, más PUE y más factura", "°C"),
+    "clima": ("Temperatura media de la provincia: más calor, más PUE y más factura", "°C"),
 }
 MOTIVO_USO_FASES: dict[str, str] = {
     "decision": "Cambia la clase del mapa, no el flujo de caja: el mismo CPD paga y cobra lo mismo en cada provincia.",
     "contexto": "Se enseña en la ficha: no cambia ni la clase ni el flujo de caja.",
-    "no_usado": "No se usa en la decisión.",
-    "escenario": "Es nacional: mueve el flujo de todas las provincias por igual, así que no las separa.",
-    "entrada": "Entra en el precio de la luz, que es nacional: no separa a las provincias.",
+    "operar": "El precio es el mismo en toda la península y el ahorro de mover trabajo de día no está en el flujo de caja.",
+    "comparar": "No se usa en ningún cálculo: solo enseña el límite del modelo.",
 }
 MOTIVO_MODELO_FASES: dict[str, str] = {
-    "temperatura": "Prevé los 12 meses siguientes, que caen en la obra; en la operación manda el clima a 10 años.",
-    "operacion": "El PUE sale del clima previsto: su efecto está en la fila del clima a 10 años.",
-    "demanda_10": "Es nacional: la misma cifra en todas las provincias.",
+    "temperatura": "Prevé los 12 meses siguientes, que caen en la obra; en la operación cuenta la temperatura media (fila del clima).",
+    "operacion": "El PUE sale de la temperatura: su efecto está en la fila del clima.",
 }
-
-
-def clima_previsto(curado: Path) -> pd.DataFrame:
-    """Temperatura media anual prevista por provincia (filas) y años vista 1, 2… (columnas), del modelo de clima a
-    10 años (`prevision_medio_plazo.json`). Vacía si no se ha ejecutado."""
-    ruta = curado / "modelos" / "prevision_medio_plazo.json"
-    if not ruta.exists():
-        return pd.DataFrame()
-    provincias = json.loads(ruta.read_text(encoding="utf-8")).get("provincias") or {}
-    filas = {}
-    for codigo, d in provincias.items():
-        prevision = sorted((p for p in d.get("prevision") or [] if _num(p.get("valor")) is not None), key=lambda p: p["anio"])
-        filas[codigo] = {h + 1: _num(p["valor"]) for h, p in enumerate(prevision)}
-    return pd.DataFrame.from_dict(filas, orient="index")
 FINANZAS_FASES = ("ingresos_alquiler_eur", "ingresos_energia_eur", "opex_energia_eur", "opex_agua_eur", "opex_personal_eur",
                   "opex_mantenimiento_eur", "opex_impuestos_eur")
 
 
 def analisis_fases(r_t: pd.DataFrame, df: pd.DataFrame, trabajo: pd.DataFrame, obreros_pico: float | None, params_t: CPDParams,
-                   ajustes_t: dict[str, Any], fases: cpd_fases.Fases, ha_por_mw: float, clima: pd.DataFrame,
+                   ajustes_t: dict[str, Any], fases: cpd_fases.Fases, ha_por_mw: float,
                    catalogo: list[tuple[str, str, str]]) -> dict[str, Any]:
     """Vida del CPD por fases para un tipo: flujo de cada año (media y extremos entre provincias), VAN y recuperación
     con obra y arranque, y la significancia de cada factor en cada año (`cpd.fases`).
 
     El suelo se compra al precio medio del suelo urbano de la provincia (cota alta: el industrial suele ser más
     barato); sin dato, cuenta 0 €. Los obreros que la provincia no cubre con sus parados vienen de fuera con dieta.
-    En la operación, la factura de la luz de cada año sigue el PUE del clima previsto para ese año (año de operación k
-    = obra + k años vista; más allá del horizonte del modelo, su último año). Los demás modelos salen como filas con
-    el motivo por el que no cambian el flujo entre provincias (`catalogo`: id, nombre y uso de cada ficha).
+    En la operación, la factura de la luz sale del PUE con la temperatura media real de la provincia, igual todos los
+    años: no hay un modelo de clima a 10 años que mejore a repetir el clima actual (docs/analisis/seleccion_modelos.md).
+    Los demás modelos salen como filas con el motivo por el que no cambian el flujo entre provincias (`catalogo`: id,
+    nombre y uso de cada ficha).
     """
     vida = int(params_t.vida_util_anos)
-    horizonte = max(clima.columns) if len(clima.columns) else 0
-
-    def clima_anio(codigo: str, j: int) -> float | None:
-        """Temperatura prevista para el año de operación j (0 = primero) en la provincia."""
-        if not horizonte or codigo not in clima.index:
-            return None
-        return _num(clima.loc[codigo, min(fases.obra_anios + j + 1, horizonte)])
     superficie_m2 = params_t.potencia_ti_mw * ha_por_mw * 10_000
     datos = df.set_index("codigo_provincia")
     disponibles = pd.Series({c: (sum(_num(trabajo.loc[c, k]) or 0 for k in ("paro_construccion", "paro_industria"))
                                  if c in trabajo.index else np.nan) for c in r_t.index}, dtype=float)
-    suelo = pd.to_numeric(datos.get("precio_suelo_urbano_eur_m2"), errors="coerce").reindex(r_t.index)         if "precio_suelo_urbano_eur_m2" in datos else pd.Series(np.nan, index=r_t.index)
+    suelo = pd.to_numeric(datos.get("precio_suelo_urbano_eur_m2"), errors="coerce").reindex(r_t.index) \
+        if "precio_suelo_urbano_eur_m2" in datos else pd.Series(np.nan, index=r_t.index)
     flujos = {}
-    clima_por_anio = {}
     for codigo in r_t.index:
         fin = {k: float(r_t.loc[codigo, k]) for k in FINANZAS_FASES}
         precio = _num(suelo.get(codigo))
-        pue_base = _num(r_t.loc[codigo, "pue_aplicado"])
-        temps = [clima_anio(codigo, j) for j in range(vida)]
-        escala = ([pue_estimado(t, params_t.tipo_refrigeracion) / pue_base if t is not None else 1.0 for t in temps]
-                  if pue_base else None)
-        clima_por_anio[codigo] = [np.nan] * fases.obra_anios + [np.nan if t is None else t for t in temps]
         flujos[codigo] = cpd_fases.flujos_provincia(
             fin, fases, params_t.inversion_eur, (precio or 0.0) * superficie_m2, obreros_pico or 0.0,
-            _num(disponibles.get(codigo)), float(ajustes_t["precios"]["ocupacion"]), vida, escala)
+            _num(disponibles.get(codigo)), float(ajustes_t["precios"]["ocupacion"]), vida)
     tabla = pd.DataFrame.from_dict(flujos, orient="index")
     # Obreros que faltan cada año (0 cuando ya no hay obra): es lo que de verdad cuesta, no el número de parados.
     faltan = pd.DataFrame(0.0, index=r_t.index, columns=tabla.columns)
     for c in r_t.index:
         for k, v in enumerate(cpd_fases.obreros_desplazados(obreros_pico or 0.0, _num(disponibles.get(c)), fases)):
             faltan.loc[c, k] = v
-    # Clima del año (solo en la operación; en la obra no entra en el flujo y vale lo mismo en todas: no separa).
-    clima_tabla = pd.DataFrame.from_dict(clima_por_anio, orient="index").fillna(0.0) if clima_por_anio else faltan * 0
-    clima_tabla.columns = tabla.columns
+    # La temperatura solo entra en el flujo cuando el CPD funciona: en la obra vale 0 en todas (no separa).
+    temperatura = pd.to_numeric(r_t["temp_media_c"], errors="coerce")
+    clima = pd.DataFrame({k: temperatura * (k >= fases.obra_anios) for k in tabla.columns})
     importancia = cpd_fases.importancia_por_anio(tabla, pd.DataFrame({"suelo": suelo}),
-                                                 {"mano_obra": faltan, "medio_plazo": clima_tabla})
+                                                 {"mano_obra": faltan, "clima": clima})
     tasa = float(ajustes_t["precios"]["tasa_descuento"])
     vans = pd.Series({c: cpd_fases.van_fases(f, tasa) for c, f in flujos.items()})
     recuperacion = pd.Series({c: cpd_fases.payback_fases(f) for c, f in flujos.items()}, dtype=float)
@@ -716,7 +604,7 @@ def analisis_fases(r_t: pd.DataFrame, df: pd.DataFrame, trabajo: pd.DataFrame, o
             {"id": f, "nombre": FACTORES_FASES[f][0], "unidad": FACTORES_FASES[f][1], "por_anio": importancia["factores"][f]}
             for f in FACTORES_FASES
         ] + [
-            {"id": i, "nombre": nombre, "unidad": "", "por_anio": [], "motivo": MOTIVO_MODELO_FASES.get(i) or MOTIVO_USO_FASES.get(uso, "")}
+            {"id": i, "nombre": nombre, "unidad": "", "por_anio": [], "motivo": MOTIVO_MODELO_FASES.get(i) or MOTIVO_USO_FASES[uso]}
             for i, nombre, uso in catalogo if i not in FACTORES_FASES
         ],
         "van": rango(vans), "recuperacion_anios": rango(recuperacion, 1),
@@ -739,27 +627,20 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     params = CPDParams(**{k: v for k, v in settings.get("cpd_por_defecto", {}).items() if k in validos})
 
     df, meta = entradas(actual, panel, curado)
-    prob, demanda, resumen_modelos = salidas_modelos(curado, panel)
+    demanda, precio_real = salidas_modelos(curado, panel)
+    precios_reales = escenarios_precio(precio_real)
     ambito_de = {k: v for k, v in panel.drop_duplicates("codigo_provincia").set_index("codigo_provincia")["ambito_hidrografico"].items() if isinstance(v, str)}
     ccaa_de = panel.drop_duplicates("codigo_provincia").set_index("codigo_provincia")["codigo_ccaa"].astype(str).str.zfill(2).to_dict()
     ajustes = copy.deepcopy(settings)
     ajustes["precios"]["precio_electricidad_eur_mwh"] = meta["precio_12m"]
     r = evaluar(df, params, ajustes).set_index("codigo_provincia", drop=False)
     a = actual.set_index("codigo_provincia")
-    # Sensibilidad del VAN al precio de la luz (modelo precio_luz): extremos del rango probable y «último mes».
+    # Sensibilidad del VAN al precio de la luz, con precios que ya han ocurrido.
     van_con_precio: dict[str, pd.Series] = {}
-    precio_luz = resumen_modelos.get("precio_luz")
-    if precio_luz:
-        escenarios = (
-            ("previsto", precio_luz["media_prevista_eur_mwh"]),
-            ("inferior", precio_luz["inferior_eur_mwh"]),
-            ("superior", precio_luz["superior_eur_mwh"]),
-            ("ultimo_mes", precio_luz["ultimo_mes_eur_mwh"]),
-        )
-        for clave, precio in escenarios:
-            escenario = copy.deepcopy(settings)
-            escenario["precios"]["precio_electricidad_eur_mwh"] = precio
-            van_con_precio[clave] = evaluar(df, params, escenario).set_index("codigo_provincia")["van_eur"]
+    for e in precios_reales:
+        escenario = copy.deepcopy(settings)
+        escenario["precios"]["precio_electricidad_eur_mwh"] = e["precio_eur_mwh"]
+        van_con_precio[e["id"]] = evaluar(df, params, escenario).set_index("codigo_provincia")["van_eur"]
 
     orden = list(r.index)
     red = capacidad_red_provincia(ccaa_de)
@@ -869,6 +750,12 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         Se repite el cálculo completo del mapa quitando o cambiando una sola entrada y se cuenta cuántas de las 52
         provincias cambian de clase. Es un análisis de ablación: mide lo que el modelo decide de verdad, no su acierto.
         """
+        def cifra(valor: float, decimales: int = 1) -> str:
+            return f"{valor:.{decimales}f}".replace(".", ",")
+
+        def mes(clave: str) -> str:
+            return f"{clave[5:7]}/{clave[:4]}"
+
         def variante(id_: str, nombre: str, tipo: str, uso: str, texto: str, *, df_x: pd.DataFrame = df,
                      params_x: CPDParams = params_t, ajustes_x: dict[str, Any] = ajustes_t, peso: float = peso_t,
                      peso_ot: float = peso_ot_t) -> dict[str, Any]:
@@ -884,20 +771,17 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                      "decision", "Con la cobertura real de los últimos 12 meses en lugar de la prevista",
                      df_x=df.assign(cobertura_renovable_pct=cobertura_real.to_numpy())),
             variante("pue_clima", "Sin el PUE según el clima (modelo de operación)", "modelo", "decision",
-                     f"Con el mismo PUE ({params_t.pue:.2f}) en todas las provincias, sin tener en cuenta el clima",
+                     f"Con el mismo PUE ({cifra(params_t.pue, 2)}) en todas las provincias, sin tener en cuenta el clima",
                      params_x=replace(params_t, usar_pue_estimado=False)),
         ]
-        if precio_luz:
-            for clave, precio, etiqueta, corto in (
-                    ("previsto", precio_luz["media_prevista_eur_mwh"], "la media prevista", "media prevista"),
-                    ("inferior", precio_luz["inferior_eur_mwh"], "el límite bajo de la banda", "límite bajo"),
-                    ("superior", precio_luz["superior_eur_mwh"], "el límite alto de la banda", "límite alto")):
-                escenario = copy.deepcopy(ajustes_t)
-                escenario["precios"]["precio_electricidad_eur_mwh"] = precio
-                filas.append(variante(
-                    f"precio_luz_{clave}", f"Precio de la luz previsto: {corto}", "modelo", "escenario",
-                    f"VAN con {etiqueta} ({precio:.1f} €/MWh) en lugar de la media real de 12 meses "
-                    f"({meta['precio_12m']:.1f} €/MWh)", ajustes_x=escenario))
+        for e in precios_reales:
+            escenario = copy.deepcopy(ajustes_t)
+            escenario["precios"]["precio_electricidad_eur_mwh"] = e["precio_eur_mwh"]
+            periodo = f"de {mes(e['desde'])}" + ("" if e["desde"] == e["hasta"] else f" a {mes(e['hasta'])}")
+            filas.append(variante(
+                f"precio_luz_{e['id']}", f"Precio de la luz: {e['nombre'].lower()}", "dato", "escenario",
+                f"VAN con el precio real {periodo} ({cifra(e['precio_eur_mwh'])} €/MWh) en lugar de la media de los últimos "
+                f"12 meses ({cifra(meta['precio_12m'])} €/MWh)", ajustes_x=escenario))
         if peso_t > 0:
             filas.append(variante("demanda_clientes", "Sin la demanda de clientes (población, INE)", "dato", "decision",
                                   "Sin la demanda: idoneidad = solo viabilidad técnica", peso=0.0))
@@ -918,12 +802,14 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
     salidas_prov = salidas_modelos_provincia(curado, ccaa_de, ambito_de)
     fases_cfg = cpd_fases.leer_fases(settings)
     fases_tipo: dict[str, dict[str, Any]] = {}
-    clima_fases = clima_previsto(curado)
     from cpd.modelos.fichas import CATALOGO  # noqa: PLC0415  (id, nombre y uso de cada modelo)
 
     catalogo_fases = [(e["id"], e["nombre"], e["uso"]) for e in CATALOGO]
     for clave_tipo, ficha in tipos.items():
-        campos = {k: ficha[k] for k in ("potencia_ti_mw", "inversion_eur", "personal", "latencia_max_ms") if k in ficha}
+        campos = {k: ficha[k] for k in ("potencia_ti_mw", "inversion_eur", "personal", "latencia_max_ms", "pue_base", "pue_por_grado")
+                  if k in ficha}
+        if "pue_base" in ficha:  # PUE fijo de la ablación «sin el clima»: el de este tipo a 15 °C
+            campos["pue"] = ficha["pue_base"]
         params_t = replace(params, **campos)
         pesos_t = ficha.get("pesos")
         venta = ficha.get("precio_venta_eur_kw_mes")
@@ -948,21 +834,18 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         importancia[clave_tipo] = importancia_tipo(
             clase_t, idon_t, params_t, ajustes_t, pesos_t, peso_t, peso_ot_t, _num(ficha.get("trabajadores_obra_pico")))
         van_t: dict[str, pd.Series] = {}
-        if precio_luz:
-            for clave, precio in escenarios:
-                escenario = copy.deepcopy(ajustes_t)
-                escenario["precios"]["precio_electricidad_eur_mwh"] = precio
-                van_t[clave] = evaluar(df, params_t, escenario, pesos_t).set_index("codigo_provincia")["van_eur"]
+        for e in precios_reales:
+            escenario = copy.deepcopy(ajustes_t)
+            escenario["precios"]["precio_electricidad_eur_mwh"] = e["precio_eur_mwh"]
+            van_t[e["id"]] = evaluar(df, params_t, escenario, pesos_t).set_index("codigo_provincia")["van_eur"]
         # Regresión lineal de la rentabilidad (VAN) sobre la salida de cada modelo, con el VAN de este tipo de CPD.
-        van_base_t = pd.to_numeric(r_t["van_eur"], errors="coerce")
-        precios_t = {"mapa": meta["precio_12m"], **(dict(escenarios) if precio_luz else {})}
-        regresion[clave_tipo] = regresiones_van(van_base_t, salidas_prov, {"mapa": van_base_t, **van_t}, precios_t,
+        regresion[clave_tipo] = regresiones_van(pd.to_numeric(r_t["van_eur"], errors="coerce"), salidas_prov,
                                                 pd.to_numeric(r_t["temp_media_c"], errors="coerce"))
         # Vida del CPD por fases: qué separa a las provincias en la obra, el arranque y la operación (cpd.fases).
         if fases_cfg:
             fases_tipo[clave_tipo] = analisis_fases(
                 r_t, df, trabajo, _num(ficha.get("trabajadores_obra_pico")), params_t, ajustes_t, fases_cfg,
-                float((settings.get("terreno") or {}).get("superficie_ha_por_mw", 0.1)), clima_fases, catalogo_fases)
+                float((settings.get("terreno") or {}).get("superficie_ha_por_mw", 0.1)), catalogo_fases)
         obreros = _num(ficha.get("trabajadores_obra_pico"))
         for codigo in r_t.index:
             fila_t = r_t.loc[codigo]
@@ -1045,7 +928,6 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "horas_free_cooling_anual": _redondeo(fila["horas_free_cooling_anual"], 0),
                 "reserva_hidrica_pct": _redondeo(fila["reserva_hidrica_pct"], 1),
                 "estres_hidrico": _redondeo(fila["estres_hidrico_idx"], 3),
-                "prob_cpd": _redondeo(prob.loc[codigo, "prob_cpd"], 4) if prob is not None and codigo in prob.index else None,
                 "demanda_ccaa_ultimos_12m_mwh": _redondeo(dem["ultimos_12m_mwh"], 0) if dem is not None else None,
                 "demanda_ccaa_prevision_12m_mwh": _redondeo(dem["prevision_12m_mwh"], 0) if dem is not None else None,
                 "demanda_ccaa_prevision_inferior_mwh": _redondeo(dem["prevision_12m_inferior_mwh"], 0) if dem is not None else None,
@@ -1110,7 +992,8 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
         ],
         "granularidad_geografica": "provincia",
         "no_evaluado_a_escala_provincial": NO_PROVINCIALES,
-        "modelos": resumen_modelos,
+        # Precios reales con los que se repite el VAN (`van_eur_precio_<id>` de cada provincia).
+        "escenarios_precio": precios_reales,
         "tipo_cpd_por_defecto": tipo_defecto,
         "tipos_cpd": [
             {
@@ -1123,7 +1006,6 @@ def simular(curado: Path = CURADO) -> dict[str, Any]:
                 "precio_venta_eur_kw_mes": _num(ficha.get("precio_venta_eur_kw_mes"))
                 or _num(settings["precios"].get("precio_venta_eur_kw_mes")),
                 "pesos": {k: round(v, 4) for k, v in pesos_normalizados(ficha.get("pesos"), settings).items()},
-                "modelos": [{"id": m, "nombre": NOMBRE_MODELO.get(m, m)} for m in ficha.get("modelos", [])],
                 "peso_demanda": float(ficha.get("peso_demanda") or 0.0),
                 "validacion": validacion.get(clave_tipo, {}),
                 "peso_red_otorgada": float(ficha.get("peso_red_otorgada") or 0.0),
@@ -1161,12 +1043,6 @@ def copiar_previsiones(curado: Path = CURADO, salida: Path = SALIDA.parent / "pr
     if not origen.exists():
         return None
     datos = json.loads(origen.read_text(encoding="utf-8"))
-    diez = curado / "modelos" / "prevision_10_anios.json"
-    if diez.exists():
-        datos["demanda_10_anios"] = json.loads(diez.read_text(encoding="utf-8"))
-    medio = curado / "modelos" / "prevision_medio_plazo.json"
-    if medio.exists():
-        datos["medio_plazo"] = json.loads(medio.read_text(encoding="utf-8"))
     escenarios = curado / "modelos" / "escenarios_demanda.json"
     if escenarios.exists():
         datos["escenarios_demanda"] = json.loads(escenarios.read_text(encoding="utf-8"))
@@ -1181,6 +1057,15 @@ def copiar_previsiones(curado: Path = CURADO, salida: Path = SALIDA.parent / "pr
     from cpd.modelos import fichas
 
     datos["fichas_modelos"] = fichas.construir(curado)
+    # Comparaciones con CPD reales: examen del modelo municipal y PUE publicado por los operadores.
+    from cpd.modelos import pue_real
+
+    # El mismo método del precio de la luz a distintos plazos, y las zonas con terremotos.
+    for nombre in ("cpd_municipal", "precio_luz", "sismico"):
+        ruta = curado / "modelos" / f"{nombre}.json"
+        if ruta.exists():
+            datos[nombre] = json.loads(ruta.read_text(encoding="utf-8"))
+    datos["pue_real"] = pue_real.resumen()
     salida.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return salida
 

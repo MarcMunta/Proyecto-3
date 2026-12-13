@@ -1,12 +1,44 @@
 ---
 tags: [metodologia, estado, auditoria, plan, p3]
 estado: borrador
-actualizado: 2026-12-12
+actualizado: 2026-12-13
 ---
 
 # 07 · Estado actual (auditoría y plan)
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
+
+## Un modelo que acierta y otro que no: luz y terremotos (13/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
+
+- **Motivo (I100):** el equipo pregunta si los terremotos, la luz, el gas y el tiempo se pueden usar con machine learning, y pide enseñar un modelo muy bueno al lado de uno que no funcione tan bien.
+- **Precio de la luz de mañana:** 86,6 % de acierto en validación y 88,4 % en la prueba; repetir el precio de hoy, 82,2 y 81,1 % (p < 0,001). Usa el precio, el gas, el viento, el sol y la temperatura de cada día. Gana hasta 7 días vista, justo hasta donde llega la previsión del tiempo.
+- **Precio de la luz a un año:** 30,4 % y 45,0 % con el mismo método y los mismos datos. No gana a una media reciente (p = 0,416). Se enseña solo para comparar.
+- **Para qué sirve el bueno:** mover trabajo que puede esperar a los días baratos ahorra 35,4 € por MWh movido en la prueba, el 82 % de lo posible.
+- **Zonas con terremotos:** 967 zonas de 25 km en vez de 52 provincias. Un 8,0 % menos de error que la mejor regla (p = 0,001) y un 11,4 % en la prueba. En señalar las 100 primeras zonas empata con la regla «igual que el último año» (19 de 38).
+- **Efecto en el mapa:** ninguno. No cambia la clase, la idoneidad ni el VAN de ninguna provincia; la norma NCSE-02 y el precio real de 12 meses siguen mandando.
+- **Límites que se publican:** el precio se examina con el tiempo que hizo de verdad (con el tiempo mal previsto a propósito, 85,5 y 86,5 %); el 10 % de carga movible es un supuesto; el modelo sísmico exagera un poco la probabilidad y no predice terremotos grandes.
+- **Publicación local:** `20261213T173224Z-4dac7bd76ec5`, con todos los modelos reentrenados. Tests: 278 de Python y 86 del frontend, build correcto.
+
+## Solo los modelos que sirven (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
+
+- **Motivo (I99):** el equipo pide quitar los modelos a 10 años y los que no son útiles ni significativos, y explicar por qué sirven los demás. Análisis completo en `docs/analisis/seleccion_modelos.md`.
+- **Criterio:** un modelo se queda si acierta más que su referencia y, además, cambia la clase de alguna provincia o responde a una pregunta que nadie más responde.
+- **Se quedan seis:** demanda (21,4 % menos de error que la referencia), generación renovable (23,8 %), temperatura (22,0 %) y reservas (27,4 %) a 1 año, operación (PUE según el clima) y CPD nuevos por municipio (8,6 %).
+- **Se quitan:** demanda, temperatura y agua a 10 años; precio de la luz, con el gas y la eólica, solar e hidráulica que lo alimentaban; % renovable; sociedades creadas; probabilidad de CPD por provincia y riesgo sísmico. El impacto local queda como cálculo con datos reales (`cpd.impacto_local`).
+- **Efecto en el mapa:** ninguno. Comparados el mapa anterior y el nuevo, las 52 provincias tienen la misma clase, idoneidad y VAN en los cuatro tipos de CPD.
+- **Precio de la luz:** en lugar de una previsión, el VAN se calcula con la media real de 12 meses (80,5 €/MWh) y se enseña con los 12 meses más baratos (33,3) y más caros (193,3) que ya han ocurrido.
+- **Consecuencia en el enunciado:** P5 (demanda a 10 años) se responde con escenarios y A3 (medio plazo) baja a 🟡, porque ningún modelo a 10 años superaba a «no cambia».
+- **Límites que se publican:** con la cobertura renovable real en vez de la prevista solo cambian de clase 3 casos (2 en hiperescala y 1 en IA); la demanda y la temperatura ganan a su referencia en los 48 orígenes de validación, pero no en el único año de prueba.
+- **Publicación local:** `20261212T214019Z-3d99d4368fd1`, con los modelos reentrenados. Tests: 274 de Python y 80 del frontend, build correcto.
+
+## Los modelos frente a los CPD reales (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
+
+- **Motivo (I98):** el profesor pide más modelos que aprendan de los datos y compararlos con CPD reales.
+- **Modelo municipal:** aprende con los CPD de PeeringDB en 62.260 municipios de Europa y se examina en España, que no ha visto. De los 33 CPD registrados en 2020-2026, 19 caen en sus 50 primeros municipios (57,6 %), frente al 42,4 % de la población. **Empata con la regla «donde ya hay CPD»** y no sirve para hiperescala, que no está en PeeringDB. No cambia la clase del mapa.
+- **PUE corregido:** hiperescala e IA parten de 1,11 (AWS Europa, 2025) y suben 0,003 por °C (32 centros de Google), en vez de 1,45 y 0,01. El alquiler se recalibra con la regla de siempre: 120 y 130 €/kW·mes (antes, 125 y 135). VAN de Madrid: hiperescala de 46,8 a 27,0 M€; IA de 158,6 a 119,0 M€. Cambian de clase Albacete (hiperescala) y Cádiz (IA), de baja a media. Edge y colocation no cambian.
+- **Web:** sección «Los modelos frente a los CPD reales» en Modelos, con aciertos, fallos y su porqué, en español e inglés.
+- **Publicación local:** `20261212T191848Z-d78896f3021d` (sin reentrenar el resto). Tests: 306 de Python y 80 del frontend, build correcto.
+- **Pendiente de decidir:** PUE del sector (1,38) en colocation; no cambia ninguna clase y el VAN de Madrid pasaría de 6,1 a 10,3 M€.
 
 ## Bronze, Silver y Gold de todos los datos (11/12/2026, rama `feature/gold-demanda-provincia`)
 
@@ -202,7 +234,7 @@ y los pocos datos demo que siguen en la aplicación pueden confundirse con datos
 | Informe de origen de datos | `docs/datos/README.md` es borrador; falta la lista de todas las fuentes del enunciado y sus licencias |
 | Limpieza y validación | Criterio de NaN en `curado.py`; falta informe de calidad, atípicos y política de imputación |
 | Modelado de datos | Dimensiones y vista de hechos en DuckDB; falta documento, diagrama y granularidad declarada |
-| Previsión | Validada a 1 año (48 orígenes; significancia frente a la referencia, 01/12/2026) y a 10 años (demanda nacional, temperatura, consumo del CPD y agua; 18/11/2026); emisiones a 10 años no validables (mix por comunidad solo desde 2015) |
+| Previsión | Validada a 1 año (48 orígenes; significancia frente a la referencia). A 10 años no hay modelo: ninguno superaba a «no cambia» y se quitaron el 12/12/2026; la demanda a 10 años son escenarios (A3) |
 | Simulador | Faltan parámetros del CPD: superficie, salas, racks, servidores, almacenamiento PB, TFLOPS, tráfico Gbps, operadores; tier solo informativo |
 | Escenarios y dashboards | Datos demo sintéticos en la app; sin manual de usuario |
 | Variables territoriales | Muchas variables del brief no están en el panel (densidad, envejecimiento, nivel educativo, distancia a autopistas/puertos/aeropuertos, fibra, 5G…) |
@@ -236,7 +268,7 @@ y los pocos datos demo que siguen en la aplicación pueden confundirse con datos
 
 ## Las 8 faltas más importantes por prioridad
 
-1. ~~Modelos frente al baseline, EDA, métricas y validación temporal~~ (hecho el 17/11/2026). Queda: **previsión a 10 años validada** (P5) y **notebook de EDA** (B5).
+1. ~~Modelos frente al baseline, EDA, métricas y validación temporal~~ (hecho el 17/11/2026). La demanda a 10 años (P5) se responde con escenarios. Queda el **notebook de EDA** (B5).
 2. **Revisar el simulador**, que hoy solo distingue provincias por el clima (la demanda errónea de REData ya se filtra en el curado).
 3. **Informe de análisis final** que integre `eda_panel.md` y `metricas.md` (F3).
 4. **Informe de origen y calidad** con todas las fuentes, licencias, nulos y atípicos (F1, B3; fases 1-2).

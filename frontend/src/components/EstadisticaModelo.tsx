@@ -30,8 +30,10 @@ const MARCAS_P = [0.001, 0.01, 0.05, 1];
 const decimalesMarca = (m: number) => (m < 0.01 ? 3 : m < 0.1 ? 2 : m < 1 ? 1 : 0);
 
 /** ¿Acierta más que la referencia ingenua por algo más que azar? Veredicto, p-valor sobre su escala y detalle. */
-export function ContrasteTarjeta({ contraste, etiqueta, nombres, elegido }: {
+export function ContrasteTarjeta({ contraste, etiqueta, nombres, elegido, soloComparar = false }: {
   contraste: ContrasteModelo | null; etiqueta: string | null; nombres: Record<string, string>; elegido?: string | null;
+  /** El modelo solo se enseña como contraejemplo: ni él ni su referencia entran en ningún cálculo. */
+  soloComparar?: boolean;
 }) {
   const titulo = `${t("¿Acierta más que la referencia ingenua?", "Is it more accurate than the naive baseline?")}${etiqueta ? ` · ${td(etiqueta)}` : ""}`;
   if (!contraste) {
@@ -49,26 +51,26 @@ export function ContrasteTarjeta({ contraste, etiqueta, nombres, elegido }: {
     );
   }
   const c = contraste;
-  const clasificador = c.prueba.startsWith("Mann");
+  const [unidadesEs, unidadesEn] = c.prueba.includes("por municipio") ? ["municipios", "municipalities"]
+    : c.prueba.includes("por ventana") ? ["ventanas de 12 meses", "12-month windows"] : ["orígenes", "origins"];
   // La referencia o el candidato son un identificador («estacional») o, en los modelos encadenados, una frase suelta.
   const nombreDe = (id: string) => (/\s/.test(id) ? td(id.charAt(0).toUpperCase() + id.slice(1)) : td(nombreModelo(id, nombres)));
-  const referencia = clasificador ? td(c.referencia) : nombreDe(c.referencia);
+  const referencia = nombreDe(c.referencia);
   const candidato = c.candidato ? nombreDe(c.candidato) : null;
   const prueba = td(c.prueba);
-  const detalle = clasificador
-    ? t(`${prueba}: AUC ${num(c.estadistico, 2)} frente a 0,5 (azar), con ${num(c.n)} casos fuera de muestra${c.positivos != null ? ` (${num(c.positivos)} positivos)` : ""}.`,
-      `${prueba}: AUC ${num(c.estadistico, 2)} against 0.5 (chance), with ${num(c.n)} out-of-sample cases${c.positivos != null ? ` (${num(c.positivos)} positive)` : ""}.`)
-    : c.motivo
+  const detalle = c.motivo
       ? t(`${prueba} frente a «${referencia}»: ${c.motivo}`, `${prueba} against “${referencia}”: ${td(c.motivo)}`)
-      : t(`${prueba}${candidato ? ` de «${candidato}»` : ""} frente a «${referencia}», con ${num(c.n)} orígenes de validación${
+      : t(`${prueba}${candidato ? ` de «${candidato}»` : ""} frente a «${referencia}», con ${num(c.n)} ${unidadesEs} de validación${
         c.mejoraPct != null ? `: yerra un ${num(Math.abs(c.mejoraPct), 1)} % ${c.mejoraPct >= 0 ? "menos" : "más"}` : ""}.`,
-      `${prueba}${candidato ? ` of “${candidato}”` : ""} against “${referencia}”, with ${num(c.n)} validation origins${
+      `${prueba}${candidato ? ` of “${candidato}”` : ""} against “${referencia}”, with ${num(c.n)} validation ${unidadesEn}${
         c.mejoraPct != null ? `: its error is ${num(Math.abs(c.mejoraPct), 1)}% ${c.mejoraPct >= 0 ? "lower" : "higher"}` : ""}.`);
   // Regla del proyecto: o significativo, o se usa la referencia (que no tiene que demostrar nada).
-  const veredicto = c.usaReferencia
+  const veredicto = soloComparar && !c.significativo
+    ? t("No lo supera: no se usa", "It does not beat it: it is not used")
+    : c.usaReferencia
     ? t(`No lo supera: se usa «${referencia}»`, `It does not beat it: “${referencia}” is used`)
     : c.significativo
-      ? (clasificador ? t("Sí, es significativo", "Yes, it is significant") : t("Sí, es significativo: se usa el modelo", "Yes, it is significant: the model is used"))
+      ? t("Sí, es significativo: se usa el modelo", "Yes, it is significant: the model is used")
       : t("No es significativo", "Not significant");
   return (
     <figure className={`contraste${c.significativo ? " es-significativo" : ""}${c.usaReferencia ? " usa-referencia" : ""}`}>
@@ -91,15 +93,7 @@ export function ContrasteTarjeta({ contraste, etiqueta, nombres, elegido }: {
         </div>
       )}
       <p className="contraste-detalle">{conGlosario(detalle)}</p>
-      {c.aUnPaso && c.aUnPaso.pValor != null && (
-        <p className="contraste-detalle">
-          {conGlosario(t(`A 1 mes vista (sin solapes, ${num(c.aUnPaso.n)} orígenes): ${pIgual(c.aUnPaso.pValor)}${
-            c.aUnPaso.mejoraPct != null ? `, yerra un ${num(Math.abs(c.aUnPaso.mejoraPct), 1)} % ${c.aUnPaso.mejoraPct >= 0 ? "menos" : "más"}` : ""}.`,
-          `1 month ahead (no overlaps, ${num(c.aUnPaso.n)} origins): ${pIgual(c.aUnPaso.pValor)}${
-            c.aUnPaso.mejoraPct != null ? `, its error is ${num(Math.abs(c.aUnPaso.mejoraPct), 1)}% ${c.aUnPaso.mejoraPct >= 0 ? "lower" : "higher"}` : ""}.`))}
-        </p>
-      )}
-      {c.usaReferencia && (
+      {c.usaReferencia && !soloComparar && (
         <p className="contraste-detalle">
           {conGlosario(t(`Regla del proyecto: o es significativo, o se usa la referencia. ${candidato ? `«${candidato}» era el mejor en la validación, pero` : "El modelo"} no demuestra que acierte más, así que el mapa y las gráficas usan «${referencia}».`,
             `Project rule: either it is significant, or the baseline is used. ${candidato ? `“${candidato}” was the best in validation, but` : "The model"} does not show that it is more accurate, so the map and the charts use “${referencia}”.`))}
@@ -109,7 +103,7 @@ export function ContrasteTarjeta({ contraste, etiqueta, nombres, elegido }: {
   );
 }
 
-interface PuntoRegresion { codigo: string; nombre: string; x: number; y: number; etiqueta?: string }
+interface PuntoRegresion { codigo: string; nombre: string; x: number; y: number }
 
 /** Marcas «redondas» de un eje (1, 2 o 5 × 10^k). */
 function marcas(min: number, max: number, cuantas = 4): number[] {
@@ -124,25 +118,9 @@ function marcas(min: number, max: number, cuantas = 4): number[] {
 }
 const decimalesDe = (paso: number) => Math.max(0, Math.min(3, -Math.floor(Math.log10(paso || 1))));
 
-/** Puntos (salida del modelo, VAN) de cada provincia; en el precio, el VAN de cada provincia con cada precio. */
+/** Puntos (salida del modelo, VAN) de cada provincia. */
 function puntosRegresion(ficha: FichaModelo, prediccion: Prediccion): { puntos: PuntoRegresion[]; variable: string; unidad: string } | null {
   const provincias = [...prediccion.provincias.values()];
-  if (ficha.id === "precio") {
-    const m = prediccion.modelos?.precio_luz;
-    const escenarios: [string, number | null | undefined, (p: ProvinciaPrediccion) => number | null | undefined][] = [
-      [t("media de 12 meses", "12-month mean"), null, (p) => p.van_eur],
-      [t("previsto", "forecast"), m?.media_prevista_eur_mwh, (p) => p.van_eur_precio_previsto],
-      [t("rango bajo", "low range"), m?.inferior_eur_mwh, (p) => p.van_eur_precio_inferior],
-      [t("rango alto", "high range"), m?.superior_eur_mwh, (p) => p.van_eur_precio_superior],
-      [t("último mes", "last month"), m?.ultimo_mes_eur_mwh, (p) => p.van_eur_precio_ultimo_mes],
-    ];
-    const puntos = provincias.flatMap((p) => escenarios.flatMap(([etiqueta, precio, van]) => {
-      const x = precio ?? p.precio_luz_usado_eur_mwh;
-      const y = van(p);
-      return x != null && y != null ? [{ codigo: p.codigo, nombre: p.nombre, x, y, etiqueta }] : [];
-    }));
-    return { puntos, variable: t("Precio de la luz", "Electricity price"), unidad: "€/MWh" };
-  }
   const salida = prediccion.salidasModelos?.get(ficha.id);
   if (!salida) return null;
   const puntos = provincias.flatMap((p) => {
@@ -198,7 +176,7 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
   const paso = num(pasoX, decimalesDe(pasoX));
   const resumen = t(`${num(Math.abs(efecto), decEfecto)} M€ ${efecto >= 0 ? "más" : "menos"} de VAN por cada ${paso}${unidad ? `${u} más` : ` más de ${variableMin}`}`,
     `${num(Math.abs(efecto), decEfecto)} M€ ${efecto >= 0 ? "more" : "less"} NPV for every ${paso}${unidad ? `${u} more` : ` more ${variableMin}`}`);
-  const filas = ficha.id === "precio" ? null : [...puntos].sort((a, b) => a.x - b.x);
+  const filas = [...puntos].sort((a, b) => a.x - b.x);
   // Con la misma temperatura (la que fija el PUE): separa la relación propia del modelo de la que viene del clima.
   const ctrl = reg.controlada;
   const efectoCtrl = ctrl?.pendiente != null ? (ctrl.pendiente * pasoX) / 1e6 : null;
@@ -214,7 +192,7 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
       ? t("no significativa con la misma temperatura", "not significant at the same temperature")
       : t("relación significativa", "significant relationship");
   const etiquetaPunto = (p: PuntoRegresion) =>
-    `${p.nombre}${p.etiqueta ? ` (${p.etiqueta})` : ""}: ${num(p.x, decX + 1)}${u} · ${t("VAN", "NPV")} ${num(p.y / 1e6, 1)} M€`;
+    `${p.nombre}: ${num(p.x, decX + 1)}${u} · ${t("VAN", "NPV")} ${num(p.y / 1e6, 1)} M€`;
   return (
     <figure className="regresion" aria-labelledby={`${id}-t`}>
       <figcaption id={`${id}-t`} className="salida-titulo">{titulo}</figcaption>
@@ -250,9 +228,9 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
       </svg>
       <p className="contraste-detalle">
         {conGlosario(t(`Regresión lineal: R² ${num(reg.r2, 2)} · ${pIgual(reg.pValor)}${
-          ic ? ` · IC 95 %: de ${num(ic[0]!, decEfecto)} a ${num(ic[1]!, decEfecto)} M€` : ""} · ${num(reg.n)} ${ficha.id === "precio" ? "puntos" : "provincias"}.`,
+          ic ? ` · IC 95 %: de ${num(ic[0]!, decEfecto)} a ${num(ic[1]!, decEfecto)} M€` : ""} · ${num(reg.n)} provincias.`,
         `Linear regression: R² ${num(reg.r2, 2)} · ${pIgual(reg.pValor)}${
-          ic ? ` · 95% CI: ${num(ic[0]!, decEfecto)} to ${num(ic[1]!, decEfecto)} M€` : ""} · ${num(reg.n)} ${ficha.id === "precio" ? "points" : "provinces"}.`))}
+          ic ? ` · 95% CI: ${num(ic[0]!, decEfecto)} to ${num(ic[1]!, decEfecto)} M€` : ""} · ${num(reg.n)} provinces.`))}
         {ctrl?.exacta && <> {conGlosario(t(
           `Con la misma temperatura (la que fija el PUE), el VAN no cambia: depende solo del clima${reg.significativo ? ", así que la relación viene del clima y no de este modelo" : ""}.`,
           `At the same temperature (the one that sets the PUE), the NPV does not change: it depends only on the climate${reg.significativo ? ", so the relationship comes from the climate, not from this model" : ""}.`))}</>}
@@ -263,11 +241,8 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
             reg.significativo && !ctrl.significativo ? ": the climate explains the relationship, not this model" : ""}.`))}</>}
         {elegidos.length > 0 && <> {t(`En azul, ${d!.nombre}.`, `In blue, ${d!.nombre}.`)}</>}
         {reg.nota && <> {td(reg.nota)}.</>}
-        {ficha.id === "precio"
-          ? ` ${t("Es el propio cálculo del VAN: la luz es el mayor gasto del CPD.", "This is the NPV calculation itself: electricity is the data centre's biggest cost.")}`
-          : ` ${t("Es una asociación entre provincias, no una causa.", "This is an association between provinces, not a cause.")}`}
+        {" "}{t("Es una asociación entre provincias, no una causa.", "This is an association between provinces, not a cause.")}
       </p>
-      {filas && (
         <details className="gp-datos">
           <summary>
             <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" focusable="false">
@@ -298,7 +273,6 @@ export function RegresionVanGrafico({ ficha, prediccion, d }: { ficha: FichaMode
             </table>
           </div>
         </details>
-      )}
     </figure>
   );
 }

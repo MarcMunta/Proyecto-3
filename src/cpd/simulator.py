@@ -24,6 +24,7 @@ PUE_BASE_POR_REFRIGERACION: dict[str, float] = {
     "inmersion": 1.08,
 }
 TIPOS_REFRIGERACION: tuple[str, ...] = tuple(PUE_BASE_POR_REFRIGERACION)
+PUE_POR_GRADO: float = 0.01  # cuánto sube el PUE por °C de temperatura media, si el tipo de CPD no trae el suyo
 
 
 @dataclass
@@ -44,6 +45,8 @@ class CPDParams:
         latencia_max_ms: latencia RTT máxima aceptable (ms).
         tier: nivel de disponibilidad (Uptime Institute), informativo.
         usar_pue_estimado: si True, el PUE se estima por municipio con pue_estimado().
+        pue_base: PUE a 15 °C de media de este tipo de CPD (None = el de su refrigeración).
+        pue_por_grado: subida del PUE por °C (None = PUE_POR_GRADO).
     """
 
     potencia_ti_mw: float = 50.0
@@ -59,6 +62,8 @@ class CPDParams:
     latencia_max_ms: float = 10.0
     tier: str = "III"
     usar_pue_estimado: bool = True
+    pue_base: float | None = None
+    pue_por_grado: float | None = None
 
 
 def potencia_total_mw(potencia_ti_mw: float, pue: float) -> float:
@@ -308,18 +313,22 @@ def dimensionado(potencia_ti_mw: float, densidad_kw_rack: float, m2_por_rack: fl
     return {"racks": racks, "superficie_sala_m2": racks * m2_por_rack}
 
 
-def pue_estimado(temp_media_c: float, tipo_refrigeracion: str) -> float:
+def pue_estimado(temp_media_c: float, tipo_refrigeracion: str, pue_base: float | None = None, pue_por_grado: float | None = None) -> float:
     """Estimación heurística del PUE a partir de la temperatura media y el tipo de refrigeración.
 
     HEURÍSTICA (no es un modelo físico calibrado):
         pue = PUE_base[tipo] + 0.01 × (temp_media_c − 15), con el ajuste acotado a [−0.10, +0.15]
         y un mínimo de 1.02.
+    - La base y la subida por grado se pueden dar por tipo de CPD (`tipos_cpd` de `config/settings.yaml`): hiperescala e
+      IA usan las de los PUE publicados por los operadores (`cpd.modelos.pue_real`).
     - PUE_base: aire 1.45, evaporativa 1.25, adiabática 1.20, inmersión 1.08.
     - Municipios más fríos tienen menor PUE; la inmersión es el tipo con menor PUE.
 
     Args:
         temp_media_c: temperatura media anual (°C).
         tipo_refrigeracion: aire | evaporativa | adiabatica | inmersion.
+        pue_base: PUE a 15 °C (None = el de la refrigeración).
+        pue_por_grado: subida del PUE por °C (None = PUE_POR_GRADO).
 
     Returns:
         PUE estimado (>= 1.02).
@@ -329,10 +338,12 @@ def pue_estimado(temp_media_c: float, tipo_refrigeracion: str) -> float:
     """
     if tipo_refrigeracion not in PUE_BASE_POR_REFRIGERACION:
         raise ValueError(f"Tipo de refrigeración no válido: {tipo_refrigeracion}")
+    base = PUE_BASE_POR_REFRIGERACION[tipo_refrigeracion] if pue_base is None else pue_base
     if temp_media_c is None or not np.isfinite(temp_media_c):
-        return PUE_BASE_POR_REFRIGERACION[tipo_refrigeracion]
-    ajuste = float(np.clip(0.01 * (temp_media_c - 15.0), -0.10, 0.15))
-    return max(PUE_BASE_POR_REFRIGERACION[tipo_refrigeracion] + ajuste, 1.02)
+        return base
+    por_grado = PUE_POR_GRADO if pue_por_grado is None else pue_por_grado
+    ajuste = float(np.clip(por_grado * (temp_media_c - 15.0), -0.10, 0.15))
+    return max(base + ajuste, 1.02)
 
 
 def ingresos_anuales_eur(potencia_ti_mw: float, precio_venta_eur_kw_mes: float, ocupacion: float) -> float:

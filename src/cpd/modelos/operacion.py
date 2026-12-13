@@ -1,22 +1,21 @@
-"""Operación prevista del CPD de referencia a 1 año por provincia (objetivo A3: sostenibilidad operativa).
+"""Operación del CPD de referencia a 1 año por provincia (objetivo A3: sostenibilidad operativa).
 
-Encadena modelos ya validados con las fórmulas del simulador (`cpd.simulator`):
-- temperatura media prevista de los 12 meses (provincia) → PUE (`pue_estimado`) → consumo anual (MWh);
-- % renovable medio previsto de los 12 meses (comunidad) → emisiones (t CO2) si el CPD se abastece con el mix de
+Encadena la temperatura prevista con las fórmulas del simulador (`cpd.simulator`):
+- temperatura media de los 12 meses (provincia) → PUE (`pue_estimado`) → consumo anual (MWh);
+- % renovable **real** de los últimos 12 meses (comunidad) → emisiones (t CO2) si el CPD se abastece con el mix de
   generación de su comunidad: consumo × (1 − % renovable) × factor de emisión del MWh no renovable.
 
 Limitación: el mercado eléctrico es único y una comunidad que exporta no «vende» su propio mix; usar el mix de
 generación de la comunidad es una aproximación (recomendación, no viene de clase).
 
-Validación de punta a punta: en los orígenes de validación que comparten los dos modelos se calcula el consumo y las
-emisiones del año siguiente con lo previsto y con lo real, y se mide el acierto (100 − WAPE) de esos totales.
+Validación de punta a punta: en los orígenes de validación de la temperatura se calcula el consumo del año siguiente con
+la temperatura prevista y con la real, y se mide el acierto (100 − WAPE) de ese total.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from cpd import simulator as sim
@@ -45,39 +44,24 @@ def _medias_anuales(resultado: dict[str, Any], particion: str) -> pd.DataFrame:
     return medias[medias["n"] == HORIZONTE].drop(columns="n").reset_index()
 
 
-def backtesting(
-    res_temperatura: dict[str, Any],
-    res_renovables: dict[str, Any],
-    ccaa_de: dict[str, str],
-    params: sim.CPDParams,
-    factor_emision_t_mwh: float,
-) -> dict[str, Any]:
-    """Consumo y emisiones del año siguiente con lo previsto y con lo real, en los orígenes de validación comunes.
+def backtesting(res_temperatura: dict[str, Any], params: sim.CPDParams) -> dict[str, Any]:
+    """Consumo del año siguiente con la temperatura prevista y con la real, en los orígenes de validación.
 
     Returns:
-        `detalle` (provincia × origen), `acierto_consumo`, `acierto_emisiones` (100 − WAPE, %), `origenes` (nº) y
-        `provincias` (nº).
+        `detalle` (provincia × origen, MWh), `acierto_consumo` (100 − WAPE, %), `origenes` (nº) y `provincias` (nº).
     """
-    temp = _medias_anuales(res_temperatura, "validacion").rename(columns={"serie": "provincia", "prevision": "temp_prev", "real": "temp_real"})
-    renov = _medias_anuales(res_renovables, "validacion").rename(columns={"serie": "ccaa", "prevision": "pct_prev", "real": "pct_real"})
-    temp["ccaa"] = temp["provincia"].map(ccaa_de)
-    datos = temp.merge(renov, on=["ccaa", "origen"], how="inner")
-    filas = []
-    for f in datos.itertuples():
-        prevista = operacion_anual(f.temp_prev, f.pct_prev, params, factor_emision_t_mwh)
-        real = operacion_anual(f.temp_real, f.pct_real, params, factor_emision_t_mwh)
-        filas.append(
-            {
-                "provincia": f.provincia, "origen": f.origen,
-                "consumo_prev_mwh": prevista["consumo_mwh"], "consumo_real_mwh": real["consumo_mwh"],
-                "emisiones_prev_t": prevista["emisiones_t"], "emisiones_real_t": real["emisiones_t"],
-            }
-        )
-    detalle = pd.DataFrame(filas)
+    temp = _medias_anuales(res_temperatura, "validacion")
+    consumo = lambda t: operacion_anual(float(t), 0.0, params, 0.0)["consumo_mwh"]  # noqa: E731
+    detalle = pd.DataFrame(
+        {
+            "provincia": temp["serie"], "origen": temp["origen"],
+            "consumo_prev_mwh": [consumo(t) for t in temp["prevision"]],
+            "consumo_real_mwh": [consumo(t) for t in temp["real"]],
+        }
+    )
     return {
         "detalle": detalle,
         "acierto_consumo": acierto_pct(detalle["consumo_real_mwh"], detalle["consumo_prev_mwh"]),
-        "acierto_emisiones": acierto_pct(detalle["emisiones_real_t"], detalle["emisiones_prev_t"]),
         "origenes": int(detalle["origen"].nunique()),
         "provincias": int(detalle["provincia"].nunique()),
     }
@@ -85,16 +69,16 @@ def backtesting(
 
 def prevision(
     temperatura: dict[str, dict[str, Any]],
-    renovables: dict[str, dict[str, Any]],
+    pct_renovable: dict[str, float],
     ccaa_de: dict[str, str],
     params: sim.CPDParams,
     factor_emision_t_mwh: float,
 ) -> pd.DataFrame:
-    """Operación del CPD el último año (real) y los 12 meses siguientes (previsto) por provincia.
+    """Operación del CPD con el clima del último año (real) y con el de los 12 meses siguientes (previsto).
 
     Args:
         temperatura: `previsiones_1_anio.json["temperatura"]["provincias"]` (media_12m_actual, media_prevista en °C).
-        renovables: `previsiones_1_anio.json["renovables"]["ccaa"]` (media_12m_actual, media_prevista en %).
+        pct_renovable: comunidad → % renovable real de su generación en los últimos 12 meses.
         ccaa_de: provincia → comunidad.
 
     Returns:
@@ -103,9 +87,9 @@ def prevision(
     """
     filas = []
     for provincia, t in temperatura.items():
-        r = renovables.get(ccaa_de.get(provincia, ""), {"media_12m_actual": 0.0, "media_prevista": 0.0})
-        actual = operacion_anual(t["media_12m_actual"], r["media_12m_actual"], params, factor_emision_t_mwh)
-        prevista = operacion_anual(t["media_prevista"], r["media_prevista"], params, factor_emision_t_mwh)
+        renovable = float(pct_renovable.get(ccaa_de.get(provincia, ""), 0.0))
+        actual = operacion_anual(t["media_12m_actual"], renovable, params, factor_emision_t_mwh)
+        prevista = operacion_anual(t["media_prevista"], renovable, params, factor_emision_t_mwh)
         filas.append(
             {
                 "codigo_provincia": provincia,
@@ -113,8 +97,4 @@ def prevision(
                 **{f"{k}_previsto": v for k, v in prevista.items()},
             }
         )
-    tabla = pd.DataFrame(filas)
-    tabla["cambio_emisiones_pct"] = np.where(
-        tabla["emisiones_t_actual"] > 0, 100 * (tabla["emisiones_t_previsto"] / tabla["emisiones_t_actual"] - 1), np.nan
-    )
-    return tabla
+    return pd.DataFrame(filas)

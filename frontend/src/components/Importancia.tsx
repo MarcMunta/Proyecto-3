@@ -245,10 +245,9 @@ export function RankingFactores({ factores }: { factores: Factor[] }) {
 
 export const ETIQUETA_USO: Record<UsoModelo, string> = {
   get decision() { return t("decide la clase", "decides the class"); },
-  get escenario() { return t("escenario", "scenario"); },
-  get entrada() { return t("entrada de otro modelo", "input to another model"); },
+  get operar() { return t("operar el CPD", "running the data centre"); },
   get contexto() { return t("contexto", "context"); },
-  get no_usado() { return t("no se usa", "not used"); },
+  get comparar() { return t("solo para comparar", "for comparison only"); },
 };
 
 export interface FuenteDatos { fuente: string; peso: number; indicadores: IndicadorPeso[]; modelos: { nombre: string; uso: UsoModelo }[] }

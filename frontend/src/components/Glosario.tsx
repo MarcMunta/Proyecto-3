@@ -103,8 +103,8 @@ const DEFINICIONES: [string, string, string, string][] = [
   ["[Aa]blación", "[Aa]blation", "Repetir todo el cálculo quitando una sola pieza para ver cuánto cambia el resultado.",
     "Repeating the whole calculation with one piece removed to see how much the result changes."],
   // CPD, energía y dinero
-  ["PUE", "", "Eficiencia energética del CPD: energía total ÷ energía de los servidores. 1,0 sería perfecto; 1,45 significa un 45 % más para refrigeración y pérdidas.",
-    "Energy efficiency of the data centre: total energy ÷ server energy. 1.0 would be perfect; 1.45 means 45% extra for cooling and losses."],
+  ["PUE", "", "Eficiencia energética del CPD: energía total ÷ energía de los servidores. 1,0 sería perfecto; 1,45 significa un 45 % más para refrigeración y pérdidas. El mapa parte de 1,45 en edge y colocation, y de 1,11 en hiperescala e IA (lo que publican los operadores).",
+    "Energy efficiency of the data centre: total energy ÷ server energy. 1.0 would be perfect; 1.45 means 45% extra for cooling and losses. The map starts from 1.45 for edge and colocation, and from 1.11 for hyperscale and AI (what operators publish)."],
   ["[Ff]ree cooling", "", "Enfriar con el aire exterior, sin compresores. Aquí se cuentan las horas del año por debajo de 18 °C.",
     "Cooling with outside air, without compressors. Here we count the hours of the year below 18 °C."],
   ["VAN", "NPV", "Valor actual neto: lo que vale hoy todo el dinero que entra y sale durante 20 años (descontado al 7 % anual), menos la inversión. Positivo = rentable.",

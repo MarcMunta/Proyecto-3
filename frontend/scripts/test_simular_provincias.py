@@ -76,7 +76,6 @@ def test_tipos_de_cpd_y_colocation_igual_a_la_base(datos):
     assert datos["tipo_cpd_por_defecto"] == "colocation"
     for tipo in tipos.values():
         assert sum(tipo["pesos"].values()) == pytest.approx(1.0)
-        assert tipo["modelos"] and all(m["nombre"] for m in tipo["modelos"])
     assert tipos["edge"]["potencia_ti_mw"] < tipos["colocation"]["potencia_ti_mw"] < tipos["hiperescala"]["potencia_ti_mw"] < tipos["ia"]["potencia_ti_mw"]
     for p in datos["provincias"]:
         base = p["perfiles"]["colocation"]
@@ -151,15 +150,33 @@ def test_comparar_clases_cuenta_cambios_y_orden():
 
 
 def test_importancia_de_cada_modelo_por_tipo(datos):
-    """Cada tipo publica la ablación de los modelos que deciden la clase y del precio de la luz como escenario."""
+    """Cada tipo publica la ablación de los modelos que deciden la clase y de los precios reales de la luz."""
     for tipo in datos["tipos_cpd"]:
         ids = {f["id"]: f for f in tipo["importancia"]}
-        assert {"cobertura_renovable", "cobertura_renovable_real", "pue_clima", "precio_luz_previsto"} <= set(ids)
+        assert {"cobertura_renovable", "cobertura_renovable_real", "pue_clima", "precio_luz_minimo_12m", "precio_luz_maximo_12m"} <= set(ids)
         for fila in ids.values():
             assert 0 <= fila["cambian_clase"] <= 52 and fila["cambian_clase"] == len(fila["cambios"])
             assert fila["uso"] in {"decision", "escenario"} and fila["tipo"] in {"modelo", "dato"}
         assert ("demanda_clientes" in ids) == (tipo["peso_demanda"] > 0)
         assert ("red_otorgada" in ids) == (tipo["peso_red_otorgada"] > 0)
+
+
+def test_el_van_se_repite_con_precios_de_la_luz_que_ya_han_ocurrido(datos):
+    """No hay previsión de precio: el más barato y el más caro de 12 meses seguidos acotan el precio del mapa."""
+    precios = {e["id"]: e for e in datos["escenarios_precio"]}
+    assert set(precios) == {"minimo_12m", "maximo_12m", "ultimo_mes"}
+    assert precios["minimo_12m"]["precio_eur_mwh"] <= datos["precio_luz_usado_eur_mwh"] <= precios["maximo_12m"]["precio_eur_mwh"]
+    for p in datos["provincias"]:
+        assert p["van_eur_precio_minimo_12m"] >= p["van_eur"] >= p["van_eur_precio_maximo_12m"]
+
+
+def test_solo_hay_salidas_de_los_modelos_que_se_usan(datos):
+    from cpd.modelos.fichas import CATALOGO
+
+    ids = {f["id"] for f in CATALOGO}
+    assert set(datos["salidas_modelos"]) | set(sp.SIN_PROVINCIA) == ids
+    for tipo in datos["tipos_cpd"]:
+        assert set(tipo["regresion_van"]) == ids
 
 
 def test_clases_idoneidad_por_viabilidad_con_topes_de_red_y_mano_de_obra():

@@ -21,7 +21,7 @@ describe("fichas técnicas de los modelos", () => {
           calculo: ["a = b"], metodo: "ETS", evaluacion: "Backtesting", limitaciones: "Ninguna",
           grupos: [{ etiqueta: null, elegido: "ets", miembros: ["ets"], candidatos: [
             { modelo: "ets", validacion: 90, prueba: 88, elegido: true, en_combinacion: true },
-            { modelo: "logistica", validacion: 80, prueba: null, roc_auc: 0.8, log_loss: 0.4 },
+            { modelo: "random_forest", validacion: null, prueba: null, roc_auc: 0.8, devianza: 0.4 },
             { validacion: 1 },
           ] }],
         },
@@ -34,16 +34,20 @@ describe("fichas técnicas de los modelos", () => {
     expect(f.filas).toEqual(["Demanda por comunidad a 1 año"]);
     expect(f.datos).toHaveLength(1);
     expect(f.datos[0]).toMatchObject({ desde: "2015-01", hasta: "2026-10", observaciones: 10, series: 2 });
-    expect(f.grupos[0]!.candidatos.map((c) => c.modelo)).toEqual(["ets", "logistica"]);
+    expect(f.grupos[0]!.candidatos.map((c) => c.modelo)).toEqual(["ets", "random_forest"]);
     expect(f.grupos[0]!.candidatos[0]).toMatchObject({ elegido: true, enCombinacion: true, rocAuc: null });
-    expect(f.grupos[0]!.candidatos[1]).toMatchObject({ elegido: false, rocAuc: 0.8, logLoss: 0.4 });
+    expect(f.grupos[0]!.candidatos[1]).toMatchObject({ elegido: false, rocAuc: 0.8, devianza: 0.4 });
     expect(normalizarFichas(null)).toEqual([]);
     expect(normalizarNombres({ nombres: { ets: "ETS", malo: 3 } })).toEqual({ ets: "ETS" });
   });
 
   it("las fichas publicadas explican todas las filas de la tabla de acierto", () => {
     const previsiones = normalizarPrevisiones(leer("previsiones.json"))!;
-    expect(previsiones.fichas.length).toBeGreaterThan(10);
+    // Los que se quedan (docs/analisis/seleccion_modelos.md): ninguno a 10 años. El precio a 1 año solo se enseña para comparar.
+    expect(previsiones.fichas.map((f) => f.id).sort()).toEqual([
+      "cpd_municipal", "demanda", "generacion_renovable", "operacion", "precio_luz_anio", "precio_luz_dia", "reservas", "sismico", "temperatura",
+    ]);
+    expect(previsiones.fichas.filter((f) => f.uso === "comparar").map((f) => f.id)).toEqual(["precio_luz_anio"]);
     const explicadas = new Set(previsiones.fichas.flatMap((f) => f.filas));
     for (const fila of previsiones.control) expect(explicadas.has(fila.modelo)).toBe(true);
     for (const f of previsiones.fichas) {
@@ -59,7 +63,7 @@ describe("importancia de cada modelo (ablación)", () => {
   it("cada tipo de CPD publica la ablación con cambios coherentes", () => {
     for (const tipo of base.tipos!) {
       const filas = tipo.importancia ?? [];
-      expect(filas.map((f) => f.id)).toEqual(expect.arrayContaining(["cobertura_renovable", "pue_clima", "precio_luz_previsto"]));
+      expect(filas.map((f) => f.id)).toEqual(expect.arrayContaining(["cobertura_renovable", "pue_clima", "precio_luz_minimo_12m", "precio_luz_maximo_12m"]));
       for (const f of filas) {
         expect(f.cambian_clase).toBe(f.cambios.length);
         expect(f.cambian_clase).toBeLessThanOrEqual(52);

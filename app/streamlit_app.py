@@ -4,7 +4,7 @@ Ejecutar desde la raíz del proyecto (con el venv activado):
     streamlit run app/streamlit_app.py
 o bien con scripts/run_app.ps1.
 
-Pestañas: Ranking, Mapa, Ficha municipio, Económico, Previsión demanda y Escenarios.
+Pestañas: Ranking, Mapa, Ficha municipio, Económico, Demanda eléctrica y Escenarios.
 """
 
 from __future__ import annotations
@@ -25,7 +25,6 @@ import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from cpd.config import RUTA_DEMANDA_LIMPIA, RUTA_DEMO, cargar_settings  # noqa: E402
-from cpd.forecast import prever_mensual  # noqa: E402
 from cpd.scoring import (  # noqa: E402
     ESTADO_CONDICIONES,
     ESTADO_NO_VIABLE,
@@ -311,8 +310,8 @@ def render_economico(res: pd.DataFrame, sel: str, params: CPDParams, settings: d
     st.plotly_chart(fig_flujo)
 
 
-def render_prevision(settings: dict) -> None:
-    """Pestaña Previsión: histórico de REData y previsión a 10 años con banda aproximada."""
+def render_demanda() -> None:
+    """Pestaña Demanda eléctrica: demanda mensual real de España (REData). La previsión a 1 año está en el mapa web."""
     if not RUTA_DEMANDA_LIMPIA.exists():
         st.info(
             "Todavía no hay datos de demanda de REData. Para generarlos, desde la raíz del proyecto "
@@ -320,34 +319,12 @@ def render_prevision(settings: dict) -> None:
         )
         st.code("python -m cpd.etl.ree --inicio 2015 --fin 2025", language="bash")
         return
-    try:
-        datos = pd.read_csv(RUTA_DEMANDA_LIMPIA, parse_dates=["fecha"])
-        serie = pd.Series(pd.to_numeric(datos["demanda_mwh"], errors="coerce").values, index=pd.DatetimeIndex(datos["fecha"]))
-        prevision = prever_mensual(serie, horizonte_meses=120)
-    except (KeyError, ValueError) as error:
-        st.error(f"No se pudo generar la previsión: {error}")
-        return
-
-    historico_gwh = serie / 1000
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=historico_gwh.index, y=historico_gwh.values, name="Histórico (REData)", line=dict(color="#3B6E8F")))
-    fig.add_trace(go.Scatter(x=prevision["fecha"], y=prevision["superior"] / 1000, line=dict(width=0), showlegend=False, hoverinfo="skip"))
-    fig.add_trace(go.Scatter(
-        x=prevision["fecha"], y=prevision["inferior"] / 1000, fill="tonexty", fillcolor="rgba(59,110,143,0.18)",
-        line=dict(width=0), name="Intervalo aproximado",
-    ))
-    fig.add_trace(go.Scatter(x=prevision["fecha"], y=prevision["prevision"] / 1000, name="Previsión 10 años", line=dict(color="#C98A1B", dash="dash")))
-    fig.update_layout(height=460, yaxis_title="GWh al mes", margin=dict(l=10, r=10, t=30, b=10), legend=dict(orientation="h"))
+    datos = pd.read_csv(RUTA_DEMANDA_LIMPIA, parse_dates=["fecha"])
+    gwh = pd.to_numeric(datos["demanda_mwh"], errors="coerce") / 1000
+    fig = go.Figure(go.Scatter(x=datos["fecha"], y=gwh, line=dict(color="#3B6E8F")))
+    fig.update_layout(height=460, yaxis_title="GWh al mes", margin=dict(l=10, r=10, t=30, b=10))
     st.plotly_chart(fig)
-
-    anual = prevision.assign(anio=prevision["fecha"].dt.year).groupby("anio")["prevision"].sum() / 1e6
-    st.markdown("**Previsión de demanda anual (TWh)**")
-    st.table(pd.DataFrame({"año": anual.index.astype(str), "TWh previstos": [fmt(v, 1) for v in anual.values]}))
-    st.caption(
-        "Modelo BASELINE: tendencia lineal anual × estacionalidad mensual media. El intervalo es "
-        "aproximado (1,96 × desviación de residuos × raíz del año de horizonte). Pendiente de comparar "
-        "con SARIMA o Prophet."
-    )
+    st.caption("Datos reales de REData. La previsión a 1 año por comunidad, con su error medido, está en el mapa web (apartado Modelos).")
 
 
 def render_escenarios(df: pd.DataFrame, params: CPDParams, settings: dict, pesos: dict, res_base: pd.DataFrame) -> None:
@@ -427,7 +404,7 @@ def main() -> None:
 
     seleccion = st.sidebar.selectbox("Municipio para el detalle", resultado["municipio"].tolist(), key="municipio_detalle")
 
-    pestanas = st.tabs(["Ranking", "Mapa", "Ficha municipio", "Económico", "Previsión demanda", "Escenarios"])
+    pestanas = st.tabs(["Ranking", "Mapa", "Ficha municipio", "Económico", "Demanda eléctrica", "Escenarios"])
     with pestanas[0]:
         render_ranking(resultado)
     with pestanas[1]:
@@ -437,7 +414,7 @@ def main() -> None:
     with pestanas[3]:
         render_economico(resultado, seleccion, params, settings)
     with pestanas[4]:
-        render_prevision(settings)
+        render_demanda()
     with pestanas[5]:
         render_escenarios(df, params, settings, pesos, resultado)
 

@@ -7,15 +7,14 @@ import { conGlosario } from "./Glosario";
 interface Props {
   titulo: string;
   historia: PuntoMes[];
-  prevision: PuntoPrevision[];
+  /** Sin previsión, dibuja solo la serie real. */
+  prevision?: PuntoPrevision[];
   /** Unidad que se muestra (p. ej. «€/MWh» o «GWh»). */
   unidad: string;
   /** Divide los valores antes de mostrarlos (p. ej. 1000 para pasar de MWh a GWh). */
   escala?: number;
   decimales?: number;
   nota?: string;
-  /** Serie anual: `mes` es «AAAA-01» y el eje muestra solo el año. */
-  anual?: boolean;
   /** Aviso destacado (p. ej. si el modelo no cumple el mínimo de acierto). */
   aviso?: string;
 }
@@ -28,12 +27,13 @@ interface Punto {
   superior: number | null;
 }
 
+const SIN_PREVISION: PuntoPrevision[] = [];
 const ALTO = 176;
 const MARGEN = { arriba: 18, derecha: 52, abajo: 22, izquierda: 44 };
 const ANCHO_POR_DEFECTO = 480;
 
 /** Ancho real del contenedor (px). El SVG se dibuja a ese ancho, así el texto nunca se deforma. */
-function useAncho(): [(el: HTMLDivElement | null) => void, number] {
+export function useAncho(): [(el: HTMLDivElement | null) => void, number] {
   const [ancho, setAncho] = useState(0);
   const observador = useRef<ResizeObserver | null>(null);
   const ref = useCallback((el: HTMLDivElement | null) => {
@@ -66,7 +66,7 @@ export function ejeRedondo(min: number, max: number, cuantas = 4) {
  * flechas del teclado, una línea vertical marca el mes y un recuadro da sus valores. Los mismos datos están en la tabla
  * «Ver los datos». Colores comprobados con el validador de paletas (daltonismo y contraste sobre el fondo oscuro).
  */
-export function GraficoPrevision({ titulo, historia, prevision, unidad, escala = 1, decimales = 0, nota, anual = false, aviso }: Props) {
+export function GraficoPrevision({ titulo, historia, prevision = SIN_PREVISION, unidad, escala = 1, decimales = 0, nota, aviso }: Props) {
   const id = useId();
   const [refMarco, anchoMedido] = useAncho();
   const [activo, setActivo] = useState<number | null>(null);
@@ -85,10 +85,11 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
     [historia, prevision, escala],
   );
 
-  if (!prevision.length) return null;
+  if (puntos.length < 2) return null;
+  const conPrevision = prevision.length > 0;
   const n = puntos.length;
   const desde = historia.length;
-  const nombreMes = (m: string) => (anual ? m.slice(0, 4) : mesLegible(m));
+  const nombreMes = mesLegible;
   const fmt = (v: number | null) => (v == null ? "—" : num(v, decimales));
 
   // Escala vertical: datos + intervalo. Si el extremo alto del intervalo se dispara, se recorta (y se dice en la leyenda).
@@ -110,7 +111,7 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
   const real = puntos.flatMap((p, i): [number, number][] => (p.real != null ? [[i, p.real]] : []));
   const previsto = puntos.flatMap((p, i): [number, number][] => (p.previsto != null ? [[i, p.previsto]] : []));
   const ultimoReal = real[real.length - 1];
-  const final = previsto[previsto.length - 1]!;
+  const final = previsto[previsto.length - 1] ?? ultimoReal!;
   const conBanda = puntos.flatMap((p, i) => (p.inferior != null && p.superior != null ? [{ i, inf: p.inferior, sup: p.superior }] : []));
   const banda = conBanda.length
     ? [
@@ -120,8 +121,8 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
       ].join("")
     : "";
 
-  // Eje X: un rótulo por año (enero o cada punto anual), saltando años si no caben (≈ 40 px por rótulo).
-  const anios = puntos.flatMap((p, i) => (anual || p.mes.endsWith("-01") ? [{ i, texto: p.mes.slice(0, 4) }] : []));
+  // Eje X: un rótulo por año (enero), saltando años si no caben (≈ 40 px por rótulo).
+  const anios = puntos.flatMap((p, i) => (p.mes.endsWith("-01") ? [{ i, texto: p.mes.slice(0, 4) }] : []));
   const salto = Math.max(1, Math.ceil((anios.length * 40) / Math.max(anchoPlot, 1)));
   const marcasX = anios.filter((_, k) => k % salto === 0);
 
@@ -162,8 +163,8 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
           role="img"
           tabIndex={0}
           aria-label={t(
-            `${titulo}. Último dato real: ${fmt(ultimoReal?.[1] ?? null)} ${unidad} (${nombreMes(puntos[desde - 1]?.mes ?? puntos[0]!.mes)}). Previsión: ${fmt(final[1])} ${unidad} en ${nombreMes(puntos[n - 1]!.mes)}. Flechas izquierda y derecha para recorrer los ${anual ? "años" : "meses"}.`,
-            `${titulo}. Latest actual figure: ${fmt(ultimoReal?.[1] ?? null)} ${unidad} (${nombreMes(puntos[desde - 1]?.mes ?? puntos[0]!.mes)}). Forecast: ${fmt(final[1])} ${unidad} in ${nombreMes(puntos[n - 1]!.mes)}. Use the left and right arrows to move through the ${anual ? "years" : "months"}.`)}
+            `${titulo}. Último dato real: ${fmt(ultimoReal?.[1] ?? null)} ${unidad} (${nombreMes(puntos[desde - 1]?.mes ?? puntos[0]!.mes)}).${conPrevision ? ` Previsión: ${fmt(final[1])} ${unidad} en ${nombreMes(puntos[n - 1]!.mes)}.` : ""} Flechas izquierda y derecha para recorrer los meses.`,
+            `${titulo}. Latest actual figure: ${fmt(ultimoReal?.[1] ?? null)} ${unidad} (${nombreMes(puntos[desde - 1]?.mes ?? puntos[0]!.mes)}).${conPrevision ? ` Forecast: ${fmt(final[1])} ${unidad} in ${nombreMes(puntos[n - 1]!.mes)}.` : ""} Use the left and right arrows to move through the months.`)}
           onPointerMove={(e) => setActivo(indicePuntero(e))}
           onPointerDown={(e) => setActivo(indicePuntero(e))}
           onPointerLeave={() => setActivo(null)}
@@ -184,7 +185,7 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
             </text>
           ))}
           {banda && <path d={banda} className="gp-banda" />}
-          {desde > 0 && (
+          {desde > 0 && conPrevision && (
             <g aria-hidden="true">
               <line x1={x(desde - 1)} x2={x(desde - 1)} y1={MARGEN.arriba - 6} y2={ALTO - MARGEN.abajo} className="gp-hoy" />
               <text x={x(desde - 1) + 5} y={MARGEN.arriba - 8} className="gp-eje">
@@ -193,9 +194,9 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
             </g>
           )}
           <path d={ruta(real)} className="gp-real" />
-          <path d={ruta(ultimoReal ? [ultimoReal, ...previsto] : previsto)} className="gp-prevision" />
+          {conPrevision && <path d={ruta(ultimoReal ? [ultimoReal, ...previsto] : previsto)} className="gp-prevision" />}
           {ultimoReal && <circle cx={x(ultimoReal[0])} cy={y(ultimoReal[1])} r={4} className="gp-punto gp-punto-real" />}
-          <circle cx={x(final[0])} cy={y(final[1])} r={4} className="gp-punto gp-punto-prev" />
+          {conPrevision && <circle cx={x(final[0])} cy={y(final[1])} r={4} className="gp-punto gp-punto-prev" />}
           <text x={x(final[0]) + 8} y={y(final[1])} className="gp-valor" dominantBaseline="middle">
             {fmt(final[1])}
           </text>
@@ -235,12 +236,16 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
         <span>
           <i className="gp-l-real" aria-hidden="true" /> {t("real", "actual")}
         </span>
-        <span>
-          <i className="gp-l-prev" aria-hidden="true" /> {t("previsto", "forecast")}
-        </span>
-        <span>
-          <i className="gp-l-banda" aria-hidden="true" /> {conGlosario(t("intervalo 10-90 %", "10-90% interval"))}{recortado ? t(" (recortado arriba)", " (clipped at the top)") : ""}
-        </span>
+        {conPrevision && (
+          <>
+            <span>
+              <i className="gp-l-prev" aria-hidden="true" /> {t("previsto", "forecast")}
+            </span>
+            <span>
+              <i className="gp-l-banda" aria-hidden="true" /> {conGlosario(t("intervalo 10-90 %", "10-90% interval"))}{recortado ? t(" (recortado arriba)", " (clipped at the top)") : ""}
+            </span>
+          </>
+        )}
         <span>{unidad}</span>
         {nota && <span>{conGlosario(nota)}</span>}
       </p>
@@ -250,17 +255,17 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
             <path d="M1 1h12v10H1zM1 4.5h12M1 8h12M5.5 1v10" fill="none" stroke="currentColor" strokeWidth="1.2" />
           </svg>
           {t("Ver los datos", "View the data")}
-          <small>{num(filasTabla.length)} {anual ? t("años", "years") : t("meses", "months")}</small>
+          <small>{num(filasTabla.length)} {t("meses", "months")}</small>
         </summary>
         <div className="gp-tabla">
           <table>
-            <caption className="sr-only">{t(`${titulo}: valores ${anual ? "anuales" : "mensuales"} en ${unidad}`, `${titulo}: ${anual ? "annual" : "monthly"} values in ${unidad}`)}</caption>
+            <caption className="sr-only">{t(`${titulo}: valores mensuales en ${unidad}`, `${titulo}: monthly values in ${unidad}`)}</caption>
             <thead>
               <tr>
-                <th scope="col">{anual ? t("Año", "Year") : t("Mes", "Month")}</th>
+                <th scope="col">{t("Mes", "Month")}</th>
                 <th scope="col">{t("Real", "Actual")}</th>
-                <th scope="col">{t("Previsto", "Forecast")}</th>
-                <th scope="col">{t("Intervalo 10-90 %", "10-90% interval")}</th>
+                {conPrevision && <th scope="col">{t("Previsto", "Forecast")}</th>}
+                {conPrevision && <th scope="col">{t("Intervalo 10-90 %", "10-90% interval")}</th>}
               </tr>
             </thead>
             <tbody>
@@ -268,8 +273,8 @@ export function GraficoPrevision({ titulo, historia, prevision, unidad, escala =
                 <tr key={p.mes} className={p.previsto != null ? "es-prevision" : undefined}>
                   <th scope="row">{nombreMes(p.mes)}</th>
                   <td>{fmt(p.real)}</td>
-                  <td>{fmt(p.previsto)}</td>
-                  <td>{p.inferior != null && p.superior != null ? `${fmt(p.inferior)} ${t("a", "to")} ${fmt(p.superior)}` : "—"}</td>
+                  {conPrevision && <td>{fmt(p.previsto)}</td>}
+                  {conPrevision && <td>{p.inferior != null && p.superior != null ? `${fmt(p.inferior)} ${t("a", "to")} ${fmt(p.superior)}` : "—"}</td>}
                 </tr>
               ))}
             </tbody>

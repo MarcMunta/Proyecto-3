@@ -7,7 +7,8 @@ municipio, el sistema:
 - Aplica **filtros eliminatorios** y devuelve un estado: `Viable`, `Viable con condiciones` o `No viable`.
 - Calcula un **score global 0-100** y sub-scores por bloque, con la lista de **motivos** que explican el resultado.
 - **Simula** energía, agua, OPEX, CO2, impacto local, latencia, VAN, ROI y payback.
-- Genera una **previsión de demanda eléctrica a 10 años** a partir de datos reales de REData.
+- **Prevé a 1 año** la demanda eléctrica, la generación renovable, la temperatura y las reservas de agua, y plantea
+  **escenarios de demanda a 10 años** con la red ya concedida a grandes consumos.
 - Permite **escenarios** (precio de la electricidad, sequía, tipo de refrigeración) y compara los rankings.
 
 Proyecto del máster *FP IA y Big Data* (Stucom). Entrega: 15/12/2026.
@@ -103,18 +104,19 @@ Los datos del modelo se regeneran con `npm run data` (llama a `cpd.scoring.evalu
 ## Análisis exploratorio y modelos de predicción
 
 ```powershell
-.\.venv\Scripts\python.exe -m cpd.modelos            # EDA, modelos, métricas e informes (≈40 s)
+.\.venv\Scripts\python.exe -m cpd.modelos            # EDA, modelos, métricas e informes (≈20 min)
 .\.venv\Scripts\python.exe -m cpd.modelos --sin-eda  # solo modelos
 ```
 
-Necesita `data/curated/panel_provincia_mes` (ver [Datos por API](#datos-por-api)). Entrena y evalúa la previsión de la
-demanda eléctrica por comunidad (1 y 12 meses, con baselines y validación temporal) y la probabilidad de que una
-provincia tenga un CPD (`prob_cpd`). Escribe los informes en `docs/analisis/` y las fichas de modelo en `docs/modelos/`;
-las salidas para el mapa van a `data/curated/modelos/` (`npm run data` las incorpora). La **previsión a 1 año** de la
-demanda, del precio de la luz (con el gas de MIBGAS), de las reservas de agua, de la temperatura por provincia (la del
-PUE) y del % de generación renovable por comunidad, la **demanda nacional a 10 años**, el
-**control de acierto** (85 % ≤ acierto < 99,9 %) y todos sus gráficos están en
-[`docs/analisis/previsiones_1_anio.md`](docs/analisis/previsiones_1_anio.md). Código en `src/cpd/features/` y
+Necesita `data/curated/panel_provincia_mes` (ver [Datos por API](#datos-por-api)). Entrena y evalúa **8 modelos**: la
+previsión a 1 año de la demanda eléctrica por comunidad, de la generación renovable por comunidad, de la temperatura por
+provincia y de las reservas de agua por cuenca; la operación del CPD (PUE según el clima); los CPD nuevos por municipio,
+que se examina con CPD reales; el precio de la luz de los próximos 7 días y las zonas con terremotos. El precio de la luz a
+1 año es un noveno que se enseña **solo para comparar**: no acierta y no se usa. Escribe los informes en `docs/analisis/` y las fichas de modelo en `docs/modelos/`; las
+salidas para el mapa van a `data/curated/modelos/` (`npm run data` las incorpora). El **control de acierto**
+(85 % ≤ acierto < 99,9 %) y los gráficos están en
+[`docs/analisis/previsiones_1_anio.md`](docs/analisis/previsiones_1_anio.md), y por qué se quedan estos modelos y no
+otros, en [`docs/analisis/seleccion_modelos.md`](docs/analisis/seleccion_modelos.md). Código en `src/cpd/features/` y
 `src/cpd/modelos/`.
 
 ## Cómo ejecutar los tests

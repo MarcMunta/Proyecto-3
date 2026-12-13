@@ -1,6 +1,6 @@
 # Informe de análisis exploratorio · panel provincia × mes
 
-> Generado por `python -m cpd.modelos` el 01/12/2026. No editar a mano: se sobrescribe al volver a ejecutar.
+> Generado por `python -m cpd.modelos` el 13/12/2026. No editar a mano: se sobrescribe al volver a ejecutar.
 
 Fase 4 de [la metodología](../metodologia/03_Flujo_de_trabajo.md). Responde a B5 (EDA) y B6 (correlaciones con la
 viabilidad) de la [checklist](../metodologia/06_Checklist_entrega.md). Código: `src/cpd/modelos/eda.py`.
@@ -117,8 +117,8 @@ máximo de 2022 a una media anual de 63-83 €/MWh en 2024-2026, todavía por en
 ![CPD por provincia](../../docs/figuras/eda/05_barras_cpd.png)
 
 **Figura 5.** 70 centros de datos en 14 provincias (PeeringDB). Madrid y Barcelona concentran el
-63 %. La etiqueta del modelo `prob_cpd` es
-"tiene al menos uno" (14 de 52 provincias).
+63 %. Con solo 14 provincias de 52 no hay ejemplos para
+aprender dónde aparece un CPD: por eso el modelo `cpd_municipal` aprende con los municipios de toda Europa.
 
 ![Dispersión](../../docs/figuras/eda/06_dispersion.png)
 
@@ -161,7 +161,7 @@ comprobar la robustez con una muestra tan pequeña.
   pocos millones entre provincias y la clase de rentabilidad del mapa es tan sensible.
 - El VAN simulado y el número real de CPD van en **sentido contrario** (Spearman -0,31): el simulador
   premia el clima frío, mientras que el mercado se ha instalado donde están la conectividad y los clientes. Es una
-  limitación del simulador que hay que explicar en la memoria y que el modelo `prob_cpd` ayuda a ver.
+  limitación del simulador que hay que explicar en la memoria y que el examen del modelo `cpd_municipal` ayuda a ver.
 
 **Multicolinealidad** (|Spearman| ≥ 0,8, recomendación, no viene de clase):
 
@@ -172,8 +172,8 @@ comprobar la robustez con una muestra tan pequeña.
 - temp. media °C y score viabilidad: Spearman -0,91
 - % free cooling y score viabilidad: Spearman 0,88
 
-Decisión: en los modelos se conserva el % de free cooling o la temperatura con cuidado; en la regresión logística, la
-regularización L2 reparte el peso entre las dos.
+Decisión: dos variables que cuentan lo mismo no se interpretan por separado; su importancia se mide por grupos (ver
+`GRUPOS_IMPORTANCIA` en `cpd.modelos.cpd_municipal`).
 
 **Diferencias grandes entre Pearson y Spearman** (indican atípicos o relaciones no lineales):
 
@@ -263,5 +263,6 @@ actualización (`python -m cpd.fuentes.actualizar`) recogerá las correcciones c
 
 1. Modelo de demanda por comunidad con features relativas al nivel reciente (las comunidades tienen escalas muy
    distintas) y con los atípicos de REData excluidos.
-2. Modelo `prob_cpd` con el logaritmo de la población y sin `n_ixp` ni `distancia_ixp_km` (fuga).
+2. Modelo `cpd_municipal` con el logaritmo de la población y sin los puntos de intercambio (IXP): un IXP vive dentro de un
+   CPD, así que usarlo sería una fuga de la etiqueta (R-8).
 3. Revisar el simulador: hoy solo distingue provincias por el clima.

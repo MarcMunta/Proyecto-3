@@ -15,17 +15,7 @@ from cpd.features.demanda import (
     marcar_atipicos_demanda,
     preparar_serie_modelo,
 )
-from cpd.features.provincia import EXCLUIDAS_POR_FUGA, FEATURES_PROVINCIA
-from cpd.modelos import prob_cpd
-from cpd.modelos.demanda import (
-    Periodos,
-    asignar_particion,
-    comprobar_particiones,
-    definir_periodos,
-    evaluar_horizonte,
-    prevision_baseline,
-)
-from cpd.modelos.metricas import mae, mape, matriz_confusion, metricas_clasificacion, rmse, umbral_youden
+from cpd.modelos.metricas import mae, mape, matriz_confusion, rmse
 
 
 def serie_sintetica(meses: int = 72, comunidades: tuple[str, ...] = ("01", "13"), semilla: int = 0) -> pd.DataFrame:
@@ -104,48 +94,6 @@ def test_preparar_serie_recorta_el_final_e_imputa_solo_huecos_intermedios():
     assert fila.empty or fila["objetivo_log_ratio"].isna().all()
 
 
-# ---------- Particiones temporales (R-6) ----------
-
-
-def test_particiones_son_temporales_y_no_se_solapan():
-    serie = serie_sintetica(meses=84).assign(imputado=False)
-    periodos = definir_periodos(serie)
-    assert periodos.inicio_validacion < periodos.inicio_test <= periodos.fin_test
-    tabla = construir_features_demanda(serie, 1)
-    tabla["particion"] = asignar_particion(tabla["mes"], periodos)
-    comprobar_particiones(tabla)
-    rango = tabla.groupby("particion")["mes"].agg(["min", "max"])
-    assert rango.loc["entrenamiento", "max"] < rango.loc["validacion", "min"]
-    assert rango.loc["validacion", "max"] < rango.loc["test", "min"]
-    assert tabla[tabla["particion"] == "test"]["mes"].nunique() == 12
-
-
-def test_comprobar_particiones_detecta_solapes():
-    tabla = pd.DataFrame(
-        {"mes": pd.to_datetime(["2020-01-01", "2020-03-01", "2020-02-01", "2020-04-01"]), "particion": ["entrenamiento", "entrenamiento", "validacion", "test"]}
-    )
-    with pytest.raises(AssertionError):
-        comprobar_particiones(tabla)
-
-
-def test_baseline_estacional_es_el_mismo_mes_del_anio_anterior():
-    serie = serie_sintetica()
-    tabla = construir_features_demanda(serie, 1)
-    prevision = prevision_baseline("estacional", tabla, serie, 1)
-    indice = serie.set_index(["codigo_ccaa", "mes"])["demanda_mwh"]
-    esperado = [indice[(c, m - pd.DateOffset(months=12))] for c, m in zip(tabla["codigo_ccaa"], tabla["mes"])]
-    np.testing.assert_allclose(prevision, esperado, rtol=1e-9)
-
-
-def test_evaluar_horizonte_compara_todos_los_modelos_con_las_mismas_filas():
-    serie = serie_sintetica(meses=84).assign(imputado=False)
-    resultado = evaluar_horizonte(serie, 1, definir_periodos(serie))
-    metricas = resultado["metricas"]
-    assert set(metricas["modelo"]) == {"naive", "estacional", "tendencia_estacionalidad", "ridge", "gradient_boosting"}
-    assert metricas.groupby("particion")["n"].nunique().max() == 1  # mismas filas para todos
-    assert resultado["elegido"]["modelo"] in set(metricas["modelo"])
-
-
 # ---------- Métricas (fase 8) ----------
 
 
@@ -158,72 +106,10 @@ def test_metricas_de_regresion():
         mape([0.0, 1.0], [1.0, 1.0])
 
 
-def test_metricas_de_clasificacion_y_paradoja_de_la_exactitud():
+def test_matriz_de_confusion():
     real = np.array([0] * 8 + [1] * 2)
-    siempre_cero = np.full(10, 0.1)
-    m = metricas_clasificacion(real, siempre_cero)
-    assert m["accuracy"] == pytest.approx(0.8)  # acierta mucho...
-    assert m["recall"] == 0.0  # ...pero no detecta ningún positivo
-    assert matriz_confusion(real, siempre_cero >= 0.5) == {"vp": 0, "fp": 0, "fn": 2, "vn": 8}
-    separable = np.array([0.1] * 8 + [0.9] * 2)
-    assert metricas_clasificacion(real, separable)["roc_auc"] == pytest.approx(1.0)
-    assert 0.1 < umbral_youden(real, separable) <= 0.9
-
-
-# ---------- prob_cpd ----------
-
-
-def tabla_provincias_sintetica(n: int = 30, semilla: int = 1) -> pd.DataFrame:
-    """Provincias SINTÉTICAS (solo para el test): la etiqueta depende de la población."""
-    rng = np.random.default_rng(semilla)
-    datos = {c: rng.normal(size=n) for c in FEATURES_PROVINCIA}
-    datos["log_poblacion"] = np.sort(rng.normal(13, 1, size=n))
-    tabla = pd.DataFrame(datos, index=pd.Index([f"{i:02d}" for i in range(n)], name="codigo_provincia"))
-    tabla["tiene_cpd"] = (np.arange(n) >= n * 0.7).astype(int)
-    tabla["provincia"] = [f"P{i}" for i in range(n)]
-    # Seis CCAA sintéticas: la prueba comprueba que el validador deja una comunidad completa fuera.
-    tabla["ccaa"] = [f"C{i // 5}" for i in range(n)]
-    tabla["n_centros_datos"] = tabla["tiene_cpd"] * 2
-    return tabla
-
-
-def test_features_de_provincia_no_incluyen_columnas_con_fuga():
-    assert not set(EXCLUIDAS_POR_FUGA) & set(FEATURES_PROVINCIA)
-
-
-def test_probabilidades_fuera_de_pliegue_agrupa_por_ccaa():
-    tabla = tabla_provincias_sintetica()
-    modelo, columnas = prob_cpd.modelos_candidatos()["solo_poblacion"]
-    prob = prob_cpd.probabilidades_fuera_de_pliegue(tabla, modelo, columnas)
-    assert prob.between(0, 1).all() and prob.index.equals(tabla.index)
-    # La etiqueta depende de la población: las provincias con CPD reciben más probabilidad de media.
-    assert prob[tabla["tiene_cpd"] == 1].mean() > prob[tabla["tiene_cpd"] == 0].mean()
-
-
-def test_logistica_geografica_admite_validaciones_de_una_clase():
-    tabla = tabla_provincias_sintetica()
-    modelo, columnas = prob_cpd.modelos_candidatos()["logistica"]
-    ajustado = prob_cpd.ajustar_final(tabla, modelo, columnas)
-    assert np.isfinite(ajustado.best_score_)
-    prob = prob_cpd.probabilidades_fuera_de_pliegue(tabla, modelo, columnas)
-    assert prob.between(0, 1).all()
-
-
-def test_umbral_fuera_de_pliegue_no_usa_etiquetas_de_su_ccaa():
-    tabla = tabla_provincias_sintetica()
-    modelo, columnas = prob_cpd.modelos_candidatos()["solo_poblacion"]
-    base = prob_cpd.umbrales_fuera_de_pliegue(tabla, modelo, columnas)
-    alterada = tabla.copy()
-    # Cambiar todas las etiquetas de una CCAA no puede cambiar el umbral aplicado a esa misma CCAA.
-    mascara = alterada["ccaa"] == "C5"
-    alterada.loc[mascara, "tiene_cpd"] = 1 - alterada.loc[mascara, "tiene_cpd"]
-    otro = prob_cpd.umbrales_fuera_de_pliegue(alterada, modelo, columnas)
-    pd.testing.assert_series_equal(base[mascara], otro[mascara])
-
-
-def test_periodos_como_texto():
-    p = Periodos(pd.Timestamp("2024-07-01"), pd.Timestamp("2025-07-01"), pd.Timestamp("2026-06-01"))
-    assert p.como_texto() == {"entrenamiento_hasta": "2024-06", "validacion": "2024-07 a 2025-06", "test": "2025-07 a 2026-06"}
+    assert matriz_confusion(real, np.zeros(10)) == {"vp": 0, "fp": 0, "fn": 2, "vn": 8}
+    assert matriz_confusion(real, np.ones(10)) == {"vp": 2, "fp": 8, "fn": 0, "vn": 0}
 
 
 def test_preparar_serie_rellena_meses_sin_fila():
@@ -237,23 +123,7 @@ def test_preparar_serie_rellena_meses_sin_fila():
     assert preparada.groupby("codigo_ccaa")["mes"].apply(lambda m: m.diff().dropna().dt.days.max() <= 31).all()
 
 
-# ---------- Precio de la luz (cpd.features.precio, cpd.modelos.precio) ----------
-
-
-def mensual_sintetico(meses: int = 84, semilla: int = 3) -> pd.DataFrame:
-    """Precio, reserva y CO2 mensuales SINTÉTICOS (solo para tests)."""
-    from cpd.features import precio as fp
-
-    rng = np.random.default_rng(semilla)
-    fechas = pd.date_range("2017-01-01", periods=meses, freq="MS")
-    precio = 60 * (1 + 0.2 * np.sin(2 * np.pi * fechas.month / 12)) * np.exp(0.05 * rng.standard_normal(meses))
-    reserva = 50 + 10 * np.cos(2 * np.pi * fechas.month / 12)
-    co2 = 4e6 * (1 + 0.1 * rng.standard_normal(meses))
-    return fp.tabla_mensual(
-        pd.Series(precio, index=fechas, name="precio_eur_mwh"),
-        pd.Series(reserva, index=fechas, name="reserva_nacional_pct"),
-        pd.Series(co2, index=fechas, name="co2_tco2eq"),
-    )
+# ---------- Precio real de la luz (cpd.features.precio) ----------
 
 
 def test_precio_mensual_quita_el_mes_en_curso_y_los_incompletos():
@@ -267,51 +137,27 @@ def test_precio_mensual_quita_el_mes_en_curso_y_los_incompletos():
     assert list(serie.index.strftime("%Y-%m")) == ["2026-09", "2026-10"]
 
 
-def test_features_de_precio_no_usan_datos_posteriores_al_origen():
+def test_resumen_del_precio_real_da_la_media_y_los_12_meses_mas_barato_y_mas_caro():
     from cpd.features import precio as fp
 
-    mensual = mensual_sintetico()
-    corte = pd.Timestamp("2020-06-01")
-    original = fp.construir_features_precio(mensual)
-    alterado = mensual.copy()
-    alterado.loc[alterado.index > corte, :] *= 2.5
-    cambiado = fp.construir_features_precio(alterado)
-    columnas = [*fp.columnas_features(original), "nivel_eur_mwh"]
-    claves = ["mes", "horizonte_meses"]
-    a = original[original["mes_origen"] <= corte].set_index(claves)[columnas]
-    b = cambiado.set_index(claves).loc[a.index, columnas]
-    pd.testing.assert_frame_equal(a, b)
+    # Precio SINTÉTICO (solo para el test): un año a 40, otro a 100 y otro a 70 €/MWh.
+    meses = pd.date_range("2022-01-01", periods=36, freq="MS")
+    r = fp.resumen_precio_real(pd.Series([40.0] * 12 + [100.0] * 12 + [70.0] * 12, index=meses))
+    assert r["minimo_12m"] == {"valor": 40.0, "desde": "2022-01", "hasta": "2022-12"}
+    assert r["maximo_12m"] == {"valor": 100.0, "desde": "2023-01", "hasta": "2023-12"}
+    assert r["media_12m"] == 70.0 and r["media_12m_hasta"] == "2024-12" and r["ultimo_mes"] == "2024-12"
+    assert len(r["historia"]) == 36
 
 
-def test_baselines_de_precio():
+def test_resumen_del_precio_real_no_cuenta_ventanas_con_meses_que_faltan():
     from cpd.features import precio as fp
-    from cpd.modelos import precio as mp
 
-    mensual = mensual_sintetico()
-    filas = fp.construir_features_precio(mensual).dropna(subset=["objetivo_log_ratio"]).head(30)
-    p = mensual["precio_eur_mwh"]
-    np.testing.assert_allclose(mp.prevision_baseline("naive", filas, mensual), p.loc[filas["mes_origen"]].to_numpy())
-    media = [p.loc[o - pd.DateOffset(months=11) : o].mean() for o in filas["mes_origen"]]
-    np.testing.assert_allclose(mp.prevision_baseline("media_12m", filas, mensual), media)
-    np.testing.assert_allclose(mp.prevision_baseline("estacional", filas, mensual), p.loc[filas["mes"] - pd.DateOffset(months=12)].to_numpy())
-
-
-def test_evaluar_precio_y_prevision_final():
-    from cpd.modelos import precio as mp
-
-    mensual = mensual_sintetico()
-    periodos = mp.definir_periodos(mensual)
-    resultado = mp.evaluar(mensual, periodos)
-    metricas = resultado["metricas"]
-    assert set(metricas["modelo"]) == {*mp.BASELINES, "ridge", "gradient_boosting"}
-    todos = metricas[metricas["horizonte"] == "todos"]
-    assert todos.groupby("particion")["n"].nunique().max() == 1  # mismas filas para todos
-    prevision, _ = mp.prevision_final(mensual, resultado)
-    assert len(prevision) == 12 and (prevision["inferior_eur_mwh"] <= prevision["superior_eur_mwh"]).all()
-    assert prevision["mes"].min() == mensual.index.max() + pd.DateOffset(months=1)
-    backtest = mp.media_anual_por_origen(mensual, {"ridge": "alpha=100"}, [pd.Timestamp("2021-01-01")])
-    resumen = mp.resumen_anual(prevision, backtest, mensual)
-    assert resumen["ultimo_mes"] == mensual.index.max().strftime("%Y-%m")
+    meses = pd.date_range("2022-01-01", periods=20, freq="MS")
+    serie = pd.Series(50.0, index=meses)
+    r = fp.resumen_precio_real(serie.drop(meses[3]))  # falta abril de 2022: las ventanas completas empiezan en mayo
+    assert r["minimo_12m"]["desde"] >= "2022-05"
+    with pytest.raises(ValueError):
+        fp.resumen_precio_real(serie.drop(meses[10]))  # no quedan 12 meses seguidos
 
 
 # ---------- Previsión a 1 año (cpd.modelos.anual) ----------
@@ -359,24 +205,7 @@ def test_evaluar_1_anio_elige_con_validacion_y_combina():
     assert (intervalos["factor_inferior"] <= intervalos["factor_superior"]).all()
 
 
-def test_series_de_gas_mensuales_y_ultimo_valor_conocido():
-    import datetime as dt
-
-    from cpd.features import precio as fp
-
-    # Datos de PRUEBA: gas diario y futuros sintéticos.
-    diario = pd.DataFrame({"fecha": pd.date_range("2024-01-01", "2024-04-30", freq="D").strftime("%Y-%m-%d"), "gas_mibgas_es_eur_mwh": 30.0})
-    futuros = pd.DataFrame(
-        {"fecha": ["2024-01-10", "2024-01-11", "2024-03-05"], "producto": ["Y+1", "Y+1", "Q+1"], "precio_eur_mwh": [40.0, 42.0, 35.0]}
-    )
-    gas = fp.series_gas(diario, futuros, hoy=dt.date(2024, 4, 15))
-    assert list(gas.index.strftime("%Y-%m")) == ["2024-01", "2024-02", "2024-03"]  # sin el mes en curso
-    assert gas.loc["2024-01-01", "gas_y1_eur_mwh"] == pytest.approx(41.0)
-    assert gas.loc["2024-03-01", "gas_y1_eur_mwh"] == pytest.approx(41.0)  # último valor conocido (hasta 2 meses)
-    assert pd.isna(gas.loc["2024-01-01", "gas_q1_eur_mwh"])
-
-
-# ---------- Requisito de acierto, demanda a 10 años y reservas ----------
+# ---------- Requisito de acierto y reservas ----------
 
 
 def test_acierto_y_control_del_requisito():
@@ -389,27 +218,6 @@ def test_acierto_y_control_del_requisito():
     assert control_acierto(85.0) == "cumple"
     assert control_acierto(92.0) == "cumple (objetivo 90 %)"
     assert control_acierto(99.9) == "sospechoso (≥ 99,9 %)"
-
-
-def test_10_anios_sin_fuga_e_intervalo_que_no_se_estrecha():
-    from cpd.modelos import largo_plazo as lp
-
-    # Demanda anual SINTÉTICA (solo para el test).
-    rng = np.random.default_rng(5)
-    anual = pd.Series(260 + np.cumsum(rng.normal(0, 3, 19)), index=range(2007, 2026), name="demanda_twh")
-    bt = lp.backtesting(anual)
-    alterada = anual.copy()
-    alterada.loc[2020:] *= 1.5
-    bt2 = lp.backtesting(alterada)
-    # Las previsiones hechas desde un origen anterior a 2020 no pueden cambiar si cambia el futuro.
-    a = bt[bt["origen"] < 2020].set_index(["modelo", "origen", "anio"])["prevision_twh"]
-    b = bt2[bt2["origen"] < 2020].set_index(["modelo", "origen", "anio"])["prevision_twh"]
-    pd.testing.assert_series_equal(a, b)
-    resultado = lp.evaluar(anual)
-    prevision = lp.prevision(anual, resultado)
-    ancho = prevision["superior_twh"] / prevision["prevision_twh"] - prevision["inferior_twh"] / prevision["prevision_twh"]
-    assert len(prevision) == 10 and prevision["anio"].iloc[0] == 2026
-    assert (ancho.diff().dropna() >= -1e-9).all()
 
 
 def test_candidatos_de_reservas_solo_usan_datos_hasta_el_origen():
@@ -430,27 +238,6 @@ def test_candidatos_de_reservas_solo_usan_datos_hasta_el_origen():
     for nombre in a:
         np.testing.assert_allclose(a[nombre]["prevision"].to_numpy(), b[nombre]["prevision"].to_numpy(), rtol=1e-6, err_msg=nombre)
         assert a[nombre]["prevision"].between(0, 100).all()
-
-
-def _resultado_precio_sintetico(error: float) -> dict:
-    """Resultado de `anual.evaluar` SINTÉTICO (solo para el test): precio real 100 €/MWh y previsión 100 + error."""
-    meses = pd.date_range("2023-01-01", periods=12, freq="MS")
-    pred = pd.DataFrame(
-        {"modelo": "ets", "particion": "validacion", "mes": meses, "horizonte_meses": range(1, 13), "real": 100.0, "prevision": 100.0 + error}
-    )
-    acierto = 100 - abs(error)
-    metricas = pd.DataFrame([{"modelo": "ets", "particion": "validacion", "mae": abs(error), "acierto_pct": acierto}])
-    por_h = pred.assign(acierto_pct=acierto)[["modelo", "particion", "horizonte_meses", "acierto_pct"]]
-    return {"elegido": "ets", "metricas": metricas, "por_horizonte": por_h, "predicciones": pred}
-
-
-def test_explicacion_del_precio_solo_si_no_cumple_el_acierto():
-    from cpd.modelos.informe import _por_que_precio
-
-    assert _por_que_precio(_resultado_precio_sintetico(5.0)) == ""
-    texto = _por_que_precio(_resultado_precio_sintetico(40.0))
-    assert "¿Por qué no llega al 85 %?" in texto
-    assert "60 % a 1 mes" in texto and "escenario orientativo" in texto
 
 
 def test_serie_de_temperatura_solo_con_meses_completos():
@@ -551,22 +338,6 @@ def test_operacion_del_cpd_sube_con_el_calor_y_no_emite_con_mix_100_renovable():
     assert frio["emisiones_t"] == pytest.approx(frio["consumo_mwh"] * 0.5 * 0.1)
 
 
-def test_riesgo_sismico_solo_usa_anios_anteriores():
-    from cpd.modelos import sismico
-
-    # Terremotos SINTÉTICOS (solo para el test): dos provincias, 2015-2024.
-    filas = [{"codigo_provincia": "18", "anio": a, "n_terremotos": 20, "magnitud_max": 3.5, "n_terremotos_m3_plus": 2} for a in range(2015, 2025)]
-    filas += [{"codigo_provincia": "42", "anio": 2016, "n_terremotos": 1, "magnitud_max": 2.0, "n_terremotos_m3_plus": 0}]
-    panel = sismico.panel_anual(pd.DataFrame(filas), ["18", "42"], hoy=pd.Timestamp("2025-06-01").date())
-    a = sismico.features(panel, 2020)
-    alterado = panel.copy()
-    alterado.loc[alterado["anio"] >= 2020, ["n_terremotos", "n_m3", "magnitud_max"]] = 0
-    b = sismico.features(alterado, 2020)
-    pd.testing.assert_frame_equal(a[sismico.FEATURES], b[sismico.FEATURES])
-    assert a.loc["18", "f_frecuencia"] == 1.0 and a.loc["42", "f_frecuencia"] == 0.0
-    assert panel["anio"].max() == 2024  # el año en curso (2025) no entra
-
-
 def test_suma_de_tecnologias_sin_fuga_y_coherente():
     from cpd.modelos import anual
 
@@ -585,12 +356,13 @@ def test_suma_de_tecnologias_sin_fuga_y_coherente():
     alterada = tecnologias.copy()
     alterada.loc[alterada["fecha"] > origen, "generacion_mwh"] = 1.0
     hoy = pd.Timestamp("2025-06-01").date()
-    a = anual.candidato_suma_tecnologias(tecnologias, "mwh", hoy=hoy)(origen)
-    b = anual.candidato_suma_tecnologias(alterada, "mwh", hoy=hoy)(origen)
+    a = anual.candidato_suma_tecnologias(tecnologias, hoy=hoy)(origen)
+    b = anual.candidato_suma_tecnologias(alterada, hoy=hoy)(origen)
     np.testing.assert_allclose(a["prevision"].to_numpy(), b["prevision"].to_numpy(), rtol=1e-6)
     assert (a["prevision"] > 0).all() and len(a) == 12
-    pct = anual.candidato_suma_tecnologias(tecnologias, "pct", hoy=hoy)(origen)
-    assert pct["prevision"].between(0, 100).all()
+    # Solo suma renovables: quitar el gas no cambia nada.
+    sin_gas = anual.candidato_suma_tecnologias(tecnologias[tecnologias["grupo"] != "no_renovable"], hoy=hoy)(origen)
+    np.testing.assert_allclose(a["prevision"].to_numpy(), sin_gas["prevision"].to_numpy())
 
 
 def test_ridge_de_anomalias_sin_fuga():
@@ -640,125 +412,17 @@ def test_tecnologias_con_hidraulica_desde_embalses_sin_fuga():
     assert (a["prevision"] > 0).all() and set(a["serie"]) == {"07", "12"}
 
 
-def _gas_y_detalle_sinteticos():
-    # Gas, generación por tecnología y precio SINTÉTICOS (solo para los tests).
-    meses = pd.date_range("2016-01-01", "2024-12-01", freq="MS")
-    rng = np.random.default_rng(21)
-    gas = pd.DataFrame(
-        {
-            "gas_spot_eur_mwh": 20 + 5 * np.sin(2 * np.pi * meses.month / 12) + rng.normal(0, 1, len(meses)),
-            "gas_m1_eur_mwh": 21.0, "gas_q1_eur_mwh": 22.0, "gas_y1_eur_mwh": 23.0,
-        },
-        index=meses,
-    )
-    detalle = pd.DataFrame(
-        {
-            "fecha": meses, "eolica": 400 + 50 * np.cos(2 * np.pi * meses.month / 12), "solar": 200 + 100 * np.sin(2 * np.pi * (meses.month - 3) / 12),
-            "hidraulica": 250 + rng.normal(0, 20, len(meses)), "nuclear": 450.0, "ciclo_combinado": 300 + rng.normal(0, 30, len(meses)), "carbon": 50.0,
-        }
-    )
-    detalle["total"] = detalle[["eolica", "solar", "hidraulica", "nuclear", "ciclo_combinado", "carbon"]].sum(axis=1)
-    precio = pd.Series(2.5 * gas["gas_spot_eur_mwh"].to_numpy() * (detalle["ciclo_combinado"] / detalle["total"]).to_numpy() * 4, index=meses)
-    return gas, detalle, precio
-
-
-def test_gas_y_precio_estructural_sin_fuga():
-    from cpd.modelos import gas_tiempo
-
-    gas, detalle, precio = _gas_y_detalle_sinteticos()
-    origen = pd.Timestamp("2021-06-01")
-    gas_b, detalle_b, precio_b = gas.copy(), detalle.copy(), precio.copy()
-    gas_b.loc[gas_b.index > origen] = 999.0
-    detalle_b.loc[detalle_b["fecha"] > origen, ["eolica", "solar", "hidraulica", "ciclo_combinado"]] = 1.0
-    precio_b[precio_b.index > origen] = 999.0
-    for nombre, prever in gas_tiempo.candidatos_gas(gas).items():
-        np.testing.assert_allclose(prever(origen)["prevision"].to_numpy(), gas_tiempo.candidatos_gas(gas_b)[nombre](origen)["prevision"].to_numpy(), rtol=1e-6, err_msg=nombre)
-    a = gas_tiempo.candidato_precio_estructural(gas, detalle, precio)(origen)
-    b = gas_tiempo.candidato_precio_estructural(gas_b, detalle_b, precio_b)(origen)
-    np.testing.assert_allclose(a["prevision"].to_numpy(), b["prevision"].to_numpy(), rtol=1e-6)
-    assert len(a) == 12 and (a["prevision"] > 0).all()
-    futuros = gas_tiempo.candidatos_gas(gas)["futuros_gas"](origen).set_index("horizonte_meses")["prevision"]
-    assert futuros[1] == 21.0 and futuros[3] == 22.0 and futuros[12] == 23.0
-
-
-# --- Medio plazo (10 años, A3) -------------------------------------------------------------------------------------
-
-
-def _anual_sintetico(series: int = 3, desde: int = 1981, hasta: int = 2025, semilla: int = 0) -> pd.DataFrame:
-    """Medias anuales SINTÉTICAS (solo para el test): nivel + tendencia suave + ruido, una columna por serie."""
-    rng = np.random.default_rng(semilla)
-    anios = np.arange(desde, hasta + 1)
-    return pd.DataFrame(
-        {f"S{i}": 12 + i + 0.03 * (anios - desde) + rng.normal(0, 0.4, len(anios)) for i in range(series)}, index=anios
-    )
-
-
-def test_medio_plazo_no_usa_anios_posteriores_al_origen():
-    from cpd.modelos import medio_plazo
-
-    anual = _anual_sintetico()
-    base = medio_plazo.backtesting(anual, [2000])
-    alterado = anual.copy()
-    alterado.loc[2001:] = 999.0  # el futuro del origen 2000 cambia por completo
-    cambiado = medio_plazo.backtesting(alterado, [2000])
-    pd.testing.assert_series_equal(base["prevision"], cambiado["prevision"])
-    assert set(base["horizonte_anios"]) == set(range(1, 11))
-
-
-def test_medio_plazo_validacion_termina_antes_del_test():
-    from cpd.modelos import medio_plazo
-
-    res = medio_plazo.evaluar(_anual_sintetico(), 1995)
-    pred = res["predicciones"]
-    assert res["origen_test"] == 2015
-    assert pred.loc[pred["particion"] == "validacion", "anio"].max() <= res["origen_test"]
-    assert pred.loc[pred["particion"] == "test", "origen"].unique().tolist() == [2015]
-    assert res["elegido"] in set(pred["modelo"])
-
-
-def test_medio_plazo_prevision_e_intervalo_no_se_estrecha():
-    from cpd.modelos import medio_plazo
-
-    anual = _anual_sintetico()
-    res = medio_plazo.evaluar(anual, 1995)
-    prev = medio_plazo.prevision(anual, res, limites=(0.0, 100.0))
-    assert prev["anio"].min() == 2026 and prev["anio"].max() == 2035
-    ancho = (prev["superior"] - prev["inferior"]).groupby(prev["horizonte_anios"]).mean()
-    assert (ancho.diff().dropna() >= -1e-9).all()
-    assert ((prev["inferior"] <= prev["prevision"]) & (prev["prevision"] <= prev["superior"])).all()
-
-
-def test_medio_plazo_diagnosticos_informa_mae_sesgo_y_cobertura_por_horizonte():
-    from cpd.modelos import medio_plazo
-
-    res = medio_plazo.evaluar(_anual_sintetico(), 1995)
-    diagnosticos = medio_plazo.diagnosticos_por_horizonte(res)
-    assert len(diagnosticos) == 20
-    assert set(diagnosticos["particion"]) == {"validacion", "test"}
-    assert diagnosticos["mae"].ge(0).all()
-    assert diagnosticos["cobertura_banda_10_90_pct"].between(0, 100).all()
-    assert diagnosticos.query("particion == 'test'")["cobertura_independiente"].all()
-
-
-def test_acierto_media_decada_es_100_con_prevision_perfecta():
-    from cpd.modelos import medio_plazo
-
-    filas = [{"modelo": "m", "serie": "S", "origen": 2000, "anio": 2000 + h, "horizonte_anios": h, "prevision": 10.0 + h, "real": 10.0 + h, "particion": p} for h in range(1, 11) for p in ("validacion", "test")]
-    res = {"predicciones": pd.DataFrame(filas), "elegido": "m"}
-    assert medio_plazo.acierto_media_decada(res) == {"acierto_decada_validacion": 100.0, "acierto_decada_test": 100.0}
-
-
 # --- Impacto local (P2) ----------------------------------------------------------------------------------------------
 
 
 def test_impacto_local_calcula_porcentajes_y_marca_red_sin_capacidad():
+    from cpd import impacto_local
     from cpd import simulator as sim
-    from cpd.modelos import impacto_local
 
     # Datos SINTÉTICOS (solo para el test).
     params = sim.CPDParams()
-    operacion = {"50": {"consumo_previsto_mwh": 500_000.0, "pue_previsto": 1.4, "agua_m3": 175_000.0}, "28": {"consumo_previsto_mwh": 510_000.0, "pue_previsto": 1.45, "agua_m3": 175_000.0}}
-    demanda = {"02": {"prevision_12m": 10_000_000.0, "ultimos_12m": 10_000_000.0}, "13": {"prevision_12m": 30_000_000.0, "ultimos_12m": 30_000_000.0}}
+    operacion = {"50": {"consumo_actual_mwh": 500_000.0, "pue_actual": 1.4, "agua_m3": 175_000.0}, "28": {"consumo_actual_mwh": 510_000.0, "pue_actual": 1.45, "agua_m3": 175_000.0}}
+    demanda = {"02": {"ultimos_12m": 10_000_000.0}, "13": {"ultimos_12m": 30_000_000.0}}
     capacidad = pd.DataFrame({"codigo_ccaa": ["02", "13"], "capacidad_demanda_rdt_disponible_mw": [140.0, 0.0]})
     agua = pd.DataFrame({"codigo_ccaa": ["02", "02", "13"], "anio": [2022, 2024, 2024], "agua_registrada_miles_m3": [1.0, 100_000.0, 400_000.0]})
     poblacion = pd.Series({"02": 1_000_000.0, "13": 7_000_000.0})
@@ -851,19 +515,28 @@ def test_tio_codigo_de_producto_incluye_bis():
 # --- Escenarios de demanda a 10 años (P5) ----------------------------------------------------------------------------
 
 
+def test_demanda_anual_solo_cuenta_los_anios_completos():
+    from cpd.modelos import escenarios
+
+    # Demanda SINTÉTICA (solo para el test): 2024 completo y 2025 sin diciembre.
+    mensual = pd.DataFrame({"fecha": pd.date_range("2024-01-01", periods=23, freq="MS"), "demanda_mwh": 20e6})
+    anual = escenarios.demanda_anual_twh(mensual)
+    assert anual.index.tolist() == [2024] and anual.loc[2024] == pytest.approx(240.0)
+
+
 def test_escenarios_suman_la_red_otorgada_con_rampa_lineal():
     from cpd.modelos import escenarios
 
     # Datos SINTÉTICOS (solo para el test).
-    prevision = pd.DataFrame({"anio": [2026, 2027], "horizonte_anios": [1, 2], "prevision_twh": [250.0, 248.0]})
-    t = escenarios.escenarios_nacionales(prevision, otorgada_mw=1000.0, pendiente_mw=500.0, factor_utilizacion=0.5, realizaciones=[0.5, 1.0])
-    final = t[t["anio"] == 2027].set_index("escenario")["demanda_twh"]
-    assert final["tendencial"] == pytest.approx(248.0)
-    assert final["otorgada_100"] == pytest.approx(248.0 + 1000 * 8760 * 0.5 / 1e6)  # año 2 de 2: rampa completa
-    assert final["otorgada_50"] == pytest.approx(248.0 + 500 * 8760 * 0.5 / 1e6)
-    assert final["techo"] == pytest.approx(248.0 + 1500 * 8760 * 0.5 / 1e6)
+    t = escenarios.escenarios_nacionales(250.0, 2025, otorgada_mw=1000.0, pendiente_mw=500.0, factor_utilizacion=0.5, realizaciones=[0.5, 1.0])
+    assert t["anio"].min() == 2026 and t["anio"].max() == 2035
+    final = t[t["anio"] == 2035].set_index("escenario")["demanda_twh"]
+    assert final["sin_nuevos"] == pytest.approx(250.0)  # sin nuevos consumos, la demanda de hoy
+    assert final["otorgada_100"] == pytest.approx(250.0 + 1000 * 8760 * 0.5 / 1e6)  # año 10: rampa completa
+    assert final["otorgada_50"] == pytest.approx(250.0 + 500 * 8760 * 0.5 / 1e6)
+    assert final["techo"] == pytest.approx(250.0 + 1500 * 8760 * 0.5 / 1e6)
     primero = t[(t["anio"] == 2026) & (t["escenario"] == "otorgada_100")]["extra_twh"].iloc[0]
-    assert primero == pytest.approx(1000 * 8760 * 0.5 / 1e6 / 2)  # año 1 de 2: la mitad
+    assert primero == pytest.approx(1000 * 8760 * 0.5 / 1e6 / 10)  # año 1: una décima parte
 
 
 def test_escenarios_por_comunidad_peso_sobre_su_demanda():
@@ -890,51 +563,23 @@ def test_sociedades_del_ine_lee_mercantiles_por_provincia_y_mes():
     assert t["mes"].tolist() == [pd.Timestamp(2025, 11, 1), pd.Timestamp(2025, 12, 1)]
 
 
-def test_atraccion_empresarial_por_10000_habitantes():
-    from cpd.modelos import empresas
+def test_indicador_de_empresas_por_10000_habitantes_y_cambio():
+    from cpd import indicador_empresas
 
-    # Datos SINTÉTICOS (solo para el test).
-    meses = pd.date_range("2024-01-01", periods=12, freq="MS")
-    reales = pd.DataFrame({"serie": "50", "mes": meses, "real": 10.0})
-    prevision = pd.DataFrame({"serie": "50", "mes": pd.date_range("2025-01-01", periods=12, freq="MS"), "prevision": 11.0})
-    t = empresas.indicador(reales, prevision, pd.Series({"50": 20_000.0})).iloc[0]
-    assert t["ultimos_12m"] == 120 and t["prevision_12m"] == 132
-    assert t["por_10000_hab"] == pytest.approx(66.0) and t["cambio_pct"] == pytest.approx(10.0)
-
-
-# --- Días hábiles (afinado) ------------------------------------------------------------------------------------------
-
-
-def test_dias_habiles_descuentan_fines_de_semana_y_festivos_nacionales():
-    from cpd.features.calendario import dias_habiles
-
-    assert dias_habiles(pd.Timestamp("2025-04-01")) == 21  # 22 laborables − Viernes Santo (18/04)
-    assert dias_habiles(pd.Timestamp("2025-08-01")) == 20  # 21 laborables − 15 de agosto (viernes)
-    assert dias_habiles(pd.Timestamp("2025-12-01")) == 21  # 23 laborables − 8 y 25 de diciembre (el 6 es sábado)
+    # Datos SINTÉTICOS (solo para el test): 8 sociedades al mes un año y 10 el siguiente; la otra provincia no llega a un año.
+    meses = pd.date_range("2024-01-01", periods=24, freq="MS")
+    tabla = pd.concat([
+        pd.DataFrame({"codigo_provincia": "50", "mes": meses, "sociedades_creadas": [8.0] * 12 + [10.0] * 12}),
+        pd.DataFrame({"codigo_provincia": "42", "mes": meses[:6], "sociedades_creadas": 1.0}),
+    ])
+    t = indicador_empresas.indicador(tabla, pd.Series({"50": 20_000.0, "42": 10_000.0}))
+    assert t["codigo_provincia"].tolist() == ["50"]
+    fila = t.iloc[0]
+    assert fila["ultimos_12m"] == 120 and fila["hasta"] == "2025-12"
+    assert fila["por_10000_hab"] == pytest.approx(60.0) and fila["cambio_pct"] == pytest.approx(25.0)
 
 
-def test_candidato_por_dia_habil_multiplica_por_los_dias_del_mes_previsto():
-    from cpd.features.calendario import dias_habiles
-    from cpd.modelos import anual
-
-    # Serie SINTÉTICA con 10 sociedades por día hábil exactas (solo para el test).
-    meses = pd.date_range("2020-01-01", "2024-12-01", freq="MS")
-    reales = pd.DataFrame({"serie": "50", "mes": meses, "real": [10.0 * dias_habiles(m) for m in meses]})
-
-    def fabrica(r: pd.DataFrame) -> dict:
-        def ultimo(origen):
-            filas = anual._filas_futuras("50", origen)
-            filas["prevision"] = float(r.set_index("mes")["real"].loc[:origen].iloc[-1])
-            return filas
-
-        return {"naive": ultimo}
-
-    c = anual.candidatos_por_dia_habil(fabrica, reales)["naive_dias_habiles"](pd.Timestamp("2023-12-01"))
-    esperado = [10.0 * dias_habiles(m) for m in c["mes"]]
-    assert c["prevision"].tolist() == pytest.approx(esperado)
-
-
-# --- Técnicas de clase: estacionariedad (I51), diferencias (I52) y winsorizing (I58) --------------------------------
+# --- Técnicas de clase: estacionariedad (I51) y diferencias (I52) --------------------------------
 
 
 def test_estacionariedad_distingue_paseo_aleatorio_de_ruido():
@@ -952,15 +597,6 @@ def test_estacionariedad_distingue_paseo_aleatorio_de_ruido():
     assert len(formas["dif_estacional_log"]) == 132 and len(formas["dif_doble_log"]) == 131
 
 
-def test_winsorizador_usa_solo_los_percentiles_del_entrenamiento():
-    from cpd.modelos.prob_cpd import Winsorizador
-
-    entrenamiento = np.array([[1.0], [2.0], [3.0], [4.0], [100.0]])
-    w = Winsorizador(inferior=0.0, superior=0.75).fit(entrenamiento)
-    assert w.limite_superior_[0] == pytest.approx(4.0)
-    assert w.transform(np.array([[500.0], [2.5]])).ravel().tolist() == [4.0, 2.5]  # un valor nuevo no mueve los límites
-
-
 def test_modelo_sobre_diferencias_prevee_12_meses_positivos():
     from cpd.modelos.anual import _ar_diferencias
 
@@ -971,47 +607,3 @@ def test_modelo_sobre_diferencias_prevee_12_meses_positivos():
     assert prevision[0] == pytest.approx(np.exp(serie.iloc[-12]) * 1.01 ** 12, rel=0.05)  # mismo mes del año anterior × crecimiento
 
 
-# --- Técnicas de clase: polinómicas (I59), frequency (I61) y target encoding (I62) ----------------------------------
-
-
-def test_codificaciones_de_la_comunidad():
-    from cpd.modelos.prob_cpd import anadir_codificaciones
-
-    # Tabla SINTÉTICA (solo para el test).
-    t = pd.DataFrame({"ccaa": ["A", "A", "A", "B"], "tiene_cpd": [1, 0, 1, 0]})
-    c = anadir_codificaciones(t)
-    assert c["ccaa_frecuencia"].tolist() == [0.75, 0.75, 0.75, 0.25]  # frequency encoding: no usa la etiqueta
-    assert c["ccaa_codigo"].tolist() == [0.0, 0.0, 0.0, 1.0]
-    assert "ccaa_codigo" not in t.columns  # no modifica la tabla original
-
-
-def test_target_encoding_se_ajusta_solo_con_el_entrenamiento():
-    from cpd.modelos.prob_cpd import modelos_candidatos
-
-    modelo, columnas = modelos_candidatos()["poblacion_target_ccaa"]
-    assert columnas == ["log_poblacion", "ccaa_codigo"]
-    rng = np.random.default_rng(0)
-    x = np.column_stack([rng.normal(12, 1, 40), np.tile([0.0, 1.0, 2.0, 3.0], 10)])
-    y = (x[:, 1] >= 2).astype(int)  # la comunidad decide la etiqueta
-    entrenar = np.arange(40) < 32  # todas las comunidades aparecen en el entrenamiento
-    ajustado = modelo.fit(x[entrenar], y[entrenar])
-    prob = ajustado.predict_proba(x[~entrenar])[:, 1]  # filas no vistas
-    assert (prob[x[~entrenar, 1] >= 2] > 0.5).all() and (prob[x[~entrenar, 1] < 2] < 0.5).all()
-
-
-def test_precio_estructural_con_demanda_sin_fuga():
-    from cpd.modelos import gas_tiempo
-
-    gas, detalle, precio = _gas_y_detalle_sinteticos()
-    meses = gas.index
-    demanda = pd.Series(20_000_000 * (1 + 0.1 * np.cos(2 * np.pi * meses.month / 12)), index=meses)
-    origen = pd.Timestamp("2021-06-01")
-    base = gas_tiempo.candidato_precio_estructural(gas, detalle, precio, demanda)(origen)
-    alterada = demanda.copy()
-    alterada[alterada.index > origen] = 1.0  # la demanda posterior al origen no debe influir
-    otra = gas_tiempo.candidato_precio_estructural(gas, detalle, precio, alterada)(origen)
-    assert len(base) == 12 and base["prevision"].notna().all()
-    pd.testing.assert_series_equal(base["prevision"], otra["prevision"])
-    # Si la demanda acaba antes del origen, se alarga con ETS hasta cubrir los 12 meses previstos.
-    corta = gas_tiempo.candidato_precio_estructural(gas, detalle, precio, demanda.loc[:"2020-12-01"])(origen)
-    assert corta["prevision"].notna().all()

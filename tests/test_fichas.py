@@ -60,11 +60,6 @@ def test_ninguna_ficha_publica_la_marca_de_prevision():
         assert fichas.PREVISION_ELEGIDO not in ficha["calculo"], ficha["id"]
 
 
-def test_acierto_a_10_anios_es_100_menos_wape():
-    bt = pd.DataFrame({"modelo": ["m", "m"], "prevision_twh": [110.0, 90.0], "real_twh": [100.0, 100.0]})
-    assert fichas._wape_por_modelo(bt)["m"] == pytest.approx(90.0)
-
-
 def test_catalogo_cubre_todas_las_filas_de_la_tabla_de_acierto():
     """Cada fila del control de acierto tiene su ficha (y solo una), para que el panel explique todos los modelos."""
     ruta = fichas.CURADO / "modelos" / "control_acierto.csv"

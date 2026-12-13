@@ -187,7 +187,7 @@ export function App() {
             </Suspense>
           ) : (
             <Suspense fallback={<p role="status">{t("Cargando modelos…", "Loading models…")}</p>}>
-              <CatalogoModelos previsiones={previsiones.datos} prediccion={vista ?? datos?.prediccion}
+              <CatalogoModelos previsiones={previsiones.datos} prediccion={vista ?? datos?.prediccion} geo={datos?.geo}
                 cargando={!error && previsiones.estado === "cargando"} zona={meta?.nombre} codigo={ruta.provincia}
                 volver={enlaceDetalle} onTipo={elegirTipo} />
             </Suspense>

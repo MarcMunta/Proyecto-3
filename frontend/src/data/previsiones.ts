@@ -1,8 +1,17 @@
 /**
- * Previsión a 1 año (python -m cpd.modelos → data/curated/modelos/previsiones_1_anio.json, que npm run data copia
- * a public/data/previsiones.json): precio de la luz nacional, demanda eléctrica de cada comunidad, reservas de agua de
- * cada ámbito y temperatura media de cada provincia, mes a mes.
+ * Salidas de los modelos a 1 año (python -m cpd.modelos → data/curated/modelos/previsiones_1_anio.json, que npm run data
+ * copia a public/data/previsiones.json): demanda y generación renovable de cada comunidad, reservas de agua de cada
+ * ámbito y temperatura de cada provincia, mes a mes. El precio de la luz del VAN, la cuota renovable y las sociedades creadas
+ * son datos reales, no previsiones (docs/analisis/seleccion_modelos.md). Aparte viajan los exámenes del modelo municipal,
+ * del precio diario de la luz (./luz) y de las zonas con terremotos (./sismico).
  */
+
+import type { ExamenMunicipal, PueReal } from "./examen";
+import { normalizarExamenMunicipal, normalizarPueReal } from "./examen";
+import type { PrecioLuz } from "./luz";
+import { normalizarPrecioLuz } from "./luz";
+import type { Sismico } from "./sismico";
+import { normalizarSismico } from "./sismico";
 
 export interface PuntoMes {
   /** AAAA-MM */
@@ -37,10 +46,33 @@ export interface TemperaturaPrevista extends SeriePrevista {
   mediaSuperior: number | null;
 }
 
-export interface RenovablePrevista extends TemperaturaPrevista {
-  /** Acierto (100 − WAPE, %) de la media de los 12 meses previstos, en validación y test. */
-  aciertoAnualValidacion: number | null;
-  aciertoAnualTest: number | null;
+/** Media de 12 meses seguidos del precio de la luz (€/MWh) y su periodo (AAAA-MM). */
+export interface Precio12m {
+  valor: number;
+  desde: string | null;
+  hasta: string | null;
+}
+
+/** Precio de la luz observado (€/MWh), el que usa el VAN. A un año no se puede prever: la incertidumbre se enseña con el tramo más barato y el más caro. */
+export interface PrecioReal {
+  /** Primer mes del histórico (AAAA-MM). */
+  desde: string | null;
+  historia: PuntoMes[];
+  ultimoMes: string | null;
+  ultimoMesValor: number | null;
+  media12m: number | null;
+  media12mHasta: string | null;
+  minimo12m: Precio12m | null;
+  maximo12m: Precio12m | null;
+}
+
+/** % de generación renovable de una comunidad, observado. */
+export interface RenovableReal {
+  nombre: string;
+  /** Último mes con dato (AAAA-MM). */
+  hasta: string | null;
+  media12m: number | null;
+  historia: PuntoMes[];
 }
 
 export interface OperacionPrevista {
@@ -52,13 +84,12 @@ export interface OperacionPrevista {
   /** Reserva mínima prevista de los embalses del ámbito en los 12 meses siguientes (%) y su mes (AAAA-MM). */
   reservaMinimaPct: number | null;
   mesReservaMinima: string | null;
-  /** Acierto de punta a punta (100 − WAPE, %) del consumo y de las emisiones anuales. */
+  /** Acierto de punta a punta (100 − WAPE, %) del consumo anual. */
   aciertoConsumo: number | null;
-  aciertoEmisiones: number | null;
 }
 
 export interface ImpactoLocal {
-  /** % del consumo previsto del CPD sobre la demanda eléctrica prevista de su comunidad, y habitantes equivalentes. */
+  /** % del consumo del CPD sobre la demanda eléctrica de su comunidad (último año), y habitantes equivalentes. */
   pctDemanda: number | null;
   habitantesElectricidad: number | null;
   /** % de la capacidad de acceso libre de la red de su comunidad que ocuparía la potencia máxima del CPD. */
@@ -69,8 +100,6 @@ export interface ImpactoLocal {
   pctAgua: number | null;
   habitantesAgua: number | null;
   anioAgua: number | null;
-  /** Acierto de punta a punta (100 − WAPE, %) del % eléctrico. */
-  acierto: number | null;
 }
 
 export interface Socioeconomico {
@@ -87,26 +116,6 @@ export interface Socioeconomico {
   provincias: Map<string, { pctPib: number | null; pctParoDirecto: number | null }>;
 }
 
-export interface MedioPlazo {
-  /** Año de la previsión (el décimo tras el último año completo). */
-  anioFinal: number;
-  /** Temperatura media anual (°C): media de los últimos 10 años y prevista para el año final, con intervalo 10-90 %. */
-  temp10a: number | null;
-  tempFinal: number | null;
-  tempInferior: number | null;
-  tempSuperior: number | null;
-  pue10a: number | null;
-  pueFinal: number | null;
-  cambioConsumoPct: number | null;
-  /** Reserva media prevista de los embalses del ámbito en la próxima década (%). */
-  reservaDecadaPct: number | null;
-  ambito: string | null;
-  /** Diagnóstico de la temperatura en el décimo año, medido en el periodo de test. */
-  maeTemperaturaFinal: number | null;
-  coberturaTemperaturaFinalPct: number | null;
-  aciertoReservaDecadaTest: number | null;
-}
-
 export interface EvaluacionModelo {
   modelo: string;
   estado: string;
@@ -117,7 +126,8 @@ export interface EvaluacionModelo {
 }
 
 /** Para qué se usa un modelo en la decisión (cpd.modelos.fichas.USOS). */
-export type UsoModelo = "decision" | "escenario" | "entrada" | "contexto" | "no_usado";
+/** decision: cambia la clase; operar: ayuda a operar el CPD; contexto: se enseña; comparar: no se usa, es el contraejemplo. */
+export type UsoModelo = "decision" | "operar" | "contexto" | "comparar";
 
 /** Un dato de entrada de un modelo, con el periodo medido sobre la tabla curada. */
 export interface DatoFicha {
@@ -130,42 +140,41 @@ export interface DatoFicha {
   series: number | null;
 }
 
-/** Candidato probado en el backtesting, con su acierto (%) o, en los clasificadores, su ROC-AUC y log-loss. */
+/** Candidato probado en el backtesting, con su acierto (%). En el de conteo (CPD por municipio), su devianza de Poisson
+ *  × 1.000, su ROC-AUC y el % de CPD que captura en el 1 % de los municipios. */
 export interface CandidatoFicha {
   modelo: string;
   validacion: number | null;
   prueba: number | null;
   rocAuc: number | null;
-  logLoss: number | null;
+  devianza: number | null;
+  captura: number | null;
   elegido: boolean;
   enCombinacion: boolean;
 }
 
 /**
  * Significancia del modelo frente a una referencia ingenua (cpd.modelos.significancia): Diebold-Mariano (HLN) en las
- * series y Mann-Whitney (AUC > 0,5) en los clasificadores. p-valor unilateral; significativo si p < 0,05.
+ * series y por municipio en el modelo de conteo. p-valor unilateral; significativo si p < 0,05.
  */
 export interface ContrasteModelo {
   prueba: string;
   referencia: string;
   particion: string | null;
-  /** Orígenes de validación (series) o casos (clasificadores). */
+  /** Orígenes de validación (series) o municipios (modelo municipal). */
   n: number | null;
   horizonte: number | null;
-  /** DM corregido o, en los clasificadores, el AUC. */
+  /** Estadístico DM corregido. */
   estadistico: number | null;
   pValor: number | null;
   /** Cuánto menos yerra que la referencia (%), con los mismos puntos. */
   mejoraPct: number | null;
-  positivos: number | null;
   significativo: boolean;
   /** Regla «o significativo, o la referencia»: mejor candidato de la validación y si se acabó usando la referencia. */
   candidato: string | null;
   usaReferencia: boolean;
   /** Por qué no se pudo contrastar (pocos orígenes para el horizonte). */
   motivo: string | null;
-  /** Contraste a un paso vista (1 mes), sin solapes entre orígenes: informativo, no decide. */
-  aUnPaso: { n: number | null; pValor: number | null; mejoraPct: number | null; significativo: boolean } | null;
 }
 
 export function leerContraste(v: unknown): ContrasteModelo | null {
@@ -177,14 +186,8 @@ export function leerContraste(v: unknown): ContrasteModelo | null {
   return {
     prueba, referencia, particion: texto(c.particion), n: numero(c.n), horizonte: numero(c.horizonte),
     estadistico: numero(c.estadistico), pValor: numero(c.p_valor), mejoraPct: numero(c.mejora_pct),
-    positivos: numero(c.positivos), significativo: c.significativo === true,
+    significativo: c.significativo === true,
     candidato: texto(c.candidato), usaReferencia: c.usa_referencia === true, motivo: texto(c.motivo),
-    aUnPaso: c.a_un_paso && typeof c.a_un_paso === "object"
-      ? (() => {
-          const u = c.a_un_paso as Record<string, unknown>;
-          return { n: numero(u.n), pValor: numero(u.p_valor), mejoraPct: numero(u.mejora_pct), significativo: u.significativo === true };
-        })()
-      : null,
   };
 }
 
@@ -206,18 +209,13 @@ export interface FichaModelo {
   evaluacion: string;
   limitaciones: string;
   grupos: { etiqueta: string | null; elegido: string | null; miembros: string[]; candidatos: CandidatoFicha[]; contraste: ContrasteModelo | null }[];
-  /** Significancia de las cadenas sin candidatos propios (operación, impacto). */
+  /** Significancia de la cadena sin candidatos propios (operación del CPD). */
   contraste: ContrasteModelo | null;
 }
 
 export interface Previsiones {
   generado: string | null;
-  precio: (SeriePrevista & {
-    mediaPrevista: number | null;
-    futuroGasAnio: number | null;
-    aciertoAnualValidacion: number | null;
-    aciertoAnualTest: number | null;
-  }) | null;
+  precio: PrecioReal | null;
   /** Por código INE de comunidad (dos dígitos). */
   demanda: Map<string, SeriePrevista & { nombre: string }>;
   demandaModelo: { modelo: string; miembros: string[]; errorValidacion: number | null; errorTest: number | null } | null;
@@ -225,22 +223,19 @@ export interface Previsiones {
   reservas: Map<string, SeriePrevista>;
   /** Temperatura media mensual (°C) por código INE de provincia, y la media del último año y de los 12 meses previstos. */
   temperatura: Map<string, TemperaturaPrevista>;
-  /** % de generación renovable mensual por código INE de comunidad, con el acierto de la media de 12 meses. */
-  renovables: Map<string, RenovablePrevista>;
+  /** % de generación renovable observado por código INE de comunidad. */
+  renovables: Map<string, RenovableReal>;
+  /** Generación renovable prevista (MWh al mes) por código INE de comunidad. */
+  generacion: Map<string, SeriePrevista & { nombre: string }>;
   /** Operación prevista del CPD de referencia en los 12 meses siguientes, por código INE de provincia (objetivo A3). */
   operacion: Map<string, OperacionPrevista>;
-  /** Demanda nacional anual (TWh): historia y previsión a 10 años (`mes` = «AAAA-01»). */
-  demanda10: (SeriePrevista & { acierto: number | null }) | null;
-  /** Clima y agua a 10 años para la operación del CPD, por código INE de provincia (objetivo A3, medio plazo). */
-  medioPlazo: Map<string, MedioPlazo>;
-  /** Impacto previsto del CPD sobre la electricidad, la red y el agua de su comunidad, por provincia (P2). */
+  /** Impacto del CPD sobre la electricidad, la red y el agua de su comunidad, por provincia (P2). */
   impacto: Map<string, ImpactoLocal>;
   /** Empleo, inversión inducida y PIB (tablas input-output del INE; E39-E41). */
   socioeconomico: Socioeconomico | null;
-  /** Atracción empresarial (E42): sociedades creadas al año por 10.000 habitantes, previstas, y aciertos del total anual. */
+  /** Atracción empresarial (E42): sociedades creadas en los últimos 12 meses por 10.000 habitantes (INE). */
   empresas: {
     hasta: string | null;
-    aciertoAnualTest: number | null;
     provincias: Map<string, { por10000: number | null; cambioPct: number | null }>;
   } | null;
   /** Energía de la red otorgada y en trámite frente a la demanda actual de cada comunidad (%), escenarios P5. */
@@ -250,46 +245,22 @@ export interface Previsiones {
   escenarioDemanda: { mwOtorgados: number | null; factor: number | null; twhOtorgados: number | null } | null;
   /** Fichas técnicas de los modelos (vacío en versiones publicadas antes de que existieran). */
   fichas: FichaModelo[];
+  /** Comparaciones con CPD reales: examen del modelo municipal y PUE publicado (null en versiones anteriores). */
+  examenMunicipal: ExamenMunicipal | null;
+  pueReal: PueReal | null;
+  /** El precio de la luz de mañana a un año: hasta dónde acierta el mismo método. */
+  precioLuz: PrecioLuz | null;
+  /** Zonas de unos 25 km con algún terremoto en 12 meses. */
+  sismico: Sismico | null;
   /** Nombre legible de cada candidato (el de los informes de docs/analisis). */
   nombresModelo: Record<string, string>;
-  /** Series para el gráfico de cada modelo que no las tenía: generación renovable (MWh, por comunidad), entradas del
-   *  precio (gas €/MWh y eólica, solar e hidráulica MWh, nacionales), empresas (sociedades al mes, por provincia) y
-   *  medio plazo (temperatura anual por provincia y reserva anual por ámbito, con `mes` = «AAAA-01»). */
-  seriesModelos: {
-    generacion: Map<string, SeriePrevista & { nombre: string }>;
-    entradas: Map<string, SeriePrevista>;
-    empresas: Map<string, SeriePrevista>;
-    medioTemperatura: Map<string, SeriePrevista>;
-    medioReservas: Map<string, SeriePrevista>;
-  };
 }
 
-/** Puntos anuales ({anio}) con `mes` = «AAAA-01», para dibujarlos con el mismo gráfico que las series mensuales. */
-const aMes = (v: unknown) =>
-  Array.isArray(v) ? v.map((x) => ({ ...(x as Record<string, unknown>), mes: `${(x as Record<string, unknown>)?.anio}-01` })) : [];
-
-/** Serie de un modelo: `bloque` aporta el modelo y su acierto; `a`, la historia y la previsión. Null si no hay previsión. */
-function serieDeBloque(bloque: Record<string, unknown> | undefined, a: Record<string, unknown> | undefined, anual = false): SeriePrevista | null {
-  if (!a) return null;
-  const prevision = puntosPrevision(anual ? aMes(a.prevision) : a.prevision);
-  if (!prevision.length) return null;
-  return {
-    modelo: texto(bloque?.modelo) ?? "", miembros: miembros(bloque?.miembros),
-    errorValidacion: numero(bloque?.error_validacion ?? bloque?.mae_validacion), errorTest: numero(bloque?.error_test ?? bloque?.mae_test),
-    aciertoValidacion: numero(a.acierto_validacion ?? bloque?.acierto_validacion), aciertoTest: numero(a.acierto_test ?? bloque?.acierto_test),
-    historia: puntos(anual ? aMes(a.historia) : a.historia), prevision,
-  };
-}
-
-/** Recorre `{codigo: {historia, prevision}}` y guarda la serie de cada entrada válida. */
-function seriesPorClave(bloque: Record<string, unknown> | undefined, entradas: unknown, anual = false, clave = /^\d{2}$/): Map<string, SeriePrevista & { nombre: string }> {
-  const salida = new Map<string, SeriePrevista & { nombre: string }>();
-  if (!entradas || typeof entradas !== "object") return salida;
-  for (const [codigo, a] of Object.entries(entradas as Record<string, Record<string, unknown>>)) {
-    const serie = clave.test(codigo) ? serieDeBloque(bloque, a, anual) : null;
-    if (serie) salida.set(codigo, { ...serie, nombre: texto(a?.nombre) ?? codigo });
-  }
-  return salida;
+/** Media de 12 meses con su periodo; null si no trae valor. */
+function precio12m(v: unknown): Precio12m | null {
+  const x = v as Record<string, unknown> | null | undefined;
+  const valor = numero(x?.valor);
+  return valor == null ? null : { valor, desde: esMes(x?.desde) ? x!.desde as string : null, hasta: esMes(x?.hasta) ? x!.hasta as string : null };
 }
 
 /** Nombres legibles de los candidatos: solo pares texto → texto. */
@@ -299,7 +270,7 @@ export function normalizarNombres(v: unknown): Record<string, string> {
   return Object.fromEntries(Object.entries(crudo as Record<string, unknown>).flatMap(([k, x]) => (texto(x) ? [[k, texto(x)!]] : [])));
 }
 
-const USOS_MODELO: readonly UsoModelo[] = ["decision", "escenario", "entrada", "contexto", "no_usado"];
+const USOS_MODELO: readonly UsoModelo[] = ["decision", "operar", "contexto", "comparar"];
 const textos = (v: unknown): string[] => (Array.isArray(v) ? v.flatMap((x) => (texto(x) ? [texto(x)!] : [])) : []);
 
 /** Valida las fichas técnicas; una ficha sin nombre, pregunta o uso conocido se descarta. */
@@ -329,7 +300,7 @@ export function normalizarFichas(v: unknown): FichaModelo[] {
         const modelo = texto(z?.modelo);
         return modelo ? [{
           modelo, validacion: numero(z.validacion), prueba: numero(z.prueba), rocAuc: numero(z.roc_auc),
-          logLoss: numero(z.log_loss), elegido: z.elegido === true, enCombinacion: z.en_combinacion === true,
+          devianza: numero(z.devianza), captura: numero(z.captura), elegido: z.elegido === true, enCombinacion: z.en_combinacion === true,
         }] : [];
       }) : [];
       return { etiqueta: texto(y?.etiqueta), elegido: texto(y?.elegido), miembros: miembros(y?.miembros), candidatos, contraste: leerContraste(y?.contraste) };
@@ -378,23 +349,13 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
   if (!json || typeof json !== "object") return null;
   const raiz = json as Record<string, Record<string, unknown> | undefined>;
   const p = raiz.precio;
-  const precio =
-    p && texto(p.modelo)
-      ? {
-          modelo: texto(p.modelo)!,
-          miembros: miembros(p.miembros),
-          errorValidacion: numero(p.error_validacion),
-          errorTest: numero(p.error_test),
-          aciertoValidacion: numero(p.acierto_validacion),
-          aciertoTest: numero(p.acierto_test),
-          historia: puntos(p.historia),
-          prevision: puntosPrevision(p.prevision),
-          mediaPrevista: numero(p.media_prevista),
-          futuroGasAnio: numero(p.futuro_gas_anio),
-          aciertoAnualValidacion: numero(p.acierto_anual_validacion),
-          aciertoAnualTest: numero(p.acierto_anual_test),
-        }
-      : null;
+  const historiaPrecio = puntos(p?.historia);
+  const precio: PrecioReal | null = p && historiaPrecio.length ? {
+    desde: esMes(p.desde) ? p.desde : null, historia: historiaPrecio,
+    ultimoMes: esMes(p.ultimo_mes) ? p.ultimo_mes : null, ultimoMesValor: numero(p.ultimo_mes_valor),
+    media12m: numero(p.media_12m), media12mHasta: esMes(p.media_12m_hasta) ? p.media_12m_hasta : null,
+    minimo12m: precio12m(p.minimo_12m), maximo12m: precio12m(p.maximo_12m),
+  } : null;
   const d = raiz.demanda;
   const demanda = new Map<string, SeriePrevista & { nombre: string }>();
   let demandaModelo: Previsiones["demandaModelo"] = null;
@@ -436,19 +397,25 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
       });
     }
   }
-  const renovables = new Map<string, RenovablePrevista>();
+  const renovables = new Map<string, RenovableReal>();
   const v = raiz.renovables;
-  if (v && texto(v.modelo)) {
-    const porCcaa = v.ccaa && typeof v.ccaa === "object" ? (v.ccaa as Record<string, Record<string, unknown>>) : {};
-    for (const [codigo, a] of Object.entries(porCcaa)) {
+  if (v?.ccaa && typeof v.ccaa === "object") {
+    for (const [codigo, a] of Object.entries(v.ccaa as Record<string, Record<string, unknown>>)) {
+      const historia = puntos(a?.historia);
+      if (!/^\d{2}$/.test(codigo) || !historia.length) continue;
+      renovables.set(codigo, { nombre: texto(a.nombre) ?? codigo, hasta: esMes(a.hasta) ? a.hasta : null, media12m: numero(a.media_12m_actual), historia });
+    }
+  }
+  const generacion = new Map<string, SeriePrevista & { nombre: string }>();
+  const g = raiz.cobertura_renovable;
+  if (g && texto(g.modelo) && g.ccaa && typeof g.ccaa === "object") {
+    for (const [codigo, a] of Object.entries(g.ccaa as Record<string, Record<string, unknown>>)) {
       const prevision = puntosPrevision(a?.prevision);
       if (!/^\d{2}$/.test(codigo) || !prevision.length) continue;
-      renovables.set(codigo, {
-        modelo: texto(v.modelo)!, miembros: miembros(v.miembros), errorValidacion: numero(v.error_validacion), errorTest: numero(v.error_test),
-        aciertoValidacion: numero(v.acierto_validacion), aciertoTest: numero(v.acierto_test), historia: puntos(a.historia), prevision,
-        nombre: texto(a.nombre) ?? codigo, media12m: numero(a.media_12m_actual), mediaPrevista: numero(a.media_prevista),
-        mediaInferior: numero(a.media_inferior), mediaSuperior: numero(a.media_superior),
-        aciertoAnualValidacion: numero(v.acierto_anual_validacion), aciertoAnualTest: numero(v.acierto_anual_test),
+      generacion.set(codigo, {
+        modelo: texto(g.modelo)!, miembros: miembros(g.miembros), errorValidacion: numero(g.error_validacion), errorTest: numero(g.error_test),
+        aciertoValidacion: numero(g.acierto_validacion), aciertoTest: numero(g.acierto_test), historia: puntos(a.historia), prevision,
+        nombre: texto(a.nombre) ?? codigo,
       });
     }
   }
@@ -461,39 +428,7 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
         pue: numero(f.pue_previsto), consumoMwh: numero(f.consumo_previsto_mwh), emisionesT: numero(f.emisiones_previsto_t),
         emisionesActualT: numero(f.emisiones_actual_t), reservaMinimaPct: numero(f.reserva_minima_prevista_pct),
         mesReservaMinima: esMes(f.mes_reserva_minima) ? f.mes_reserva_minima : null,
-        aciertoConsumo: numero(o.acierto_consumo), aciertoEmisiones: numero(o.acierto_emisiones),
-      });
-    }
-  }
-  const diez = raiz.demanda_10_anios;
-  const anual = (v: unknown) =>
-    Array.isArray(v) ? v.map((x) => ({ ...(x as Record<string, unknown>), mes: `${(x as Record<string, unknown>)?.anio}-01` })) : [];
-  const demanda10 =
-    diez && texto(diez.modelo)
-      ? {
-          modelo: texto(diez.modelo)!, miembros: miembros(diez.miembros), errorValidacion: numero(diez.mape_medio), errorTest: null,
-          aciertoValidacion: numero(diez.acierto), aciertoTest: null, acierto: numero(diez.acierto),
-          historia: puntos(anual(diez.historia)), prevision: puntosPrevision(anual(diez.prevision)),
-        }
-      : null;
-  const medioPlazo = new Map<string, MedioPlazo>();
-  const mp = raiz.medio_plazo;
-  const anioFinal = numero(mp?.anio_final);
-  if (mp && anioFinal != null && mp.provincias && typeof mp.provincias === "object") {
-    const t10 = (mp.temperatura ?? {}) as Record<string, unknown>;
-    const r10 = (mp.reservas ?? {}) as Record<string, unknown>;
-    const diagnostico = Array.isArray(t10.diagnosticos_horizonte)
-      ? t10.diagnosticos_horizonte.find((d) => d?.particion === "test" && d.horizonte_anios === 10)
-      : null;
-    for (const [codigo, f] of Object.entries(mp.provincias as Record<string, Record<string, unknown>>)) {
-      if (!/^\d{2}$/.test(codigo) || !f) continue;
-      medioPlazo.set(codigo, {
-        anioFinal, temp10a: numero(f.temp_10a_c), tempFinal: numero(f.temp_final_c), tempInferior: numero(f.temp_final_inferior_c),
-        tempSuperior: numero(f.temp_final_superior_c), pue10a: numero(f.pue_10a), pueFinal: numero(f.pue_final),
-        cambioConsumoPct: numero(f.cambio_consumo_pct), reservaDecadaPct: numero(f.reserva_decada_prevista_pct), ambito: texto(f.ambito),
-        maeTemperaturaFinal: numero(diagnostico?.mae),
-        coberturaTemperaturaFinalPct: numero(diagnostico?.cobertura_banda_10_90_pct),
-        aciertoReservaDecadaTest: numero(r10.acierto_decada_test),
+        aciertoConsumo: numero(o.acierto_consumo),
       });
     }
   }
@@ -506,7 +441,7 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
         pctDemanda: numero(f.pct_demanda_ccaa), habitantesElectricidad: numero(f.habitantes_eq_electricidad),
         pctCapacidad: numero(f.pct_capacidad_disponible), capacidadLibreMw: numero(f.capacidad_disponible_mw),
         sinCapacidadLibre: f.sin_capacidad_libre === true, pctAgua: numero(f.pct_agua_ccaa), habitantesAgua: numero(f.habitantes_eq_agua),
-        anioAgua: numero(il.anio_agua), acierto: numero(il.acierto_validacion),
+        anioAgua: numero(il.anio_agua),
       });
     }
   }
@@ -536,7 +471,7 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
     for (const [codigo, f] of Object.entries(em.provincias as Record<string, Record<string, unknown>>)) {
       if (/^\d{2}$/.test(codigo) && f) provincias.set(codigo, { por10000: numero(f.por_10000_hab), cambioPct: numero(f.cambio_pct) });
     }
-    empresas = { hasta: esMes(em.hasta) ? em.hasta : null, aciertoAnualTest: numero(em.acierto_anual_test), provincias };
+    empresas = { hasta: esMes(em.hasta) ? em.hasta : null, provincias };
   }
   const redOtorgada = new Map<string, { pctOtorgada: number | null; pctPendiente: number | null; factor: number | null }>();
   const es = raiz.escenarios_demanda;
@@ -547,23 +482,11 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
       }
     }
   }
-  const gasTiempo = raiz.gas_tiempo?.modelos as Record<string, Record<string, unknown>> | undefined;
-  const medioDatos = raiz.medio_plazo;
   const prefijos: [string, Record<string, unknown> | undefined][] = [
-    ["Precio de la luz", p],
     ["Demanda por comunidad", d],
-    ["Demanda nacional", raiz.demanda_10_anios],
     ["Reservas de agua a 1 año", r],
-    ["Reservas de agua a 10 años", medioDatos?.reservas as Record<string, unknown> | undefined],
     ["Temperatura por provincia a 1 año", t],
-    ["Temperatura por provincia a 10 años", medioDatos?.temperatura as Record<string, unknown> | undefined],
-    ["Renovables por comunidad", raiz.renovables],
-    ["Generación renovable", raiz.cobertura_renovable],
-    ["Atracción empresarial", em],
-    ["Gas natural", gasTiempo?.gas],
-    ["Eólica de España", gasTiempo?.eolica],
-    ["Solar de España", gasTiempo?.solar],
-    ["Hidráulica de España", gasTiempo?.hidraulica],
+    ["Generación renovable", g],
   ];
   const filasControl = (json as Record<string, unknown>).control_acierto;
   const control = Array.isArray(filasControl) ? filasControl.flatMap((c): EvaluacionModelo[] => {
@@ -581,18 +504,15 @@ export function normalizarPrevisiones(json: unknown): Previsiones | null {
   const escenarioDemanda = es ? {
     mwOtorgados: numero(es.otorgada_mw), factor: numero(es.factor_utilizacion), twhOtorgados: numero(es.otorgada_twh_anio),
   } : null;
-  if (!control.length && !precio && !demanda.size && !reservas.size && !temperatura.size && !renovables.size && !operacion.size && !demanda10 && !medioPlazo.size && !impacto.size && !socioeconomico && !redOtorgada.size && !empresas && !escenarioDemanda) return null;
+  if (!control.length && !precio && !demanda.size && !reservas.size && !temperatura.size && !renovables.size && !generacion.size && !operacion.size && !impacto.size && !socioeconomico && !redOtorgada.size && !empresas && !escenarioDemanda) return null;
   return {
-    generado: texto((json as Record<string, unknown>).generado), precio, demanda, demandaModelo, reservas, temperatura, renovables, operacion,
-    demanda10: demanda10?.prevision.length ? demanda10 : null, medioPlazo, impacto, socioeconomico, empresas, redOtorgada, control, escenarioDemanda,
+    generado: texto((json as Record<string, unknown>).generado), precio, demanda, demandaModelo, reservas, temperatura, renovables, generacion, operacion, impacto,
+    socioeconomico, empresas, redOtorgada, control, escenarioDemanda,
     fichas: normalizarFichas((json as Record<string, unknown>).fichas_modelos),
+    examenMunicipal: normalizarExamenMunicipal((json as Record<string, unknown>).cpd_municipal),
+    pueReal: normalizarPueReal((json as Record<string, unknown>).pue_real),
+    precioLuz: normalizarPrecioLuz((json as Record<string, unknown>).precio_luz),
+    sismico: normalizarSismico((json as Record<string, unknown>).sismico),
     nombresModelo: normalizarNombres((json as Record<string, unknown>).fichas_modelos),
-    seriesModelos: {
-      generacion: seriesPorClave(raiz.cobertura_renovable, raiz.cobertura_renovable?.ccaa),
-      entradas: seriesPorClave(undefined, raiz.gas_tiempo?.modelos, false, /^[a-z_]+$/),
-      empresas: seriesPorClave(em, em?.provincias),
-      medioTemperatura: seriesPorClave(medioDatos?.temperatura as Record<string, unknown> | undefined, medioDatos?.provincias, true),
-      medioReservas: seriesPorClave(medioDatos?.reservas as Record<string, unknown> | undefined, medioDatos?.ambitos, true, /./),
-    },
   };
 }
