@@ -1,117 +1,111 @@
-# Model card · Precio medio mensual de la electricidad (`precio_luz`)
+# Model card · Precio de la luz (`precio_luz`)
 
-> Generado por `python -m cpd.modelos` el 01/12/2026. No editar a mano: se sobrescribe al volver a ejecutar.
+> Generado por `python -m cpd.modelos` el 13/12/2026. No editar a mano: se sobrescribe al volver a ejecutar.
 
-> Esta ficha es la primera evaluación del precio (un solo periodo de validación y sin el precio del gas). **La
-> previsión a 1 año que usa el mapa** (combinación con el gas de MIBGAS, elegida con 48 orígenes de backtesting) está
-> en [previsiones_1_anio.md](../analisis/previsiones_1_anio.md).
+## En una frase
 
-## Datos
+**El mismo método, con los mismos datos, acierta mucho para mañana y no sirve a un año.** Para mañana acierta un
+**86,6 %** en validación y un **88,4 %** en la prueba (la mejor regla: 82,2 y 81,1 %). A un año, un
+30,4 % y un 45,0 %, y no gana a una media reciente (p = 0,416).
 
-- Fuente y tablas: `data/curated/tablas/precios_diarios` (spot diario REData/OMIE, €/MWh → media mensual),
-  `reservas_ambito_mensual` (MITECO, 16 ámbitos → reserva nacional) y `co2` (REData, emisiones del sistema).
-- Granularidad: nacional (sistema peninsular) × mes. Solo meses completos (se quita el mes en curso).
-- Periodo de entrenamiento: meses objetivo de 2017 a 2024-10 (incluye la crisis de 2021-2022).
-- Periodo de validación: 2024-11 a 2025-10.
-- Periodo de test: 2025-11 a 2026-10 (usado una vez).
-- Features (`cpd.features.precio`, origen `r = t − h`): último precio, penúltimo, media de 3 meses, mismo mes del año
-  anterior, tendencia anual, volatilidad, reserva hídrica nacional y su variación anual, CO2 relativo, mes del
-  año (seno y coseno) y horizonte. Todas relativas al nivel de 12 meses y en logaritmo. Diccionario en
-  `data/curated/modelos/diccionario_features.csv`.
-- Escalado: `StandardScaler` dentro del pipeline de Ridge, ajustado solo con entrenamiento (R-7).
+![Acierto por plazo y últimos 90 días](../../docs/figuras/modelos/precio_luz_plazos.png)
 
-## Objetivo
+## Hasta dónde llega
 
-Precio spot medio de cada uno de los 12 meses siguientes (€/MWh) y su media, que es el dato que entra en el OPEX
-del simulador. Un solo modelo para los horizontes de 1 a 12 meses (previsión directa; el horizonte es una feature).
+Cifras en validación / prueba. El modelo gana a la mejor regla hasta **7 días vista**, justo hasta donde llega la previsión del tiempo.
 
-## Baselines
+| Días vista | Modelo | Acierto | Mejor regla sin entrenar | Sin el tiempo de ese día | Con el tiempo mal previsto | p-valor | ¿Gana a la regla? |
+|---|---|---|---|---|---|---|---|
+| 1 | Ridge (ML) | 86,6 / 88,4 % | Repetir el precio de hoy: 82,2 / 81,1 % | 82,3 / 82,4 % | 85,5 / 86,5 % | < 0,001 | sí |
+| 2 | Combinación de los 3 mejores | 84,1 / 85,4 % | Media de los últimos 7 días: 75,7 / 73,5 % | 77,9 / 75,4 % | 82,6 / 82,5 % | < 0,001 | sí |
+| 3 | Combinación de los 3 mejores | 82,4 / 84,3 % | Media de los últimos 7 días: 74,4 / 72,2 % | 75,8 / 72,9 % | 80,7 / 81,3 % | < 0,001 | sí |
+| 4 | Combinación de los 3 mejores | 81,0 / 83,6 % | Media de los últimos 7 días: 73,5 / 71,2 % | 74,1 / 71,7 % | 79,1 / 80,9 % | < 0,001 | sí |
+| 5 | Gradient boosting (ML) | 79,8 / 81,2 % | Media de los últimos 7 días: 72,7 / 70,4 % | 72,2 / 71,6 % | 78,3 / 78,3 % | < 0,001 | sí |
+| 6 | Gradient boosting (ML) | 79,2 / 80,2 % | Media de los últimos 7 días: 72,1 / 69,9 % | 71,9 / 68,8 % | 77,7 / 77,1 % | < 0,001 | sí |
+| 7 | Gradient boosting (ML) | 78,1 / 79,8 % | Media de los últimos 7 días: 71,6 / 69,6 % | 71,7 / 70,0 % | 76,7 / 78,0 % | < 0,001 | sí |
+| 14 | Combinación de los 3 mejores | 67,2 / 68,4 % | Media de los últimos 28 días: 69,4 / 66,2 % | — | — | 0,873 | no |
+| 30 | Ridge (ML) | 66,2 / 61,4 % | Media de los últimos 28 días: 64,9 / 62,8 % | — | — | 0,230 | no |
+| 90 | Extra trees (ML) | 53,4 / 59,9 % | Media de los últimos 28 días: 57,6 / 43,8 % | — | — | 0,853 | no |
+| 180 | Combinación de los 3 mejores | 23,9 / 44,0 % | Media de los últimos 28 días: 45,3 / 37,6 % | — | — | 0,975 | no |
+| 365 | Gradient boosting (ML) | 30,4 / 45,0 % | Media de los últimos 28 días: 29,3 / 39,9 % | — | — | 0,416 | no |
 
-- Último mes (naive): el precio del mes de origen.
-- **Media de los últimos 12 meses: es lo que usa hoy el simulador.**
-- Mismo mes del año anterior (estacional).
-- Tendencia + estacionalidad (`cpd.forecast.prever_mensual`).
+## Por qué funciona para mañana
 
-## Métrica principal
+- **El tiempo.** Con viento y sol hay mucha electricidad barata. Sin el tiempo del día previsto, el acierto baja de 86,6 a
+  82,3 % en validación y de 88,4 a 82,4 % en la prueba: casi lo mismo que repetir el precio de hoy.
+- **El calendario.** Los fines de semana y festivos se consume menos y la luz baja.
+- **El gas no añade nada para mañana.** Sin él, el acierto es 86,7 / 88,2 %: el precio de hoy ya lo lleva dentro.
 
-**MAE (€/MWh)** = media de |real − previsión|. Se elige porque el error del precio pasa directamente al coste de
-la energía: con un CPD de 50 MW de TI (unos 455 GWh al año con PUE 1,3), 10 €/MWh de error son unos 4,5 M€ al año de
-OPEX. El MAPE no sirve como métrica principal: se dispara en los meses con precios muy bajos. Coste del error:
-infraestimar el precio es más peligroso que sobreestimarlo (hace parecer rentable un CPD que no lo es).
+## Por qué falla a un año
 
-## Resultados
+Para saber el precio de un día hay que saber el tiempo de ese día y el precio del gas. El tiempo no se conoce con un año de
+antelación, y **el gas tampoco se deja prever**: se probó con su propia historia, la temperatura y la época del año.
 
-| Modelo | MAE validación | MAE test | MAE test a 1 mes | Error de la media anual (backtesting) | Error de la media anual (test) |
-|---|---|---|---|---|---|
-| Media de los últimos 12 meses (la del simulador) | 23,5 | 35,7 | 32,3 | 62,0 | -8,4 |
-| Mismo mes del año anterior (estacional) | 24,2 | 43,4 | 43,4 | 62,0 | -8,4 |
-| Último valor (naive) | 36,8 | 39,1 | 20,7 | 39,9 | -4,7 |
-| Ridge (ML) | 41,9 | 31,3 | 18,6 | 64,6 | 1,3 |
-| Tendencia + estacionalidad (`forecast.py`) | 51,2 | 44,6 | 40,6 | 61,3 | 35,6 |
-| Gradient boosting (ML) | 65,6 | 35,7 | 24,9 | 106,7 | -22,8 |
+| Días vista | Modelo | Mejor regla | ¿Gana a la regla? |
+|---|---|---|---|
+| 1 | 96,4 / 98,0 % | 96,5 / 98,1 % | no |
+| 7 | 85,4 / 92,2 % | 87,4 / 91,9 % | no |
+| 30 | 73,7 / 84,9 % | 74,8 / 83,5 % | no |
+| 90 | 59,8 / 77,7 % | 67,5 / 71,0 % | no |
+| 365 | 33,5 / 56,0 % | 30,5 / 54,9 % | no |
 
-Todos los valores están en €/MWh. Backtesting: 16 orígenes trimestrales de 2020 a 2023, con
-reentrenamiento en cada origen. Test anual: origen 2025-10
-(error = previsión − real).
+El gas enseña otra cosa: para mañana acierta más de un 96 % y aun así **no vale nada**, porque repetir el precio de hoy
+acierta lo mismo. Un porcentaje alto solo significa algo al lado de su referencia.
 
-**Modelo elegido con la validación: Media de los últimos 12 meses (la del simulador).**
-Ningún modelo de ML supera en validación a la media de los últimos 12 meses: es decir, **el supuesto que ya usaba el simulador es la mejor previsión disponible del precio anual**. La explicación más probable: sin el precio del gas (que no está entre las fuentes) no se pueden anticipar los cambios de régimen, y el entrenamiento está dominado por la crisis de 2021-2022. Se documenta en lugar de forzar un modelo peor.
-En test, Ridge (ML) habría sido algo mejor (31,3 frente a 35,7 €/MWh), pero el modelo se elige con la validación y el test solo se mira una vez.
+## Para qué le sirve a un CPD
 
-Matiz importante: en el backtesting de 2020-2023, el que mejor acierta la media del año siguiente es
-**Último valor (naive)** (39,9 €/MWh de error medio), porque en esos años el precio cambió de
-nivel varias veces y el último mes recoge antes el cambio. Con el criterio fijado de antemano (MAE mensual en
-validación) se mantiene el modelo elegido.
+Cada domingo se prevén los 7 días siguientes y el trabajo que puede esperar pasa de los 2 días más caros a los 2 más
+baratos. Ahorro por cada MWh movido, calculado con los precios reales (201 semanas de validación y 51 de prueba):
 
-![Previsión del precio](../../docs/figuras/modelos/prevision_precio_luz.png)
+| Cómo se eligen los días | Validación (€/MWh movido) | Prueba (€/MWh movido) | Parte del máximo |
+|---|---|---|---|
+| Con los precios ya sabidos (el máximo posible) | 45,5 | 43,1 | 100 / 100 % |
+| **Modelo** | 31,3 | 35,4 | 69 / 82 % |
+| Modelo con el tiempo mal previsto | 28,7 | 33,7 | 63 / 78 % |
+| Regla: de miércoles y jueves a sábado y domingo | 19,2 | 18,5 | 42 / 43 % |
+| Modelo sin el tiempo de cada día | 17,5 | 20,1 | 38 / 47 % |
+| Regla: el orden de la semana pasada | 8,5 | 1,7 | 19 / 4 % |
 
-**Figura.** Precio real, previsión de los 12 meses siguientes con su intervalo y el escenario «el precio se queda
-como el último mes».
+El modelo gana a la regla del fin de semana con p < 0,001 (t pareada por semana). **Ejemplo:** si el CPD de referencia
+(1.248 MWh al día) pudiera mover un 10 % de su consumo, ahorraría unos **407 mil € al año**
+(372 mil con el tiempo mal previsto). El 10 % es un **supuesto a calibrar**: vale para copias o entrenamiento de IA,
+no para un CPD que alquila espacio, donde la carga la deciden los clientes. Este ahorro **no está en el VAN del mapa**.
 
-Selección de configuraciones de ML (validación):
+## Datos y candidatos
 
-| Familia | Configuración | MAE validación (€/MWh) |
-|---|---|---|
-| ridge | alpha=1 | 72,9 |
-| ridge | alpha=10 | 72,1 |
-| ridge | alpha=100 | 66,5 |
-| ridge | alpha=1000 | 41,9 |
-| gradient_boosting | learning_rate=0.03, max_depth=2 | 66,4 |
-| gradient_boosting | learning_rate=0.03, max_depth=3 | 65,6 |
-| gradient_boosting | learning_rate=0.1, max_depth=2 | 72,9 |
-| gradient_boosting | learning_rate=0.1, max_depth=3 | 71,8 |
+4.336 días de precio (2015-01-01 a 2026-11-14) y 83 variables: precio reciente (REData/OMIE), gas (MIBGAS), viento, sol,
+temperatura y lluvia de la península (NASA POWER, ponderados por dónde hay eólica, solar y gente), parte solar, eólica e
+hidráulica de la generación y calendario. El modelo aprende **cuánto se separa el precio de su media reciente**.
 
-## Previsión actual
+| Candidato | Mañana (validación) | Mañana (prueba) | A 1 año (validación) | A 1 año (prueba) |
+|---|---|---|---|---|
+| Ridge (ML) | 86,6 % | 88,4 % | -97,9 % | -0,7 % |
+| Combinación de los 3 mejores | 86,3 % | 87,3 % | -16,6 % | 30,7 % |
+| Extra trees (ML) | 84,9 % | 85,7 % | -1,6 % | 42,4 % |
+| Gradient boosting (ML) | 84,9 % | 86,2 % | 30,4 % | 45,0 % |
+| Repetir el precio de hoy | 82,2 % | 81,1 % | 27,2 % | 38,4 % |
+| Media de los últimos 7 días | 77,7 % | 75,7 % | 28,8 % | 40,6 % |
+| Media de los últimos 28 días | 74,2 % | 71,4 % | 29,3 % | 39,9 % |
+| Mismo día de la semana pasada | 71,0 % | 68,5 % | 27,2 % | 37,2 % |
 
-- Precio medio previsto para los 12 meses siguientes a 2026-10: **80,5 €/MWh**
-  (rango probable 45-282 €/MWh, cuantiles del 10 % y el 90 % del error
-  de la media anual en el backtesting).
-- Escenario «se mantiene el último mes»: **166,7 €/MWh** (2026-10).
-- **Aviso:** el precio sube desde julio de 2026 (en 2026-10, 167 €/MWh frente a
-  80 de media en 12 meses). Si es un cambio de régimen como el de 2021, la media de 12 meses
-  lo infraestima. El mapa enseña el VAN con los dos extremos del rango.
-
-## Sesgos y comprobaciones
-
-- Paradoja de la exactitud: no aplica (regresión).
-- Por horizonte: el error a 1 mes es menor que a 12 (tabla de [metricas.md](../analisis/metricas.md)).
-- Fuga: `tests/test_modelos.py` comprueba que cambiar los datos posteriores al origen no cambia las features.
-- Particiones: entrenamiento < validación < test por mes objetivo (R-6).
+Se elige el mejor de la validación (2022-01-01 a 2025-11-14), reentrenando cada trimestre solo con el pasado. La prueba (2025-11-15 a
+2026-11-14) no se usa para elegir.
 
 ## Limitaciones
 
-- No hay precio del gas (MIBGAS o TTF) ni precios de futuros (OMIP), que son lo que de verdad anticipa el precio
-  del año siguiente. Es la mejora más clara (recomendación, no viene de clase).
-- Una sola serie nacional con unos 120 meses útiles: pocos datos para un modelo con muchas features.
-- El precio que paga un CPD depende de su contrato (PPA, tarifas de acceso), no solo del spot.
+- **El tiempo es el que hizo de verdad, no el previsto.** No guardamos las previsiones meteorológicas pasadas. Por eso se
+  repite el examen con un tiempo equivocado a propósito (la mitad de lo que se falla suponiendo que hará el mismo tiempo
+  que hoy): el acierto para mañana queda en 85,5 / 86,5 %.
+- El mercado publica el precio de mañana hoy sobre las 13 h. La utilidad está en los días siguientes, que no publica nadie.
+- Usa el precio medio del día, no el de cada hora. Con precios por horas se podría mover carga dentro del día.
+- Es el precio del mercado, sin peajes, impuestos ni el contrato de cada empresa.
 
 ## Uso previsto y uso no previsto
 
-- Previsto: dar el precio de referencia y su rango al simulador y enseñar la sensibilidad del VAN en el mapa.
-- No previsto: comprar energía o cerrar un contrato con esta previsión.
+Previsto: elegir qué días hacer el trabajo que puede esperar. **No previsto:** estimar el VAN o la factura de los próximos
+años. El mapa sigue usando el precio real de los últimos 12 meses.
 
 ## Reproducción
 
-`.\.venv\Scripts\python.exe -m cpd.modelos` (semilla 42; versiones en `requirements.txt`). Salidas en
-`data/curated/modelos/` (`prevision_precio_luz.csv`, `resumen_precio_luz.json`, `metricas_precio.csv`,
-`media_anual_precio.csv`). Entrenado el 01/12/2026.
+`.\.venv\Scripts\python.exe -m cpd.modelos --solo precio_luz` (semilla 42; unos 6 minutos). Código: `src/cpd/modelos/precio_luz.py`.
+Salidas: `data/curated/modelos/precio_luz.json`, `metricas_precio_luz.csv`, `previsiones_precio_luz.csv` y `ahorro_precio_luz.csv`.
