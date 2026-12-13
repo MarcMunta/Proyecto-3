@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import type { ApiFuente, DatosApis, ObjetoBbdd } from "../data/datosApis";
+import { tablasGuardadas, type ApiFuente, type DatosApis, type ObjetoBbdd } from "../data/datosApis";
 import type { Prediccion } from "../data/prediccion";
 import type { PuntoMes, Previsiones } from "../data/previsiones";
 import { normalizar, num } from "../format";
@@ -14,10 +14,12 @@ import { conGlosario } from "./Glosario";
 const ETIQUETA_CAPA: Record<string, string> = { bronze: "Bronze", silver: "Silver", gold: "Gold" };
 // Getters: el texto se calcula al leerlo, así que sigue al idioma activo.
 const DESCRIPCION_ESQUEMA: Record<string, string> = {
+  get bronze() { return t("Ficheros descargados, tal cual (vistas)", "Downloaded files, as they came (views)"); },
+  get silver() { return t("Tablas limpias por fuente (vistas)", "Clean tables per source (views)"); },
   get fuentes() { return t("Una tabla por fuente (capa Silver)", "One table per source (Silver layer)"); },
   get modelo() { return t("Tablas para entrenar y predecir", "Tables for training and predicting"); },
   get dw() { return t("Modelo en estrella: dimensiones y hechos", "Star schema: dimensions and facts"); },
-  get gold() { return t("Tablas agregadas de este panel", "Aggregated tables for this panel"); },
+  get gold() { return t("Panel, salidas de los modelos y tablas de este panel", "Province panel, model outputs and tables for this page"); },
   get meta() { return t("Trazabilidad de la carga y de la publicación", "Traceability of loading and publication"); },
 };
 const DIAS_AL_DIA = 31;
@@ -268,7 +270,8 @@ export function CatalogoDatos({ datos, cargando, zona, volver, prediccion, previ
   const tam = Object.fromEntries(datos.formatos.map((f) => [f.formato, f.megabytes])) as Record<string, number>;
   const alDia = datos.watermarks.filter((w) => w.dias_desde != null && w.dias_desde <= DIAS_AL_DIA).length;
 
-  const filasBbdd = datos.bbdd.objetos.reduce((s, o) => s + o.filas, 0);
+  const guardadas = tablasGuardadas(datos.bbdd.objetos);
+  const filasBbdd = guardadas.reduce((s, o) => s + o.filas, 0);
   const ordenFrescura = [...datos.watermarks].sort((a, b) => (a.dias_desde ?? 0) - (b.dias_desde ?? 0));
 
   return (
@@ -357,7 +360,7 @@ export function CatalogoDatos({ datos, cargando, zona, volver, prediccion, previ
           ))}
           <li>
             <span className="flujo-titulo">{t("Almacén", "Warehouse")} {conGlosario(datos.bbdd.motor.split(" ")[0] ?? "")}</span>
-            <strong className="flujo-cifra">{num(datos.bbdd.objetos.length)}</strong>
+            <strong className="flujo-cifra">{num(guardadas.length)}</strong>
             <span className="flujo-unidad">{t("tablas", "tables")} · {num(filasBbdd)} {t("filas", "rows")}</span>
             <span className="flujo-texto">{conGlosario(t("Modelo en estrella para entrenar y publicar", "Star schema for training and publishing"))}</span>
           </li>
@@ -374,7 +377,7 @@ export function CatalogoDatos({ datos, cargando, zona, volver, prediccion, previ
         </section>
         <section className="seccion" aria-labelledby="datos-bbdd">
           <h3 id="datos-bbdd" className="seccion-titulo">{t("Base de datos", "Database")} <span className="h-nota">{datos.bbdd.motor} · {datos.bbdd.fichero}</span></h3>
-          <Comparativa items={esquemas.map(([nombre, objetos]) => ({ etiqueta: nombre, valor: objetos.reduce((s, o) => s + o.filas, 0) }))}
+          <Comparativa items={esquemas.map(([nombre, objetos]) => ({ etiqueta: nombre, valor: tablasGuardadas(objetos).reduce((s, o) => s + o.filas, 0) })).filter((e) => e.valor > 0)}
             unidad={t("filas", "rows")} />
           <div>
             <div className="modelo-columnas modelo-cabecera" aria-hidden="true">

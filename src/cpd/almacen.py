@@ -10,7 +10,8 @@ Esquemas:
   fuentes  una tabla por cada fichero de data/curated/tablas/ (clima, energía, paro, sismicidad...)
   modelo   tablas listas para entrenar y predecir: panel_provincia_mes, provincias_actual y sus diccionarios
   dw       modelo en estrella: dim_provincia, dim_tiempo, dim_fuente y fact_provincia_mes
-  gold     tablas ya agregadas para el dashboard de datos y APIs (ver cpd.capas): capas, APIs, watermarks…
+  gold     tablas ya agregadas para el dashboard de datos y APIs (ver cpd.capas): capas, APIs, watermarks…,
+           y la demanda eléctrica por provincia (demanda_provincia_mes, estimada por población)
   meta     registro de la carga (qué fichero, cuántas filas, cuándo)
 
 Antes de cargar, cada tabla de data/curated/tablas/ se guarda también en Parquet si su CSV ha cambiado
@@ -31,7 +32,7 @@ from tempfile import TemporaryDirectory
 
 import duckdb
 
-from cpd import capas
+from cpd import capas, linaje
 from cpd.config import RUTA_RAIZ
 
 CARPETA_CURADO = RUTA_RAIZ / "data" / "curated"
@@ -127,13 +128,22 @@ def _vistas_hechos(con: duckdb.DuckDBPyConnection) -> None:
 
 
 def construir(ruta_almacen: Path = RUTA_ALMACEN, carpeta_curado: Path = CARPETA_CURADO,
-              registro: Path = REGISTRO_DESCARGAS, ruta_historial: Path | None = None) -> dict[str, int]:
-    """Reconstruye el almacén DuckDB y devuelve {esquema.tabla: filas}."""
+              registro: Path = REGISTRO_DESCARGAS, ruta_historial: Path | None = None,
+              capas_bd: bool = True) -> dict[str, int]:
+    """Reconstruye el almacén DuckDB y devuelve {esquema.tabla: filas}.
+
+    Con capas_bd añade al final los esquemas bronze, silver y gold con todas las tablas y el catálogo meta
+    (cpd.linaje). La capa Bronze se lee de la carpeta del registro de descargas si es data/raw.
+    """
     ruta_almacen.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".duckdb-", dir=ruta_almacen.parent) as temporal:
         tmp = Path(temporal) / "almacen.duckdb"
         resumen = _construir(tmp, carpeta_curado, registro,
                              ruta_historial or ruta_almacen.parent / capas.NOMBRE_HISTORIAL)
+        if capas_bd:
+            with duckdb.connect(str(tmp)) as con:
+                carpeta_raw = registro.parent if registro.parent.name == "raw" else None
+                resumen.update(linaje.cargar_capas(con, carpeta_raw, carpeta_curado, RUTA_RAIZ))
         tmp.replace(ruta_almacen)
     return resumen
 
@@ -213,7 +223,79 @@ def _construir(tmp: Path, carpeta_curado: Path, registro: Path, ruta_historial: 
             con, raiz=registro.parent.parent.parent, registro=registro, carpeta_curado=carpeta_curado,
             ruta_historial=ruta_historial, lector_csv=_lector_csv))
 
+        # 5) Demanda eléctrica por provincia (estimada donde la comunidad tiene varias provincias)
+        filas = _demanda_provincia_estimada(con)
+        if filas is not None:
+            resumen[f"gold.{TABLA_DEMANDA_PROVINCIA}"] = filas
+
     return resumen
+
+
+TABLA_DEMANDA_PROVINCIA = "demanda_provincia_mes"
+_COLUMNAS_DEMANDA_PROVINCIA = ("codigo_provincia", "mes", "provincia", "codigo_ccaa", "ccaa", "demanda_ccaa_mwh",
+                               "poblacion")
+
+
+def _demanda_provincia_estimada(con: duckdb.DuckDBPyConnection) -> int | None:
+    """Crea `gold.demanda_provincia_mes`: demanda eléctrica mensual por provincia (MWh), real o estimada.
+
+    REData solo publica la demanda por comunidad autónoma. Recomendación (no viene de clase): repartirla entre las
+    provincias de la comunidad según su población, sin inventar datos nuevos.
+
+    - Comunidad de una sola provincia (Madrid, Asturias, Cantabria, La Rioja, Murcia, Navarra, Illes Balears, Ceuta y
+      Melilla): la demanda de la provincia es la de la comunidad (`es_estimacion` = False).
+    - Comunidad de varias provincias: demanda de la comunidad × población de la provincia ÷ población de la comunidad
+      en ese mes (`es_estimacion` = True). Subestima las provincias muy industriales y sobrestima las residenciales.
+    - Población del INE del año del mes; en los meses de un año aún sin publicar se usa el último año con dato
+      (`anio_poblacion` lo dice).
+    - Un mes sin demanda válida de la comunidad (control de calidad) queda sin demanda en sus provincias.
+
+    La suma de las provincias de una comunidad devuelve la demanda de la comunidad. Devuelve el número de filas, o
+    None si el panel no tiene las columnas necesarias.
+    """
+    if not _existe(con, "dw", "fact_provincia_mes"):
+        return None
+    if not set(_COLUMNAS_DEMANDA_PROVINCIA).issubset(_columnas(con, "dw", "fact_provincia_mes")):
+        return None
+    con.execute("CREATE SCHEMA IF NOT EXISTS gold")
+    con.execute(f"""
+        CREATE OR REPLACE TABLE gold.{TABLA_DEMANDA_PROVINCIA} AS
+        WITH base AS (
+            SELECT CAST(mes AS DATE) AS mes, codigo_provincia, provincia, codigo_ccaa, ccaa,
+                   CAST(demanda_ccaa_mwh AS DOUBLE) AS demanda_ccaa_mwh,
+                   CAST(poblacion AS DOUBLE) AS poblacion_mes,
+                   CASE WHEN poblacion IS NOT NULL THEN year(CAST(mes AS DATE)) END AS anio_dato
+            FROM dw.fact_provincia_mes
+            WHERE codigo_provincia IS NOT NULL AND codigo_ccaa IS NOT NULL
+        ),
+        con_poblacion AS (
+            SELECT *,
+                   last_value(poblacion_mes IGNORE NULLS) OVER anterior AS poblacion,
+                   last_value(anio_dato IGNORE NULLS) OVER anterior AS anio_poblacion
+            FROM base
+            WINDOW anterior AS (PARTITION BY codigo_provincia ORDER BY mes
+                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+        ),
+        con_cuota AS (
+            SELECT *,
+                   poblacion / sum(poblacion) OVER (PARTITION BY codigo_ccaa, mes) AS cuota_poblacion,
+                   count(*) OVER (PARTITION BY codigo_ccaa, mes) AS provincias_ccaa
+            FROM con_poblacion
+        )
+        SELECT mes, codigo_provincia, provincia, codigo_ccaa, ccaa,
+               demanda_ccaa_mwh,
+               CASE WHEN provincias_ccaa = 1 THEN demanda_ccaa_mwh
+                    ELSE demanda_ccaa_mwh * cuota_poblacion END AS demanda_provincia_mwh,
+               provincias_ccaa > 1 AS es_estimacion,
+               CASE WHEN provincias_ccaa = 1 THEN 1.0 ELSE cuota_poblacion END AS cuota_poblacion,
+               CAST(poblacion AS BIGINT) AS poblacion,
+               anio_poblacion,
+               CASE WHEN provincias_ccaa = 1 THEN 'REData: la comunidad tiene una sola provincia'
+                    ELSE 'Estimación: demanda de la comunidad × cuota de población de la provincia' END AS metodo
+        FROM con_cuota
+        ORDER BY codigo_provincia, mes
+    """)
+    return con.execute(f"SELECT count(*) FROM gold.{TABLA_DEMANDA_PROVINCIA}").fetchone()[0]
 
 
 def abrir_ui(ruta_almacen: Path = RUTA_ALMACEN) -> None:
@@ -231,7 +313,17 @@ def abrir_ui(ruta_almacen: Path = RUTA_ALMACEN) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Construye el almacén DuckDB del proyecto.")
     parser.add_argument("--ui", action="store_true", help="abrir la interfaz web de DuckDB al terminar")
+    parser.add_argument("--publicado", action="store_true",
+                        help="no reconstruir: usar el almacén de la publicación activa (lo usa scripts/abrir_datos.ps1)")
     args = parser.parse_args()
+
+    if args.publicado:
+        from cpd.publicar import ruta_almacen_publicado  # import local: publicar importa este módulo
+        ruta = ruta_almacen_publicado()
+        print(f"Almacén publicado: {ruta.relative_to(RUTA_RAIZ) if ruta.is_relative_to(RUTA_RAIZ) else ruta}")
+        if args.ui:
+            abrir_ui(ruta)
+        return
 
     resumen = construir()
     ancho = max(len(k) for k in resumen) if resumen else 10

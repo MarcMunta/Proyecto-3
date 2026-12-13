@@ -91,6 +91,11 @@ export interface DatosApis {
 const BASE = import.meta.env.BASE_URL;
 const LISTAS = ["capas", "apis", "descargas_dia", "tablas", "watermarks", "bronze", "formatos"] as const;
 
+/** Tablas con datos propios. Las vistas (casi todo Bronze y Silver) releen otros datos: sumarlas los contaría dos veces. */
+export function tablasGuardadas(objetos: ObjetoBbdd[]): ObjetoBbdd[] {
+  return objetos.filter((o) => o.tipo === "tabla");
+}
+
 /** Comprueba la forma mínima del JSON; devuelve null si no se puede pintar. */
 export function normalizarDatosApis(json: unknown): DatosApis | null {
   if (!json || typeof json !== "object" || Array.isArray(json)) return null;

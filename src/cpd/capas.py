@@ -488,9 +488,16 @@ def exportar_web(ruta_almacen: Path) -> dict:
             WHERE table_schema NOT IN ('information_schema', 'pg_catalog') AND left(table_name, 1) <> '_'
             ORDER BY 1, 2
         """).df()
+        # Filas ya contadas en el catálogo (cpd.linaje): así no se vuelven a leer los ficheros de las vistas Bronze.
+        hay_catalogo = con.execute("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'meta' "
+                                   "AND table_name = 'catalogo'").fetchall()[0][0]
+        contadas = {(e, t): n for e, t, n in con.execute(
+            "SELECT esquema, tabla, filas FROM meta.catalogo WHERE filas IS NOT NULL").fetchall()} if hay_catalogo else {}
         filas, columnas = [], []
         for esquema, nombre in zip(objetos["esquema"], objetos["tabla"]):
-            filas.append(int(con.execute(f'SELECT count(*) FROM "{esquema}"."{nombre}"').fetchall()[0][0]))
+            n = contadas.get((esquema, nombre))
+            filas.append(int(n) if n is not None else
+                         int(con.execute(f'SELECT count(*) FROM "{esquema}"."{nombre}"').fetchall()[0][0]))
             columnas.append(int(con.execute(
                 "SELECT count(*) FROM information_schema.columns WHERE table_schema = ? AND table_name = ?",
                 [esquema, nombre]).fetchall()[0][0]))
