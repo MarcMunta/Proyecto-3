@@ -1,0 +1,40 @@
+operador,centro,pais,periodo,pue,temp_media_c,ambito,fuente
+Google,Moncks Corner,US,12 meses hasta 2T 2026,1.1,19.02,centro,https://www.datacenters.google/efficiency
+Google,Bristow,US,12 meses hasta 2T 2026,1.09,13.4,centro,https://www.datacenters.google/efficiency
+Google,Columbus,US,12 meses hasta 2T 2026,1.06,11.01,centro,https://www.datacenters.google/efficiency
+Google,Lancaster,US,12 meses hasta 2T 2026,1.04,11.73,centro,https://www.datacenters.google/efficiency
+Google,New Albany,US,12 meses hasta 2T 2026,1.07,11.05,centro,https://www.datacenters.google/efficiency
+Google,Changhua,TW,12 meses hasta 2T 2026,1.13,22.94,centro,https://www.datacenters.google/efficiency
+Google,Council Bluffs,US,12 meses hasta 2T 2026,1.11,10.23,centro,https://www.datacenters.google/efficiency
+Google,Council Bluffs,US,12 meses hasta 2T 2026,1.08,10.23,centro,https://www.datacenters.google/efficiency
+Google,Lithia Springs,US,12 meses hasta 2T 2026,1.09,16.12,centro,https://www.datacenters.google/efficiency
+Google,Dublin,IE,12 meses hasta 2T 2026,1.08,10.05,centro,https://www.datacenters.google/efficiency
+Google,Eemshaven,NL,12 meses hasta 2T 2026,1.07,10.2,centro,https://www.datacenters.google/efficiency
+Google,Fredericia,DK,12 meses hasta 2T 2026,1.06,8.81,centro,https://www.datacenters.google/efficiency
+Google,Hamina,FI,12 meses hasta 2T 2026,1.09,5.43,centro,https://www.datacenters.google/efficiency
+Google,Henderson,US,12 meses hasta 2T 2026,1.09,19.89,centro,https://www.datacenters.google/efficiency
+Google,Inzai,JP,12 meses hasta 2T 2026,1.1,14.78,centro,https://www.datacenters.google/efficiency
+Google,Bridgeport,US,12 meses hasta 2T 2026,1.11,14.82,centro,https://www.datacenters.google/efficiency
+Google,Lenoir,US,12 meses hasta 2T 2026,1.1,13.89,centro,https://www.datacenters.google/efficiency
+Google,Leesburg,US,12 meses hasta 2T 2026,1.08,12.75,centro,https://www.datacenters.google/efficiency
+Google,Leesburg,US,12 meses hasta 2T 2026,1.08,12.75,centro,https://www.datacenters.google/efficiency
+Google,Pryor,US,12 meses hasta 2T 2026,1.11,15.14,centro,https://www.datacenters.google/efficiency
+Google,Midlothian,US,12 meses hasta 2T 2026,1.11,18.93,centro,https://www.datacenters.google/efficiency
+Google,Clarksville,US,12 meses hasta 2T 2026,1.09,14.48,centro,https://www.datacenters.google/efficiency
+Google,Omaha,US,12 meses hasta 2T 2026,1.05,10.45,centro,https://www.datacenters.google/efficiency
+Google,Papillion,US,12 meses hasta 2T 2026,1.09,10.97,centro,https://www.datacenters.google/efficiency
+Google,Quilicura,CL,12 meses hasta 2T 2026,1.08,15.29,centro,https://www.datacenters.google/efficiency
+Google,Singapore,SG,12 meses hasta 2T 2026,1.12,27.05,centro,https://www.datacenters.google/efficiency
+Google,Singapore,SG,12 meses hasta 2T 2026,1.15,27.05,centro,https://www.datacenters.google/efficiency
+Google,Saint-Ghislain,BE,12 meses hasta 2T 2026,1.08,10.19,centro,https://www.datacenters.google/efficiency
+Google,Fernley,US,12 meses hasta 2T 2026,1.15,11.26,centro,https://www.datacenters.google/efficiency
+Google,The Dalles,US,12 meses hasta 2T 2026,1.1,8.42,centro,https://www.datacenters.google/efficiency
+Google,The Dalles,US,12 meses hasta 2T 2026,1.06,8.42,centro,https://www.datacenters.google/efficiency
+Google,The Dalles,US,12 meses hasta 2T 2026,1.08,8.42,centro,https://www.datacenters.google/efficiency
+AWS,Europa (media),,2025,1.11,,media,https://sustainability.aboutamazon.com/products-services/aws-cloud
+AWS,Irlanda,IE,2025,1.1,,region,https://sustainability.aboutamazon.com/products-services/aws-cloud
+AWS,Londres,GB,2025,1.23,,region,https://sustainability.aboutamazon.com/products-services/aws-cloud
+AWS,Fráncfort,DE,2025,1.24,,region,https://sustainability.aboutamazon.com/products-services/aws-cloud
+Microsoft,"Europa, Oriente Medio y África (media)",,ejercicio 2025,1.16,,media,https://datacenters.microsoft.com/sustainability/efficiency/
+Hiperescala (sector),Media mundial,,2025,1.21,,media,https://www.edgeconnex.com/wp-content/uploads/2026/05/Structure-Research-Insight_4_2025_Environment_FINAL.pdf
+Colocation (sector),Media mundial,,2025,1.38,,media,https://www.edgeconnex.com/wp-content/uploads/2026/05/Structure-Research-Insight_4_2025_Environment_FINAL.pdf

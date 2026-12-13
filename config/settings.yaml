@@ -62,7 +62,7 @@ fases_cpd:                     # Vida del CPD por fases (cpd.fases): qué separa
   dieta_desplazado_eur_dia: 49.48
   arranque_ocupacion: [0.5, 0.75] # supuesto, a calibrar: ocupación de los dos primeros años (después, precios.ocupacion)
 
-escenarios_demanda:            # P5: nuevos grandes consumos sobre la previsión tendencial (cpd.modelos.escenarios)
+escenarios_demanda:            # P5: nuevos grandes consumos sobre la demanda del último año real (cpd.modelos.escenarios)
   factor_utilizacion: 0.8      # energía = MW de acceso × 8.760 h × factor (factor de carga del CPD de referencia; supuesto, a calibrar)
   realizaciones: [0.25, 0.5, 1.0]   # parte de la capacidad otorgada que llega a consumir en 10 años (sin dato abierto)
 
@@ -84,7 +84,7 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
   # cuestan un 7-10 % más). Contraste: EdgeMode en Mora (Toledo) anuncia 300 MW por 3.000 M€ (10 M€/MW).
   # Alquiler: el edge es minorista (CBRE: 180-215 US$/kW/mes para 250-500 kW en Londres; se toma el mínimo, ≈155 €);
   # el resto es mayorista, sin precio abierto de Madrid: el mínimo (a 5 €) con el que Madrid tiene VAN > 0.
-  # Cambian además la potencia, la latencia exigida, el personal, los obreros de la obra, los pesos y los modelos.
+  # Cambian además la potencia, la latencia exigida, el personal, los obreros de la obra y los pesos.
   # Dimensionado (D1, D3): racks = potencia TI ÷ densidad por rack; sala = racks × m² por rack. Supuesto a calibrar:
   # unos 3 m² de sala por rack con los pasillos (ejemplo de la calculadora de diseño de AKCP: 1.000 racks en ~3.000 m²).
   m2_sala_por_rack: 3.0
@@ -103,7 +103,6 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       peso_demanda: 0.7               # demanda (población) en la idoneidad, calibrado con los CPD existentes
       peso_red_otorgada: 0.0          # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.10, agua_refrigeracion: 0.05, conectividad: 0.30, riesgos_naturales: 0.10, suelo_regulatorio: 0.05, costes: 0.15, mercado_talento: 0.20, impacto: 0.05}
-      modelos: [demanda, prob_cpd, precio_luz]
     colocation:
       nombre: Colocation
       descripcion: CPD de referencia del proyecto (50 MW de TI) que alquila espacio y energía a varios clientes.
@@ -116,32 +115,35 @@ tipos_cpd:                     # Tipos de CPD que se pueden elegir en el mapa (e
       peso_demanda: 0.7               # demanda (población) en la idoneidad, calibrado con los CPD existentes
       peso_red_otorgada: 0.0          # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.25, agua_refrigeracion: 0.15, conectividad: 0.15, riesgos_naturales: 0.10, suelo_regulatorio: 0.10, costes: 0.15, mercado_talento: 0.05, impacto: 0.05}
-      modelos: [precio_luz, demanda, prob_cpd, temperatura, reservas, renovables]
     hiperescala:
       nombre: Hiperescala
       descripcion: Campus de gran potencia (150 MW de TI) para nube e IA; mandan la red eléctrica, el agua y el suelo.
       potencia_ti_mw: 150
+      # PUE publicado por los operadores (config/pue_publicado.csv), no el del aire de un CPD general (1,45): AWS declara
+      # 1,11 de media en Europa en 2025 y los 32 centros de Google suben unas 0,003 por °C (cpd.modelos.pue_real).
+      pue_base: 1.11
+      pue_por_grado: 0.003
       inversion_eur: 1305000000        # 8,7 M€/MW (T&T Madrid)
       personal: 120
       latencia_max_ms: 30
       densidad_kw_rack: 7.5            # Uptime 2025 (sin dato abierto propio de hiperescala: supuesto a calibrar)
-      precio_venta_eur_kw_mes: 125     # mayorista calibrado: equilibrio de Madrid 122,1 €/kW/mes, a 5 € hacia arriba
+      precio_venta_eur_kw_mes: 120     # mayorista calibrado: equilibrio de Madrid 118,3 €/kW/mes, a 5 € hacia arriba
       trabajadores_obra_pico: 1500
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía
       peso_red_otorgada: 0.1           # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.35, agua_refrigeracion: 0.20, conectividad: 0.05, riesgos_naturales: 0.10, suelo_regulatorio: 0.15, costes: 0.10, mercado_talento: 0.03, impacto: 0.02}
-      modelos: [precio_luz, demanda, prob_cpd, temperatura, reservas, renovables, gas, red]
     ia:
       nombre: Campus de IA
       descripcion: "Campus de entrenamiento de IA tipo Colossus (xAI, Memphis: 200.000 GPU y unos 300 MW; su fase 1 costó hasta 4.000 M$ con las GPU). Aquí solo se calcula la infraestructura (edificio, red y refrigeración líquida); las GPU las pone el cliente. Mandan la red eléctrica, la energía y el agua."
       potencia_ti_mw: 300
+      pue_base: 1.11                   # el de hiperescala: sin dato publicado de un campus de IA en Europa (a calibrar)
+      pue_por_grado: 0.003
       inversion_eur: 2830000000        # 8,7 M€/MW × 1,085 (refrigeración líquida, T&T +7-10 %); sin las GPU, que pone el cliente
       personal: 200
       latencia_max_ms: 50
       densidad_kw_rack: 120            # rack NVIDIA DGX GB200 NVL72: unos 120 kW (documentación de NVIDIA)
-      precio_venta_eur_kw_mes: 135     # mayorista calibrado: equilibrio de Madrid 130,1 €/kW/mes, a 5 € hacia arriba
+      precio_venta_eur_kw_mes: 130     # mayorista calibrado: equilibrio de Madrid 126,3 €/kW/mes, a 5 € hacia arriba
       trabajadores_obra_pico: 3000
       peso_demanda: 0.0               # sin demanda: lo deciden la red y la energía
       peso_red_otorgada: 0.1           # red ya otorgada a grandes consumos en la comunidad (señal de los campus)
       pesos: {energia: 0.40, agua_refrigeracion: 0.20, conectividad: 0.03, riesgos_naturales: 0.10, suelo_regulatorio: 0.15, costes: 0.05, mercado_talento: 0.05, impacto: 0.02}
-      modelos: [precio_luz, gas, demanda, renovables, red, temperatura, reservas, prob_cpd]

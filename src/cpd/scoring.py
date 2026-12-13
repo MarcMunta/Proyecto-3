@@ -387,11 +387,9 @@ def simular_municipio(fila: Mapping[str, Any], params: CPDParams, settings: dict
     terreno = settings.get("terreno", {})
 
     temp = _valor(fila, "temp_media_c")
-    if params.usar_pue_estimado:
-        pue = sim.pue_estimado(temp, params.tipo_refrigeracion)
-    else:
-        pue = params.pue
-    pue_est = sim.pue_estimado(temp, params.tipo_refrigeracion) if _finito(temp) else float("nan")
+    pue_clima = sim.pue_estimado(temp, params.tipo_refrigeracion, params.pue_base, params.pue_por_grado)
+    pue = pue_clima if params.usar_pue_estimado else params.pue
+    pue_est = pue_clima if _finito(temp) else float("nan")
 
     consumo = sim.consumo_anual_mwh(params.potencia_ti_mw, params.factor_carga, pue)
     agua_m3 = sim.agua_m3_anual(params.potencia_ti_mw, params.factor_carga, params.wue_l_kwh)
