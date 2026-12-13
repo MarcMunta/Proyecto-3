@@ -8,7 +8,7 @@ actualizado: 2026-12-13
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
 
-## Un modelo que acierta y otro que no: luz y terremotos (13/12/2026, rama `feature/modelo-municipal-cpd`, sin PR todavía)
+## Un modelo que acierta y otro que no: luz y terremotos (13/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
 
 - **Motivo (I100):** el equipo pregunta si los terremotos, la luz, el gas y el tiempo se pueden usar con machine learning, y pide enseñar un modelo muy bueno al lado de uno que no funcione tan bien.
 - **Precio de la luz de mañana:** 86,6 % de acierto en validación y 88,4 % en la prueba; repetir el precio de hoy, 82,2 y 81,1 % (p < 0,001). Usa el precio, el gas, el viento, el sol y la temperatura de cada día. Gana hasta 7 días vista, justo hasta donde llega la previsión del tiempo.
@@ -19,7 +19,7 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 - **Límites que se publican:** el precio se examina con el tiempo que hizo de verdad (con el tiempo mal previsto a propósito, 85,5 y 86,5 %); el 10 % de carga movible es un supuesto; el modelo sísmico exagera un poco la probabilidad y no predice terremotos grandes.
 - **Publicación local:** `20261213T173224Z-4dac7bd76ec5`, con todos los modelos reentrenados. Tests: 278 de Python y 86 del frontend, build correcto.
 
-## Solo los modelos que sirven (12/12/2026, rama `feature/modelo-municipal-cpd`, sin PR todavía)
+## Solo los modelos que sirven (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
 
 - **Motivo (I99):** el equipo pide quitar los modelos a 10 años y los que no son útiles ni significativos, y explicar por qué sirven los demás. Análisis completo en `docs/analisis/seleccion_modelos.md`.
 - **Criterio:** un modelo se queda si acierta más que su referencia y, además, cambia la clase de alguna provincia o responde a una pregunta que nadie más responde.
@@ -31,7 +31,7 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 - **Límites que se publican:** con la cobertura renovable real en vez de la prevista solo cambian de clase 3 casos (2 en hiperescala y 1 en IA); la demanda y la temperatura ganan a su referencia en los 48 orígenes de validación, pero no en el único año de prueba.
 - **Publicación local:** `20261212T214019Z-3d99d4368fd1`, con los modelos reentrenados. Tests: 274 de Python y 80 del frontend, build correcto.
 
-## Los modelos frente a los CPD reales (12/12/2026, rama `feature/modelo-municipal-cpd`, sin PR todavía)
+## Los modelos frente a los CPD reales (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
 
 - **Motivo (I98):** el profesor pide más modelos que aprendan de los datos y compararlos con CPD reales.
 - **Modelo municipal:** aprende con los CPD de PeeringDB en 62.260 municipios de Europa y se examina en España, que no ha visto. De los 33 CPD registrados en 2020-2026, 19 caen en sus 50 primeros municipios (57,6 %), frente al 42,4 % de la población. **Empata con la regla «donde ya hay CPD»** y no sirve para hiperescala, que no está en PeeringDB. No cambia la clase del mapa.
