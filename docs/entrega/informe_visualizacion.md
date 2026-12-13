@@ -70,7 +70,11 @@ todas ellas, pero la vista en modo daltónico no se ha capturado.
 | Ranking por clase | Lista agrupada con icono y cifra | Permite comparar VAN en cifras exactas; el icono repite la clase. |
 | Barra de reparto | Barra apilada de 6 px | Muestra cuántas provincias hay en cada clase de un vistazo. |
 | Cifras grandes (VAN, ROI, recuperación) | Cifra en mono | Son los tres números que decide un inversor. |
-| Precio de la luz | Línea con banda 10-90 % (`GraficoPrevision.tsx`) | Muestra la historia, la previsión y la incertidumbre a la vez. Un punto no basta: el rango es la información. |
+| Previsiones a 1 año | Línea con banda 10-90 % (`GraficoPrevision.tsx`) | Muestra la historia, la previsión y la incertidumbre a la vez. Un punto no basta: el rango es la información. |
+| Precio de la luz en el VAN | Línea con lo observado (`GraficoPrevision.tsx`) y recta del VAN con precios que ya han ocurrido | A un año el precio no se puede prever: el VAN usa el real. |
+| Un modelo bueno y otro flojo | Dos líneas iguales lado a lado, real y previsto, con la misma escala (`PrecioLuz.tsx`) | Lo único que cambia es la antelación: la diferencia se ve sin leer las cifras. |
+| Acierto según los días vista | Línea del modelo y de la mejor regla, con la marca del 85 % (`PrecioLuz.tsx`) | Enseña hasta dónde sirve el modelo (7 días). |
+| Zonas con terremotos | Rejilla de un solo tono, de apagado a claro, con un círculo por terremoto posterior (`ZonasSismicas.tsx`) | Es una probabilidad ordenada, así que un tono basta; los círculos dejan comprobar el examen a ojo. |
 | Ranking de modelos | Tabla de acierto por modelo | Muestra el criterio del 85 % sin ocultar los que fallan. |
 
 Un mapa de burbujas o un gráfico de dispersión no se usan porque la respuesta es por provincia y el mapa ya ocupa

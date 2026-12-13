@@ -109,12 +109,13 @@ El paro es **paro registrado** (oficina de empleo), no la tasa EPA. `paro_por_10
 | `conectividad` | codigo_provincia, n_centros_datos, n_ixp, distancia_ixp_km | PeeringDB `api/fac` y `api/ix` (país ES) | P | semanal (estática) |
 | `subestaciones` | codigo_provincia, subestaciones_220_400kv, subestaciones_400kv | OpenStreetMap vía Overpass (`power=substation`) | P | estática |
 | `sismos` | codigo_provincia, anio, n_terremotos, magnitud_max, n_terremotos_m3_plus | EMSC FDSN (M ≥ 1,5), asignación por polígono | P | anual, desde 2015 |
+| `terremotos` | id, fecha (día UTC), lat, lon (grados), magnitud | EMSC FDSN (M ≥ 1,5), un terremoto por fila; incluye el mar y los países vecinos | punto | con `sismos` |
 | `natura` | codigo_provincia, pct_superficie_natura2000, espacios_natura_2000 | EEA Natura 2000, ArcGIS REST | P | estática |
 | `peligrosidad_sismica` | codigo_provincia, aceleracion_sismica_capital_g, capital_en_norma, aceleracion_sismica_max_g, municipios_ab_008_o_mas | BOE núm. 244 (11/10/2002), NCSE-02, anejo 1 (`A35898-35967.pdf`, mapa de peligrosidad del IGN) | P | estática |
 | `suelo_provincia` | codigo_provincia, precio_suelo_urbano_eur_m2 (mediana de 4 trimestres), trimestres_usados, ultimo_trimestre | Ministerio de Transportes, Boletín online «Precios de suelo», tabla 4 (`sedal/36400500.XLS`) | P | trimestral |
 
 Los IXP no tienen coordenadas en PeeringDB: se asignan por ciudad y la distancia es aproximada.
-Los terremotos fuera de cualquier polígono provincial no se asignan. Dentro del rango descargado, la ausencia de
+En `sismos`, los terremotos fuera de cualquier polígono provincial no se asignan; `terremotos` los guarda todos, porque el modelo por zonas también aprende de ellos. Dentro del rango descargado, la ausencia de
 eventos cuenta como 0.
 
 ## 7. Tablas de salida
@@ -213,6 +214,7 @@ Ejecución del 13/11/2026 (`python -m cpd.fuentes.actualizar`, 790 s, sin fallos
 | `capacidad_ccaa` | 18 | último CSV REE | 18 CCAA | OK |
 | `subestaciones` | 52 | estática | 52 | OK |
 | `sismos` | 452 | 2015 → 2026 | 52 | OK |
+| `terremotos` | 46.039 | 2015-01-01 → 2026-11-13 | — | OK |
 | `natura` | 52 | estática | 52 | OK |
 | `panel_provincia_mes` | 7.384 (52 × 142) | 2015-01 → 2026-10 | 52 | 58 columnas |
 | `provincias_actual` | 52 | — | 52 | 73 columnas |
