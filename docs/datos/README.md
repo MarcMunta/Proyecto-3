@@ -15,15 +15,17 @@ guardan en `data/raw/` (capa *raw* del Data Lake). No se limpian ni se transform
 Los ficheros raw no están en el repositorio: el mayor pesa 260 MB y GitHub no admite ficheros de más de
 100 MB. Hay dos formas de tenerlos en `data/raw/`:
 
-1. **Descargar la copia del 09/11/2026** publicada como Release del repositorio (zip de 103 MB):
+1. **Descargar la copia del 14/12/2026**, publicada como Release [`datos-2026-12-14`](https://github.com/MarcMunta/Proyecto-3/releases/tag/datos-2026-12-14) del repositorio (zip de 235 MB, 662 ficheros):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\descargar_datos_raw.ps1
    ```
 
-   El script comprueba la huella SHA-256 del zip antes de descomprimirlo.
+   El script comprueba la huella SHA-256 del zip antes de descomprimirlo. La Release incluye un manifiesto con la huella de cada fichero.
 
-2. **Volver a descargar desde las fuentes** (datos más recientes; no repite lo que ya existe):
+   La copia **no lleva** las descargas de PeeringDB, EMSC ni Red Eléctrica, ni las tablas con sus registros (`cpd_europa`, `terremotos`): sus condiciones no dejan volver a publicarlas. Para publicar el mapa no hacen falta; para reentrenar, `cpd.publicar --actualizar` las baja de su origen. La copia la crea `scripts/crear_copia_datos.py`, que se para si encuentra correos o rutas personales.
+
+2. **Volver a descargar desde las fuentes** la primera ingesta (datos más recientes; no repite lo que ya existe):
 
    ```powershell
    .\.venv\Scripts\python.exe src\ingesta\01_municipios.py

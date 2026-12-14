@@ -135,13 +135,14 @@ WRI Aqueduct): municipios, demografía, renta, estudios, paro, capacidad de acce
 demanda y generación por comunidad autónoma, embalses y estrés hídrico. El detalle de cada fuente, su
 cobertura, sus licencias y los avisos para la limpieza está en [`docs/datos/README.md`](docs/datos/README.md).
 
-Los ficheros pesan 490 MB y no caben en git, así que se obtienen de una de estas dos formas:
+Con las fuentes que se añadieron después, los ficheros pesan unos 925 MB y no caben en git, así que se obtienen de una
+de estas dos formas:
 
 ```powershell
-# Opción 1: copia del 09/11/2026 publicada como Release (zip de 103 MB, con comprobación SHA-256)
+# Opción 1: copia del 14/12/2026 publicada como Release (zip de 235 MB, con comprobación SHA-256)
 powershell -ExecutionPolicy Bypass -File scripts\descargar_datos_raw.ps1
 
-# Opción 2: volver a descargar desde las fuentes oficiales
+# Opción 2: volver a descargar la primera ingesta desde las fuentes oficiales
 .\.venv\Scripts\python.exe src\ingesta\01_municipios.py
 .\.venv\Scripts\python.exe src\ingesta\02_demografia.py
 .\.venv\Scripts\python.exe src\ingesta\03_energia.py

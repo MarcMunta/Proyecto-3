@@ -8,15 +8,25 @@ actualizado: 2026-12-14
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
 
+## Copia de datos de diciembre en GitHub (14/12/2026, rama `data/copia-datos-diciembre`)
+
+- **Motivo (F8, RNF-R3):** la copia del 20/11 no tenía los datos de los modelos de diciembre y obligaba a descargar y reentrenar.
+- **Qué hay:** Release `datos-2026-12-14` (235 MB, 662 ficheros, con manifiesto). `scripts/crear_copia_datos.py` la crea y `scripts/descargar_datos_raw.ps1` la instala con una orden.
+- **Probado en un clon nuevo:** descarga en 15 s, publicación en 41 s con el mismo mapa que la web pública (52 provincias con igual clase y VAN), 287 tests sin omitir ninguno y `--actualizar` completo en 34 min.
+- **Licencias y datos personales:** la copia del 20/11 llevaba 53 correos y 27 teléfonos de contacto de PeeringDB, que no deja redistribuirlos. Se ha retirado de GitHub. La nueva no lleva los registros de PeeringDB, el catálogo de EMSC ni las descargas originales de Red Eléctrica.
+- **Fichas de los modelos:** si falta una tabla, la ficha usa el periodo medido al entrenar (`cpd.modelos.fichas`).
+- **Web pública:** reconstruida el 14/12; los 79 ficheros llegan completos.
+- **Pendiente:** la autorización por escrito de Red Eléctrica (la copia lleva tablas calculadas con sus datos y su fichero de capacidad, como la web) e instalar el proyecto en otro ordenador.
+
 ## Manuales de instalación, despliegue y uso (14/12/2026, rama `docs/manual-instalacion-uso`)
 
 - **Motivo (F8, F9):** el equipo pide un manual de instalación y despliegue y un manual de uso, con plan y diagramas, en una carpeta `Manual/`.
-- **Qué hay:** plan, manual de instalación y despliegue (11 páginas), manual de uso (20 páginas), guía rápida, 9 diagramas y 19 capturas. Los dos manuales también en PDF, con `Manual/generar_pdf.py`. Sustituyen a `docs/entrega/manual.md`, que ahora solo enlaza.
+- **Qué hay:** plan, manual de instalación y despliegue (12 páginas), manual de uso (20 páginas), guía rápida, 9 diagramas y 19 capturas. Los dos manuales también en PDF, con `Manual/generar_pdf.py`. Sustituyen a `docs/entrega/manual.md`, que ahora solo enlaza.
 - **Script nuevo:** `scripts/publicar_web.ps1` prepara la web, la sube a `gh-pages` (`-Subir`) y comprueba que llega entera (`-Comprobar`).
 - **Probado:** instalación en un clon nuevo, publicación rechazada y aceptada, vuelta atrás de los datos y de la web (contra un repositorio de prueba) y enlaces del manual (`tests/test_manual.py`).
-- **Fallo encontrado en la web pública:** el despliegue del 13/12 quedó incompleto en una de las copias de GitHub: 34 de 79 ficheros llegan vacíos y la página sale a veces en blanco o con «Datos de respaldo». La rama `gh-pages` está completa; falta que GitHub la reconstruya.
+- **Fallo encontrado en la web pública:** el despliegue del 13/12 quedó incompleto en una de las copias de GitHub: 34 de 79 ficheros llegan vacíos y la página sale a veces en blanco o con «Datos de respaldo». Arreglado el 14/12 al pedir a GitHub que reconstruyera la web.
 - **Hallazgo para el vídeo:** en Zaragoza, los 89 MW libres son de todo Aragón; su nudo más libre tiene 0 MW, igual que Madrid.
-- **Pendiente:** probar la instalación completa desde la copia de datos (es del 20/11 y no incluye los modelos de diciembre) y que alguien de fuera siga la guía rápida.
+- **Pendiente:** que alguien de fuera siga la guía rápida.
 
 ## Un modelo que acierta y otro que no: luz y terremotos (13/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 fusionada en `main` el 13/12)
 
