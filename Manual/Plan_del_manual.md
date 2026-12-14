@@ -75,6 +75,6 @@ Cada diagrama responde a una pregunta. Si una pregunta se contesta mejor con una
 | Las cifras del manual son las de la web | Texto leído de la propia web con los datos publicados | Correcto |
 | Enlaces e imágenes | `tests/test_manual.py` | Correcto |
 | Lo entiende alguien de fuera | Una persona que no conozca el proyecto sigue la guía rápida | **Pendiente** |
-| El sistema completo desde la copia de datos | Descargar la copia (204 MB) en un equipo limpio y recalcular | **Pendiente** |
+| El sistema completo desde la copia de datos | Descargar la copia (235 MB) en un clon nuevo, publicar y recalcular | Correcto |
 
 Los detalles de las pruebas están en la [parte 10 del manual de instalación](1_Manual_de_instalacion_y_despliegue.md#10-cómo-se-ha-comprobado).
