@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 530" role="img" aria-labelledby="t d" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif">
+<title id="t">Cómo se decide el color de una provincia</title>
+<desc id="d">Filtros, idoneidad y corte por tercios, con las cifras reales de Madrid y Zaragoza para un CPD Colocation.</desc>
+<style>.m{font-family:Consolas,"Cascadia Mono",monospace}</style>
+<rect width="1100" height="530" rx="10" fill="#FAF8F3"/>
+<text x="40" y="50" font-size="22" font-weight="700" fill="#17181A" text-anchor="start">Cómo se decide el color de una provincia</text>
+<text x="40" y="75" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Ejemplo con datos reales: Madrid y Zaragoza, CPD Colocation de 50 MW.</text>
+<rect x="40" y="100" width="300" height="128" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="66" cy="125" r="13" fill="#1F5FE0"/>
+<text x="66" y="130" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88" y="129" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">¿Se puede y gana dinero?</text>
+<text x="56" y="157.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Filtros de red, latencia, agua y zonas</text>
+<text x="56" y="176.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">protegidas, y VAN mayor que cero.</text>
+<text x="56" y="196.015" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Si no pasa: descartada.</text>
+<path d="M342 164 L392 164" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M394.0 164.0 L383.0 158.5 L383.0 169.5 Z" fill="#1F5FE0"/>
+<rect x="400" y="100" width="320" height="128" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="426" cy="125" r="13" fill="#1F5FE0"/>
+<text x="426" y="130" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="448" y="129" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">¿Cuánto encaja?</text>
+<text x="416" y="157.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Idoneidad de 0 a 100 = 70 % demanda</text>
+<text x="416" y="176.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">(clientes cerca) + 30 % viabilidad técnica (8</text>
+<text x="416" y="196.015" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">bloques: energía, agua, costes…).</text>
+<path d="M722 164 L772 164" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M774.0 164.0 L763.0 158.5 L763.0 169.5 Z" fill="#1F5FE0"/>
+<rect x="780" y="100" width="280" height="128" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="806" cy="125" r="13" fill="#1F5FE0"/>
+<text x="806" y="130" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="828" y="129" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">¿En qué tercio cae?</text>
+<text x="796" y="157.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Las provincias que pasan se ordenan y</text>
+<text x="796" y="176.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">se parten en tres.</text>
+<text x="796" y="196.015" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Sin red o sin obreros, como mucho</text>
+<text x="796" y="215.335" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">baja.</text>
+<text x="337.2" y="284" font-size="15" font-weight="600" fill="#D9691F" text-anchor="middle">baja</text>
+<text x="542.4" y="284" font-size="15" font-weight="600" fill="#C79A1E" text-anchor="middle">media</text>
+<text x="755.2" y="284" font-size="15" font-weight="600" fill="#2E9E66" text-anchor="middle">alta</text>
+<rect x="171" y="294" width="332.4" height="7" fill="#D9691F"/>
+<rect x="505.4" y="294" width="74" height="7" fill="#C79A1E"/>
+<rect x="581.4" y="294" width="347.6" height="7" fill="#2E9E66"/>
+<text x="40" y="343" font-size="17" font-weight="700" fill="#17181A" text-anchor="start">Madrid</text>
+<rect x="170" y="318" width="760" height="38" rx="4" fill="#ECE8DE" stroke="#CFCABE" stroke-width="1.2"/>
+<rect x="170" y="318" width="532" height="38" fill="#2F6FD6"/><rect x="704" y="318" width="126.44" height="38" fill="#86ADEB"/>
+<text x="944" y="344" font-size="19" font-weight="700" fill="#2E9E66" text-anchor="start">86,9</text>
+<text x="40" y="401" font-size="17" font-weight="700" fill="#17181A" text-anchor="start">Zaragoza</text>
+<rect x="170" y="376" width="760" height="38" rx="4" fill="#ECE8DE" stroke="#CFCABE" stroke-width="1.2"/>
+<rect x="170" y="376" width="295.64" height="38" fill="#2F6FD6"/><rect x="467.64" y="376" width="143.16" height="38" fill="#86ADEB"/>
+<text x="944" y="402" font-size="19" font-weight="700" fill="#2E9E66" text-anchor="start">58,0</text>
+<path d="M504.4 294 V430" stroke="#17181A" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="504.4" y="448" font-size="14" font-weight="600" fill="#17181A" text-anchor="middle">44</text>
+<path d="M580.4 294 V430" stroke="#17181A" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="580.4" y="448" font-size="14" font-weight="600" fill="#17181A" text-anchor="middle">54</text>
+<text x="182" y="343" font-size="14" font-weight="600" fill="#fff" text-anchor="start">demanda 70,0</text>
+<rect x="710" y="327" width="82.7644" height="22" fill="#86ADEB"/>
+<text x="714" y="343" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">técnica 16,9</text>
+<text x="182" y="401" font-size="14" font-weight="600" fill="#fff" text-anchor="start">demanda 38,9</text>
+<rect x="473.64" y="385" width="80.5204" height="22" fill="#86ADEB"/>
+<text x="477.64" y="401" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">técnica 19,1</text>
+<text x="170" y="448" font-size="14" font-weight="400" fill="#565B63" text-anchor="middle">0</text>
+<text x="930" y="448" font-size="14" font-weight="400" fill="#565B63" text-anchor="middle">100</text>
+<text x="40" y="482" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">Las dos salen «alta», pero por motivos distintos: Madrid, por sus clientes; Zaragoza gana en lo técnico.</text>
+<text x="40" y="504" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Para hiperescala y campus de IA cambia el reparto: pesan más la red y la energía. Los cortes (44 y 54) cambian con cada tipo y cada publicación.</text>
+</svg>

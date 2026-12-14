@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" role="img" aria-labelledby="t d" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif">
+<title id="t">Qué documento necesitas</title>
+<desc id="d">Cuatro situaciones y el documento que le toca a cada una.</desc>
+<style>.m{font-family:Consolas,"Cascadia Mono",monospace}</style>
+<rect width="1100" height="470" rx="10" fill="#FAF8F3"/>
+<text x="40" y="50" font-size="22" font-weight="700" fill="#17181A" text-anchor="start">Qué documento necesitas</text>
+<text x="40" y="75" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Busca tu situación a la izquierda y ve directo a su documento.</text>
+<rect x="40" y="100" width="430" height="76" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="68" cy="138" r="13" fill="#1F5FE0"/>
+<text x="68" y="143" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="94" y="133" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Quiero ver el mapa ya</text>
+<text x="94" y="155" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Tengo cinco minutos y un navegador.</text>
+<path d="M474 138 L552 138" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M554.0 138.0 L543.0 132.5 L543.0 143.5 Z" fill="#1F5FE0"/>
+<rect x="560" y="100" width="500" height="76" rx="8" fill="#EEF3FE" stroke="#B9CCF6" stroke-width="1.2"/>
+<text x="580" y="133" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Guía rápida</text>
+<text x="580" y="155" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Una página: abrir, elegir, leer.</text>
+<rect x="40" y="190" width="430" height="76" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="68" cy="228" r="13" fill="#1F5FE0"/>
+<text x="68" y="233" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="94" y="223" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Voy a usarlo para decidir</text>
+<text x="94" y="245" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Comparo provincias y tengo que explicar el resultado.</text>
+<path d="M474 228 L552 228" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M554.0 228.0 L543.0 222.5 L543.0 233.5 Z" fill="#1F5FE0"/>
+<rect x="560" y="190" width="500" height="76" rx="8" fill="#EEF3FE" stroke="#B9CCF6" stroke-width="1.2"/>
+<text x="580" y="223" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Manual de uso</text>
+<text x="580" y="245" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Cada pantalla, qué significa cada cifra y un ejemplo completo.</text>
+<rect x="40" y="280" width="430" height="76" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="68" cy="318" r="13" fill="#1F5FE0"/>
+<text x="68" y="323" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="94" y="313" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Voy a instalarlo en un equipo</text>
+<text x="94" y="335" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Para enseñarlo, revisarlo o cambiar algo.</text>
+<path d="M474 318 L552 318" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M554.0 318.0 L543.0 312.5 L543.0 323.5 Z" fill="#1F5FE0"/>
+<rect x="560" y="280" width="500" height="76" rx="8" fill="#EEF3FE" stroke="#B9CCF6" stroke-width="1.2"/>
+<text x="580" y="313" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Manual de instalación y despliegue · partes 1 a 5</text>
+<text x="580" y="335" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Requisitos, pasos numerados, prueba de humo y errores frecuentes.</text>
+<rect x="40" y="370" width="430" height="76" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="68" cy="408" r="13" fill="#1F5FE0"/>
+<text x="68" y="413" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="94" y="403" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Mantengo los datos o la web</text>
+<text x="94" y="425" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Publico datos nuevos o subo la web pública.</text>
+<path d="M474 408 L552 408" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M554.0 408.0 L543.0 402.5 L543.0 413.5 Z" fill="#1F5FE0"/>
+<rect x="560" y="370" width="500" height="76" rx="8" fill="#EEF3FE" stroke="#B9CCF6" stroke-width="1.2"/>
+<text x="580" y="403" font-size="16" font-weight="600" fill="#17181A" text-anchor="start">Manual de instalación y despliegue · partes 6 a 9</text>
+<text x="580" y="425" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Publicar, volver atrás, desplegar y comprobar.</text>
+</svg>

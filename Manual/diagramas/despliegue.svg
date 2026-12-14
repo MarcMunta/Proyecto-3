@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" role="img" aria-labelledby="t d" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif">
+<title id="t">Cómo llega un cambio a la web pública</title>
+<desc id="d">Tres carriles: tu equipo, GitHub y la web pública. Fusionar en main no actualiza la web; la publica un script en la rama gh-pages.</desc>
+<style>.m{font-family:Consolas,"Cascadia Mono",monospace}</style>
+<rect width="1100" height="500" rx="10" fill="#FAF8F3"/>
+<text x="40" y="50" font-size="22" font-weight="700" fill="#17181A" text-anchor="start">Cómo llega un cambio a la web pública</text>
+<text x="40" y="75" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Son dos caminos separados: el código va a main y la web va a gh-pages.</text>
+<rect x="40" y="96" width="1020" height="132" rx="8" fill="#F3F0E8" stroke="#CFCABE" stroke-width="1"/>
+<text x="56" y="122" font-size="14" font-weight="700" fill="#565B63" text-anchor="start">Tu equipo</text>
+<rect x="40" y="240" width="1020" height="132" rx="8" fill="#F3F0E8" stroke="#CFCABE" stroke-width="1"/>
+<text x="56" y="266" font-size="14" font-weight="700" fill="#565B63" text-anchor="start">GitHub</text>
+<rect x="40" y="384" width="1020" height="92" rx="8" fill="#F3F0E8" stroke="#CFCABE" stroke-width="1"/>
+<text x="56" y="410" font-size="14" font-weight="700" fill="#565B63" text-anchor="start">Web pública</text>
+<rect x="180" y="110" width="240" height="104" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="206" cy="135" r="13" fill="#1F5FE0"/>
+<text x="206" y="140" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="228" y="139" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Cambias algo</text>
+<text x="196" y="167.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">En una rama, nunca en main.</text>
+<text x="196" y="188.695" font-size="12.5" font-weight="400" fill="#17181A" text-anchor="start" class="m">git push</text>
+<path d="M300 216 L300 246" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M300.0 248.0 L305.5 237.0 L294.5 237.0 Z" fill="#1F5FE0"/>
+<rect x="180" y="254" width="240" height="104" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="206" cy="279" r="13" fill="#1F5FE0"/>
+<text x="206" y="284" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="228" y="283" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Pull request</text>
+<text x="196" y="311.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Se ejecutan solas las pruebas de</text>
+<text x="196" y="330.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Python y de la web.</text>
+<path d="M422 306 L462 306" fill="none" stroke="#2E9E66" stroke-width="2" stroke-linejoin="round"/>
+<path d="M464.0 306.0 L453.0 300.5 L453.0 311.5 Z" fill="#2E9E66"/>
+<rect x="470" y="254" width="200" height="104" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="496" cy="279" r="13" fill="#1F5FE0"/>
+<text x="496" y="284" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="518" y="283" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">main</text>
+<text x="486" y="311.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Código aprobado. La web</text>
+<text x="486" y="330.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">pública no cambia.</text>
+<path d="M560 252 L560 220" fill="none" stroke="#565B63" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M560.0 218.0 L554.5 229.0 L565.5 229.0 Z" fill="#565B63"/>
+<text x="570" y="238" font-size="12.5" font-weight="400" fill="#565B63" text-anchor="start" class="m">git pull</text>
+<rect x="470" y="110" width="290" height="104" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="496" cy="135" r="13" fill="#1F5FE0"/>
+<text x="496" y="140" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="518" y="139" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Publicas la web</text>
+<text x="486" y="167.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Compila y sube la versión activa.</text>
+<text x="486" y="188.695" font-size="12.5" font-weight="400" fill="#17181A" text-anchor="start" class="m">publicar_web.ps1 -Subir</text>
+<path d="M762 162 L910 162 L910 246" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M910.0 248.0 L915.5 237.0 L904.5 237.0 Z" fill="#1F5FE0"/>
+<rect x="780" y="254" width="260" height="104" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="806" cy="279" r="13" fill="#1F5FE0"/>
+<text x="806" y="284" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="828" y="283" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">gh-pages</text>
+<text x="796" y="311.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">La web ya compilada. GitHub la</text>
+<text x="796" y="330.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">sirve en unos minutos.</text>
+<path d="M910 360 L910 386" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M910.0 388.0 L915.5 377.0 L904.5 377.0 Z" fill="#1F5FE0"/>
+<rect x="780" y="394" width="260" height="72" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="806" cy="419" r="13" fill="#1F5FE0"/>
+<text x="806" y="424" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="828" y="423" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">La ve todo el mundo</text>
+<text x="796" y="451.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">marcmunta.github.io/Proyecto-3</text>
+<rect x="240" y="394" width="430" height="72" rx="8" fill="#EEF8F2" stroke="#A9D8C0" stroke-width="1.2"/>
+<circle cx="266" cy="419" r="13" fill="#1F5FE0"/>
+<text x="266" y="424" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="288" y="423" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Compruebas que ha llegado entera</text>
+<text x="256" y="451.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">publicar_web.ps1 -Comprobar compara cada fichero.</text>
+<path d="M776 430 L676 430" fill="none" stroke="#2E9E66" stroke-width="2" stroke-linejoin="round"/>
+<path d="M674.0 430.0 L685.0 435.5 L685.0 424.5 Z" fill="#2E9E66"/>
+</svg>

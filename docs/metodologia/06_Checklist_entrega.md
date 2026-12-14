@@ -1,7 +1,7 @@
 ---
 tags: [metodologia, checklist, entrega, p3]
 estado: borrador
-actualizado: 2026-12-13
+actualizado: 2026-12-14
 ---
 
 # 06 · Checklist de entrega
@@ -211,8 +211,8 @@ Conteos verificados el 12/12/2026 contando las celdas de estado de cada fila (co
 | F5 | Documentación descriptiva del sistema de gestión y almacenamiento de datos (M4RA3) | ✅ | `src/cpd/almacen.py`, `docs/datos/tablas_api.md`, diccionarios en `data/curated/` | | Documento y esquema en `docs/datos/almacenamiento.md` |
 | F6 | Código fuente con comentarios en las funciones principales, en control de versiones (M4RA1-M4RA4) | 🟡 | Git (`main`, commits); comentarios por función sin verificar | | Auditar docstrings de funciones principales |
 | F7 | Vídeo del sistema funcional con diversos casos de prueba (M4RA1-M4RA4) | 🟡 | `docs/entrega/cuadro-de-mandos.md` (guion con tres casos de uso y sus cifras) | | Grabar el vídeo |
-| F8 | Manual de instalación y despliegue (M4RA1, M4RA3) | ✅ | `docs/entrega/manual.md`, con la prueba en un clon limpio del 30/11/2026 (Python 3.13, Node 24: instalación, 214 tests, 37 vitest, build y mapa por HTTP) | | Prueba en la misma máquina; usar una ruta corta en Windows |
-| F9 | Manual de usuario final (M4RA2, M4RA4) | 🟡 | `docs/entrega/manual.md` (interfaz actual: tipo de CPD, ficha con «Cómo sale su clase», «Cómo sale el VAN» y «VAN según el precio de la luz», «Población y territorio», páginas completas «Modelos y cálculos» y «Datos, APIs y base de datos», modo daltónico; actualizado el 01/12/2026) | | Revisar con un usuario |
+| F8 | Manual de instalación y despliegue (M4RA1, M4RA3) | ✅ | `Manual/1_Manual_de_instalacion_y_despliegue.md` (y PDF): tres niveles, pasos con lo que se tiene que ver, prueba de humo, publicar y volver atrás, despliegue con `scripts/publicar_web.ps1`, errores frecuentes y pruebas del 14/12/2026 (clon nuevo, 86 vitest, build; pytest en Windows limpio en la integración continua) | | Probar el camino completo desde la copia de datos de GitHub (partes 4.2 y 4.3) |
+| F9 | Manual de usuario final (M4RA2, M4RA4) | 🟡 | `Manual/2_Manual_de_uso.md` (y PDF) y `Manual/3_Guia_rapida.md`: pantallas numeradas, cómo leer la ficha, dos ejemplos completos (Madrid o Zaragoza; campus de IA), avisos, límites, preguntas y glosario; 19 capturas y 3 diagramas (14/12/2026) | | Que alguien de fuera del proyecto siga la guía rápida |
 
 ## G. Rúbrica (enunciado, p. 9-10; nivel 6 = excelente)
 

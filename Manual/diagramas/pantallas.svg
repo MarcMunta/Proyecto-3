@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" role="img" aria-labelledby="t d" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif">
+<title id="t">Las pantallas y cómo ir de una a otra</title>
+<desc id="d">Cuatro pantallas: Mapa, ficha de provincia, Modelos y Datos, con la forma de pasar de una a otra.</desc>
+<style>.m{font-family:Consolas,"Cascadia Mono",monospace}</style>
+<rect width="1100" height="420" rx="10" fill="#FAF8F3"/>
+<text x="40" y="50" font-size="22" font-weight="700" fill="#17181A" text-anchor="start">Las pantallas y cómo ir de una a otra</text>
+<text x="40" y="75" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">El menú de arriba (Mapa, Modelos, Datos) está siempre a la vista y recuerda la provincia elegida.</text>
+<rect x="40" y="150" width="290" height="132" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="66" cy="175" r="13" fill="#1F5FE0"/>
+<text x="66" y="180" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88" y="179" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Mapa</text>
+<text x="56" y="207.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Toda España por colores. A la derecha, el</text>
+<text x="56" y="226.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">tipo de CPD, el buscador y la lista de</text>
+<text x="56" y="246.015" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">provincias.</text>
+<text x="56" y="267.335" font-size="12.5" font-weight="400" fill="#17181A" text-anchor="start" class="m">#/</text>
+<rect x="420" y="150" width="290" height="132" rx="8" fill="#EEF3FE" stroke="#B9CCF6" stroke-width="1.2"/>
+<circle cx="446" cy="175" r="13" fill="#1F5FE0"/>
+<text x="446" y="180" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="468" y="179" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Ficha de una provincia</text>
+<text x="436" y="207.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Su clase, el dinero, por qué sale así y qué</text>
+<text x="436" y="226.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">falta por comprobar.</text>
+<text x="436" y="248.015" font-size="12.5" font-weight="400" fill="#17181A" text-anchor="start" class="m">#/provincia/28</text>
+<rect x="800" y="100" width="260" height="112" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="826" cy="125" r="13" fill="#1F5FE0"/>
+<text x="826" y="130" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="848" y="129" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Modelos</text>
+<text x="816" y="157.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Qué decide el color y cuánto se</text>
+<text x="816" y="176.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">puede fiar uno de cada modelo.</text>
+<text x="816" y="198.015" font-size="12.5" font-weight="400" fill="#17181A" text-anchor="start" class="m">#/modelos</text>
+<rect x="800" y="232" width="260" height="112" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="826" cy="257" r="13" fill="#1F5FE0"/>
+<text x="826" y="262" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="848" y="261" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Datos</text>
+<text x="816" y="289.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">De dónde sale cada dato, cuánto</text>
+<text x="816" y="308.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">pesa y de cuándo es.</text>
+<text x="816" y="330.015" font-size="12.5" font-weight="400" fill="#17181A" text-anchor="start" class="m">#/datos</text>
+<path d="M332 196 L414 196" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M416.0 196.0 L405.0 190.5 L405.0 201.5 Z" fill="#1F5FE0"/>
+<text x="373" y="186" font-size="13" font-weight="600" fill="#1F5FE0" text-anchor="middle">clic</text>
+<path d="M416 246 L336 246" fill="none" stroke="#565B63" stroke-width="2" stroke-linejoin="round"/>
+<path d="M334.0 246.0 L345.0 251.5 L345.0 240.5 Z" fill="#565B63"/>
+<text x="376" y="236" font-size="13" font-weight="600" fill="#565B63" text-anchor="middle">Esc</text>
+<path d="M712 190 L752 190 L752 156 L794 156" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M796.0 156.0 L785.0 150.5 L785.0 161.5 Z" fill="#1F5FE0"/>
+<path d="M712 246 L752 246 L752 288 L794 288" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M796.0 288.0 L785.0 282.5 L785.0 293.5 Z" fill="#1F5FE0"/>
+<text x="40" y="330" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">Desde la ficha, «Todas las evaluaciones» también abre Modelos.</text>
+<text x="40" y="352" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">En Modelos y en Datos, Esc vuelve a la ficha de la provincia.</text>
+<text x="40" y="374" font-size="13.5" font-weight="400" fill="#565B63" text-anchor="start">La dirección del navegador guarda dónde estás: puedes copiarla y enviarla.</text>
+</svg>

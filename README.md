@@ -13,11 +13,14 @@ municipio, el sistema:
 
 Proyecto del máster *FP IA y Big Data* (Stucom). Entrega: 15/12/2026.
 
-> **AVISO – datos de demostración sintéticos.** La aplicación todavía usa `data/demo/municipios_demo.csv`, cuyos
-> indicadores son **inventados aunque plausibles** (los nombres de municipio, códigos INE y coordenadas sí son
-> reales). Cada fila lleva `origen_datos = "DEMO sintético"`. Los **datos reales** ya están descargados
-> (fase de ingesta, ver [Datos reales](#datos-reales-fase-de-ingesta)); falta transformarlos y unirlos en la
-> tabla maestra que sustituirá al CSV de demostración.
+**Web:** <https://marcmunta.github.io/Proyecto-3/> · **Manuales:** [`Manual/`](Manual/README.md)
+([instalación y despliegue](Manual/1_Manual_de_instalacion_y_despliegue.md), [uso](Manual/2_Manual_de_uso.md) y
+[guía rápida](Manual/3_Guia_rapida.md)).
+
+> **AVISO – hay dos aplicaciones y solo una usa datos reales.** El **mapa web** (`frontend/`) usa datos reales de 22
+> fuentes. El **simulador de Streamlit** (`app/`) usa `data/demo/municipios_demo.csv`, cuyos indicadores son
+> **inventados aunque plausibles** (los nombres de municipio, códigos INE y coordenadas sí son reales). Cada fila lleva
+> `origen_datos = "DEMO sintético"`.
 
 ## Metodología del equipo
 
@@ -31,17 +34,18 @@ directamente en GitHub. Empieza por [`00_Indice.md`](docs/metodologia/00_Indice.
 ```
 p3-cpd/
   README.md
+  Manual/                   # manual de instalación y despliegue, manual de uso, guía rápida, diagramas y capturas
   requirements.txt          # versiones fijadas (pip freeze del entorno)
   pyproject.toml            # instalación editable del paquete src/cpd
   .env.example              # AEMET_API_KEY, ESIOS_TOKEN (no usados aún)
   config/settings.yaml      # pesos, umbrales, precios y parámetros por defecto
   data/
-    demo/municipios_demo.csv  # 28 municipios, datos SINTÉTICOS (usados por la app)
+    demo/municipios_demo.csv  # 28 municipios, datos SINTÉTICOS (usados por el simulador)
     raw/                      # capa raw del Data Lake (ignorada por git, salvo el registro)
       _registro_descargas.csv #   fuente, URL, fecha y tamaño de cada descarga (sí está en git)
       municipios/ demografia/ energia/ agua/   # datos oficiales reales (ver docs/datos)
     clean/                    # CSV limpios (ignorado por git)
-    curated/                  # tabla maestra (pendiente)
+    curated/                  # tablas limpias y unidas, y salidas de los modelos (ignorado por git)
   docs/datos/
     README.md                 # informe de origen de datos (borrador)
     manifiesto_raw_2026-11-09.csv  # SHA-256 de cada fichero raw
@@ -56,27 +60,25 @@ p3-cpd/
   tests/                    # pytest: simulador, scoring, previsión, ingesta
   scripts/run_app.ps1       # activa el venv y lanza Streamlit
   scripts/descargar_datos_raw.ps1  # baja los datos raw de la Release de GitHub
+  scripts/abrir_datos.ps1   # abre la base DuckDB en el navegador
+  scripts/publicar_web.ps1  # prepara, sube y comprueba la web pública (rama gh-pages)
 ```
 
 ## Instalación (Windows, PowerShell)
 
-Requisitos: Python 3.13 y Git.
+El [manual de instalación](Manual/1_Manual_de_instalacion_y_despliegue.md) lo explica paso a paso, con lo que se tiene
+que ver en cada uno y los errores frecuentes. En resumen, con Git, Node 24 y Python 3.13:
 
 ```powershell
-git clone https://github.com/MarcMunta/Proyecto-3.git
-cd Proyecto-3
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install -e .
+git clone https://github.com/MarcMunta/Proyecto-3.git C:\p3-cpd
+cd C:\p3-cpd
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt -e .
 ```
-
-Si PowerShell bloquea la activación del venv, ejecuta una vez
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, o usa siempre `.\.venv\Scripts\python.exe`.
 
 Copia `.env.example` a `.env` solo si vas a usar las APIs de AEMET o ESIOS (todavía no integradas).
 
-## Cómo ejecutar la aplicación
+## Simulador (Streamlit, datos de demostración)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
@@ -84,7 +86,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run_app.ps1
 
 o directamente: `.\.venv\Scripts\streamlit.exe run app\streamlit_app.py`. Se abre en http://localhost:8501.
 
-Pestañas: **Ranking**, **Mapa**, **Ficha municipio**, **Económico**, **Previsión demanda** y **Escenarios**.
+Pestañas: **Ranking**, **Mapa**, **Ficha municipio**, **Económico**, **Demanda eléctrica** y **Escenarios**.
 La barra lateral permite cambiar los parámetros del CPD y los pesos del score global.
 
 ## Mapa interactivo (frontend)
@@ -94,12 +96,13 @@ demanda y tiempo en directo. Está en [`frontend/`](frontend/README.md) (Vite + 
 
 ```powershell
 cd frontend
-npm install
-npm run dev
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Los datos del modelo se regeneran con `npm run data` (llama a `cpd.scoring.evaluar()`); ver
-[frontend/README.md](frontend/README.md) para fuentes y qué datos son sintéticos.
+Para verlo con los datos publicados hace falta un paso más, el 2 de la
+[parte 3 del manual](Manual/1_Manual_de_instalacion_y_despliegue.md#3-la-web-en-tu-equipo); sin él se abre con una copia
+de respaldo y lo avisa. Las fuentes están en [frontend/README.md](frontend/README.md).
 
 ## Análisis exploratorio y modelos de predicción
 
@@ -171,7 +174,8 @@ y entrenar sobre ella. `cpd.fuentes.actualizar --salida <ruta-nueva>` prepara so
 Los fallos conservan la publicación anterior. El modo `--permitir-demanda-incompleta` conserva un aviso
 visible y debe elegirse explícitamente.
 
-- [Manual de instalación y uso](docs/entrega/manual.md)
+- [Publicar datos y volver atrás](Manual/1_Manual_de_instalacion_y_despliegue.md#6-publicar-datos-y-volver-atrás) y
+  [desplegar la web pública](Manual/1_Manual_de_instalacion_y_despliegue.md#7-desplegar-la-web-pública)
 - [Almacenamiento, calidad y trazabilidad](docs/datos/almacenamiento.md)
 - [Cuadro de mandos y casos de prueba](docs/entrega/cuadro-de-mandos.md)
 
@@ -201,5 +205,4 @@ visible y debe elegirse explícitamente.
 - El PUE estimado y la latencia son aproximaciones; la latencia usa la distancia en línea recta al IXP más
   próximo por la fórmula de `simulator.latencia_rtt_ms`.
 - La previsión no modela ciclos económicos, regulación ni el efecto de un nuevo CPD sobre la demanda.
-- La aplicación sigue usando los municipios sintéticos: los datos reales ya están en `data/raw/`, pero falta la
-  fase de transformación (limpieza, unión por código INE y tabla maestra en `data/curated/`).
+- El simulador de Streamlit usa municipios de demostración; para comparar sitios reales está el mapa web.
