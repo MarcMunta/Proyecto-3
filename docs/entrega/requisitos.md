@@ -97,8 +97,8 @@ Para cada requisito se indica cómo se ha medido o comprobado. Las mediciones so
 
 | ID | Requisito | Evidencia | Estado |
 |---|---|---|---|
-| RNF-U1 | El usuario entiende qué mide cada indicador y a qué escala. | `docs/entrega/cuadro-de-mandos.md` (sección «Lectura del mapa»): cada indicador declara su escala (nacional, CCAA, ámbito o provincia). Ficha con las unidades y el periodo de cada serie (`docs/entrega/manual.md`). | Cumplido |
-| RNF-U2 | Flujo de uso documentado paso a paso. | `docs/entrega/manual.md`, sección «Interpretar el resultado» (7 pasos). | Cumplido |
+| RNF-U1 | El usuario entiende qué mide cada indicador y a qué escala. | `docs/entrega/cuadro-de-mandos.md` (sección «Lectura del mapa»): cada indicador declara su escala (nacional, CCAA, ámbito o provincia). Ficha con las unidades y el periodo de cada serie. Glosario en `Manual/2_Manual_de_uso.md`. | Cumplido |
+| RNF-U2 | Flujo de uso documentado paso a paso. | `Manual/2_Manual_de_uso.md`: recorrido en seis pasos, pantallas numeradas y un ejemplo completo; `Manual/3_Guia_rapida.md` (una página). | Cumplido |
 | RNF-U3 | Validación con un usuario real. | Checklist B9 y F9: «queda validar con un usuario» / «queda revisar con un usuario». | Pendiente |
 | RNF-U4 | Mapa legible en móvil. | `frontend/DESIGN.md`, `frontend/PRODUCT.md`, capturas en `frontend/.impeccable/review/` (`mobile.png`, `mobile-ficha.png`, `mobile-provincia.png`). Checklist F4: «revisar en móvil y adjuntar capturas». | Parcial |
 
@@ -127,14 +127,14 @@ Para cada requisito se indica cómo se ha medido o comprobado. Las mediciones so
 | ID | Requisito | Evidencia | Estado |
 |---|---|---|---|
 | RNF-PO1 | Se ejecuta en Windows y en Linux. | CI en `.github/workflows/validacion.yml`: Python 3.13 en `windows-latest` (pytest) y Node 24 en `ubuntu-latest` (npm test y build). El resultado de la CI no se ha comprobado en esta revisión. | Parcial |
-| RNF-PO2 | Versiones de entorno declaradas. | `pyproject.toml` exige Python `>=3.12`. `docs/entrega/manual.md` dice «verificada con Python 3.13 y Node 24». `requirements.txt` fija versiones. | Parcial (las dos versiones de Python no coinciden) |
-| RNF-PO3 | Instalación en un equipo limpio. | `docs/entrega/manual.md` describe los comandos de instalación. Checklist F8: «falta restaurar en un equipo limpio». | Pendiente |
+| RNF-PO2 | Versiones de entorno declaradas. | `pyproject.toml` exige Python `>=3.12`. `Manual/1_Manual_de_instalacion_y_despliegue.md` declara Python 3.13, Node 24 y Git 2.55 como versiones probadas. `requirements.txt` fija versiones. | Parcial (las dos versiones de Python no coinciden) |
+| RNF-PO3 | Instalación en un equipo limpio. | `Manual/1_Manual_de_instalacion_y_despliegue.md`. Probado el 14/12/2026 en un clon nuevo, y en cada cambio en equipos limpios de GitHub (Windows con Python 3.13 y Ubuntu con Node 24). Falta probar el camino completo desde la copia de datos. | Parcial |
 
 ### 2.7 Reproducibilidad
 
 | ID | Requisito | Evidencia | Estado |
 |---|---|---|---|
-| RNF-R1 | Los modelos se regeneran con un solo comando. | `python -m cpd.modelos` (`src/cpd/modelos/__main__.py`). `docs/entrega/manual.md` indica `--reentrenar` para recalcular previsiones e informes. | Cumplido (no se ha ejecutado en esta revisión, porque escribe en `data/`) |
+| RNF-R1 | Los modelos se regeneran con un solo comando. | `python -m cpd.modelos` (`src/cpd/modelos/__main__.py`). `Manual/1_Manual_de_instalacion_y_despliegue.md` (parte 6) indica `--reentrenar` para recalcular previsiones e informes. | Cumplido (no se ha ejecutado en esta revisión, porque escribe en `data/`) |
 | RNF-R2 | Publicación versionada, con rechazo si faltan datos. | `src/cpd/publicar.py`, `tests/test_publicar.py`. Versiones en `frontend/public/data/versiones/` (9 carpetas con marca de tiempo). `frontend/public/data/publicacion.json` registra `schema_version`, la versión activa, `origen_modelos`, `fecha_panel` y los avisos. | Cumplido |
 | RNF-R3 | Datos de origen con manifiesto y hash. | `docs/datos/manifiesto_raw_2026-11-09.csv`, `docs/datos/README.md`. El manual pide comprobar los hashes. | Parcial (la release de datos no está en el repositorio) |
 | RNF-R4 | Publicación sin avisos de calidad. | La versión activa (`20261130T173050Z-84e03f9fb23f`) tiene dos avisos en `publicacion.json`: cobertura de `demanda_ccaa_mwh` de 73,7 % en 12 meses y 21,1 % en el último mes (mínimo 75 %), y previsiones importadas de una instantánea. | Parcial (aviso visible en la publicación y en el manual) |

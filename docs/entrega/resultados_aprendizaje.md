@@ -19,10 +19,10 @@ Documento de apoyo para la evaluación. Ver [[06_Checklist_entrega]] (sección H
 
 | RA | Qué dice el enunciado | Evidencia en el proyecto | Qué falta | Estado según checklist |
 |---|---|---|---|---|
-| M4RA1 | Solo el código. Asociado a: informe de origen de datos (p. 9), código (p. 9 y p. 11), vídeo (p. 9), manual de instalación (p. 9) | Ingesta y fuentes (`src/ingesta/`, `src/cpd/fuentes/`), documentación de datos (`docs/datos/`), manifiesto (`docs/datos/manifiesto_raw_2026-11-09.csv`) | Informe de origen de datos completo (F1), restaurar el manual en un equipo limpio (F8) | Parcial (H1) |
-| M4RA2 | Solo el código. Asociado a: informe de cuadro de mandos, informe de análisis (p. 9), manual de usuario (p. 9), documentación y código | `docs/entrega/cuadro-de-mandos.md`, `docs/analisis/eda_panel.md`, `docs/analisis/metricas.md`, `docs/entrega/manual.md` | Informe de cuadro de mandos (F2) e informe de análisis integrado (F3) en su forma final; revisión del manual con un usuario (F9) | Pendiente (H2) |
-| M4RA3 | Solo el código. Asociado a: documentación del sistema de gestión y almacenamiento (p. 9), manual de instalación (p. 9), documentación (p. 11) | `src/cpd/almacen.py`, `docs/datos/almacenamiento.md`, `data/almacen/p3_cpd.duckdb`, diccionarios en `data/curated/` | Completar el esquema en estrella y su documentación (B4, D5 de la checklist) | Parcial (H3). La checklist marca F5 como ✅ y H3 como 🟡: incoherente. |
-| M4RA4 | Solo el código. Asociado a: informe de visualización (p. 9), manual de usuario (p. 9), código y documentación (p. 11) | `frontend/` (mapa, `Ranking.tsx`, `Ficha.tsx`, `FichasModelos.tsx`), `docs/entrega/cuadro-de-mandos.md`, `docs/entrega/manual.md` | Informe de visualización de datos (F4) como documento aparte, y capturas | Pendiente (H4) |
+| M4RA1 | Solo el código. Asociado a: informe de origen de datos (p. 9), código (p. 9 y p. 11), vídeo (p. 9), manual de instalación (p. 9) | Ingesta y fuentes (`src/ingesta/`, `src/cpd/fuentes/`), documentación de datos (`docs/datos/`), manifiesto (`docs/datos/manifiesto_raw_2026-11-09.csv`), `Manual/1_Manual_de_instalacion_y_despliegue.md` | Informe de origen de datos completo (F1) | Parcial (H1) |
+| M4RA2 | Solo el código. Asociado a: informe de cuadro de mandos, informe de análisis (p. 9), manual de usuario (p. 9), documentación y código | `docs/entrega/cuadro-de-mandos.md`, `docs/analisis/eda_panel.md`, `docs/analisis/metricas.md`, `Manual/2_Manual_de_uso.md` | Informe de cuadro de mandos (F2) e informe de análisis integrado (F3) en su forma final; revisión del manual con un usuario (F9) | Pendiente (H2) |
+| M4RA3 | Solo el código. Asociado a: documentación del sistema de gestión y almacenamiento (p. 9), manual de instalación (p. 9), documentación (p. 11) | `src/cpd/almacen.py`, `docs/datos/almacenamiento.md`, `data/almacen/p3_cpd.duckdb`, diccionarios en `data/curated/`, `Manual/1_Manual_de_instalacion_y_despliegue.md` | Completar el esquema en estrella y su documentación (B4, D5 de la checklist) | Parcial (H3). La checklist marca F5 como ✅ y H3 como 🟡: incoherente. |
+| M4RA4 | Solo el código. Asociado a: informe de visualización (p. 9), manual de usuario (p. 9), código y documentación (p. 11) | `frontend/` (mapa, `Ranking.tsx`, `Ficha.tsx`, `FichasModelos.tsx`), `docs/entrega/cuadro-de-mandos.md`, `Manual/2_Manual_de_uso.md` | Informe de visualización de datos (F4) como documento aparte, y capturas | Pendiente (H4) |
 | M1RA5 | Solo el código. Asociado únicamente al vídeo (rúbrica p. 11) | Sin evidencia específica identificada | Confirmar el texto del RA. Preparar casos del vídeo que lo muestren (ver F7 y G3) | Pendiente (H5) |
 | M1RA6 | Solo el código. Asociado únicamente al vídeo (rúbrica p. 11) | Sin evidencia específica identificada | Igual que M1RA5 | Pendiente (H6) |
 | M2RA3 | Solo el código. Asociado únicamente al vídeo (rúbrica p. 11) | Sin evidencia específica identificada | Igual que M1RA5 | Pendiente (H7) |
@@ -41,14 +41,14 @@ Documento de apoyo para la evaluación. Ver [[06_Checklist_entrega]] (sección H
   - `src/ingesta/` (scripts 01 a 04), `src/cpd/fuentes/actualizar.py`, `src/cpd/etl/ree.py`, `src/cpd/fuentes/curado.py`, `src/cpd/fuentes/calidad.py`, `src/cpd/fuentes/validacion.py`.
   - `docs/datos/README.md` (informe de origen, borrador), `docs/datos/tablas_api.md`, `docs/datos/fuentes_tiempo_real.md`, `docs/datos/manifiesto_raw_2026-11-09.csv`.
   - `tests/test_datos_nuevos.py`, `tests/test_fuentes.py`, `tests/test_publicar.py`.
-- **Qué falta:** informe de origen de datos completo, con todas las fuentes y licencias (F1). Manual de instalación probado en un equipo limpio (F8). Confirmar el texto oficial del RA.
+- **Qué falta:** informe de origen de datos completo, con todas las fuentes y licencias (F1). Confirmar el texto oficial del RA.
 
 ### M4RA2
 
 - **Texto del RA:** no aparece en el enunciado.
 - **Qué exige según el enunciado:** informe de cuadro de mandos, informe de análisis de los datos (p. 9) y manual de usuario final (p. 9). La rúbrica lo evalúa en documentación, código y vídeo (p. 11).
 - **Evidencia en el proyecto:**
-  - `docs/entrega/cuadro-de-mandos.md`, `docs/entrega/manual.md`.
+  - `docs/entrega/cuadro-de-mandos.md`, `Manual/2_Manual_de_uso.md`.
   - `docs/analisis/eda_panel.md`, `docs/analisis/metricas.md`, `docs/analisis/previsiones_1_anio.md`, `src/cpd/modelos/eda.py`.
   - Dashboards: `app/streamlit_app.py` (6 pestañas) y `frontend/` (mapa web).
 - **Qué falta:** el informe de cuadro de mandos y el informe de análisis integrado en su forma final (F2, F3). Revisión del manual con un usuario (F9). La checklist marca H2 como pendiente porque los informes no están entregados.
@@ -68,9 +68,9 @@ Documento de apoyo para la evaluación. Ver [[06_Checklist_entrega]] (sección H
 - **Qué exige según el enunciado:** informe de visualización de datos y manual de usuario final (p. 9). La rúbrica lo evalúa en documentación, código y vídeo (p. 11).
 - **Evidencia en el proyecto:**
   - Mapa web: `frontend/src/components/Ranking.tsx`, `Ficha.tsx`, `TipoCpd.tsx`, `FichasModelos.tsx`, `CatalogoModelos.tsx`.
-  - `docs/entrega/cuadro-de-mandos.md` (lectura del mapa y guion del vídeo), `docs/entrega/manual.md`.
+  - `docs/entrega/cuadro-de-mandos.md` (lectura del mapa y guion del vídeo), `Manual/2_Manual_de_uso.md`.
   - Figuras de los informes en `docs/figuras/`.
-- **Qué falta:** el informe de visualización de datos como documento propio (F4), las capturas del manual y la revisión en móvil (F4, F9). La checklist marca H4 como pendiente.
+- **Qué falta:** el informe de visualización de datos como documento propio (F4) y la revisión del manual con un usuario (F9). La checklist marca H4 como pendiente.
 
 ### M1RA5, M1RA6, M2RA3, M2RA4 y M2RA5
 

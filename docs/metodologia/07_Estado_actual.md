@@ -1,12 +1,22 @@
 ---
 tags: [metodologia, estado, auditoria, plan, p3]
 estado: borrador
-actualizado: 2026-12-13
+actualizado: 2026-12-14
 ---
 
 # 07 · Estado actual (auditoría y plan)
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
+
+## Manuales de instalación, despliegue y uso (14/12/2026, rama `docs/manual-instalacion-uso`)
+
+- **Motivo (F8, F9):** el equipo pide un manual de instalación y despliegue y un manual de uso, con plan y diagramas, en una carpeta `Manual/`.
+- **Qué hay:** plan, manual de instalación y despliegue (11 páginas), manual de uso (20 páginas), guía rápida, 9 diagramas y 19 capturas. Los dos manuales también en PDF, con `Manual/generar_pdf.py`. Sustituyen a `docs/entrega/manual.md`, que ahora solo enlaza.
+- **Script nuevo:** `scripts/publicar_web.ps1` prepara la web, la sube a `gh-pages` (`-Subir`) y comprueba que llega entera (`-Comprobar`).
+- **Probado:** instalación en un clon nuevo, publicación rechazada y aceptada, vuelta atrás de los datos y de la web (contra un repositorio de prueba) y enlaces del manual (`tests/test_manual.py`).
+- **Fallo encontrado en la web pública:** el despliegue del 13/12 quedó incompleto en una de las copias de GitHub: 34 de 79 ficheros llegan vacíos y la página sale a veces en blanco o con «Datos de respaldo». La rama `gh-pages` está completa; falta que GitHub la reconstruya.
+- **Hallazgo para el vídeo:** en Zaragoza, los 89 MW libres son de todo Aragón; su nudo más libre tiene 0 MW, igual que Madrid.
+- **Pendiente:** probar la instalación completa desde la copia de datos (es del 20/11 y no incluye los modelos de diciembre) y que alguien de fuera siga la guía rápida.
 
 ## Un modelo que acierta y otro que no: luz y terremotos (13/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 fusionada en `main` el 13/12)
 
