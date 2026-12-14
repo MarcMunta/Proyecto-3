@@ -247,7 +247,7 @@ Si los datos están incompletos, la orden los rechaza. Puedes aceptarlos a conci
    .\.venv\Scripts\python.exe -m cpd.publicar --permitir-demanda-incompleta
    ```
 
-3. **Recarga la web** y mira «Panel» en la cabecera. Al pulsarlo aparecen la versión y los avisos.
+3. **Recarga la web.** «Panel» dice el mes de los datos y sus avisos. La fecha y la hora de lo que acabas de publicar están en la pantalla «Datos», en «Almacén construido el…».
 
 ### Vuelve a la versión anterior
 
