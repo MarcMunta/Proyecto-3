@@ -8,7 +8,7 @@ actualizado: 2026-12-13
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
 
-## Un modelo que acierta y otro que no: luz y terremotos (13/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
+## Un modelo que acierta y otro que no: luz y terremotos (13/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 fusionada en `main` el 13/12)
 
 - **Motivo (I100):** el equipo pregunta si los terremotos, la luz, el gas y el tiempo se pueden usar con machine learning, y pide enseñar un modelo muy bueno al lado de uno que no funcione tan bien.
 - **Precio de la luz de mañana:** 86,6 % de acierto en validación y 88,4 % en la prueba; repetir el precio de hoy, 82,2 y 81,1 % (p < 0,001). Usa el precio, el gas, el viento, el sol y la temperatura de cada día. Gana hasta 7 días vista, justo hasta donde llega la previsión del tiempo.
@@ -17,9 +17,10 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 - **Zonas con terremotos:** 967 zonas de 25 km en vez de 52 provincias. Un 8,0 % menos de error que la mejor regla (p = 0,001) y un 11,4 % en la prueba. En señalar las 100 primeras zonas empata con la regla «igual que el último año» (19 de 38).
 - **Efecto en el mapa:** ninguno. No cambia la clase, la idoneidad ni el VAN de ninguna provincia; la norma NCSE-02 y el precio real de 12 meses siguen mandando.
 - **Límites que se publican:** el precio se examina con el tiempo que hizo de verdad (con el tiempo mal previsto a propósito, 85,5 y 86,5 %); el 10 % de carga movible es un supuesto; el modelo sísmico exagera un poco la probabilidad y no predice terremotos grandes.
+- **Web pública:** https://marcmunta.github.io/Proyecto-3/ actualizada el 13/12 con `main` (`71b65a2`) y esta publicación (rama `gh-pages`, `8b91791`).
 - **Publicación local:** `20261213T173224Z-4dac7bd76ec5`, con todos los modelos reentrenados. Tests: 278 de Python y 86 del frontend, build correcto.
 
-## Solo los modelos que sirven (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
+## Solo los modelos que sirven (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 fusionada en `main` el 13/12)
 
 - **Motivo (I99):** el equipo pide quitar los modelos a 10 años y los que no son útiles ni significativos, y explicar por qué sirven los demás. Análisis completo en `docs/analisis/seleccion_modelos.md`.
 - **Criterio:** un modelo se queda si acierta más que su referencia y, además, cambia la clase de alguna provincia o responde a una pregunta que nadie más responde.
@@ -31,7 +32,7 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 - **Límites que se publican:** con la cobertura renovable real en vez de la prevista solo cambian de clase 3 casos (2 en hiperescala y 1 en IA); la demanda y la temperatura ganan a su referencia en los 48 orígenes de validación, pero no en el único año de prueba.
 - **Publicación local:** `20261212T214019Z-3d99d4368fd1`, con los modelos reentrenados. Tests: 274 de Python y 80 del frontend, build correcto.
 
-## Los modelos frente a los CPD reales (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 abierta)
+## Los modelos frente a los CPD reales (12/12/2026, rama `feature/modelo-municipal-cpd`, PR #20 fusionada en `main` el 13/12)
 
 - **Motivo (I98):** el profesor pide más modelos que aprendan de los datos y compararlos con CPD reales.
 - **Modelo municipal:** aprende con los CPD de PeeringDB en 62.260 municipios de Europa y se examina en España, que no ha visto. De los 33 CPD registrados en 2020-2026, 19 caen en sus 50 primeros municipios (57,6 %), frente al 42,4 % de la población. **Empata con la regla «donde ya hay CPD»** y no sirve para hiperescala, que no está en PeeringDB. No cambia la clase del mapa.
@@ -40,14 +41,14 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 - **Publicación local:** `20261212T191848Z-d78896f3021d` (sin reentrenar el resto). Tests: 306 de Python y 80 del frontend, build correcto.
 - **Pendiente de decidir:** PUE del sector (1,38) en colocation; no cambia ninguna clase y el VAN de Madrid pasaría de 6,1 a 10,3 M€.
 
-## Bronze, Silver y Gold de todos los datos (11/12/2026, rama `feature/gold-demanda-provincia`)
+## Bronze, Silver y Gold de todos los datos (11/12/2026, rama `feature/gold-demanda-provincia`, PR #19 fusionada en `main` el 13/12)
 
 - **I97:** el almacén DuckDB (también el de cada publicación) tiene los esquemas `bronze` (52 objetos de `data/raw`, 7,4 millones de filas crudas en 41 vistas; Excel, ZIP y PDF con sus columnas leídas con Python), `silver` (36 tablas) y `gold` (96 tablas, con las salidas de todos los modelos), y `meta.catalogo`, `meta.columnas` y `meta.linaje` con todas las columnas y lo que usa y produce cada modelo en cada capa.
 - **Catálogo para abrir a mano:** `python -m cpd.catalogo --abrir` escribe `data/almacen/catalogo/` (índice por modelo y por capa, visor de filas de cada tabla y CSV para Excel). Pendiente: Access `.mdb` de embalses y el PDF del BOE no tienen columnas legibles sin otro programa.
 - **Arreglo:** `scripts/abrir_datos.ps1` pasaba `--publicado` a `cpd.almacen`, que no existía; ahora abre la publicación activa sin reconstruirla.
 - **Publicación local:** `20261211T190937Z-2c6ee00a40cf` (sin reentrenar ni descargar). Tests: 284 de Python.
 
-## Demanda eléctrica por provincia en Gold (11/12/2026, rama `feature/gold-demanda-provincia`)
+## Demanda eléctrica por provincia en Gold (11/12/2026, rama `feature/gold-demanda-provincia`, PR #19 fusionada en `main` el 13/12)
 
 - **I96:** nueva tabla `gold.demanda_provincia_mes` en DuckDB. REData solo da la demanda por comunidad: las 9 provincias que son su propia comunidad llevan el dato real y las otras 43 una estimación por cuota de población (marcada en `es_estimacion` y `metodo`). Las provincias suman la demanda de la comunidad. Los modelos no cambian.
 - **Publicación local:** `20261211T183713Z-20dbd2b00860` (sin reentrenar ni descargar). Tests: 276 de Python.
