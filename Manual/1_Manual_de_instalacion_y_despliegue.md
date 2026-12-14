@@ -136,38 +136,27 @@ No hace falta activar el entorno: todas las órdenes del manual llaman a `.\.ven
 
 ### 4.2. Recupera los datos originales
 
-Los datos originales ocupan unos 900 MB y no están en Git. Hay una copia en GitHub, en la versión [`datos-completos-2026-11-20`](https://github.com/MarcMunta/Proyecto-3/releases/tag/datos-completos-2026-11-20) (204 MB comprimidos):
+Los datos originales ocupan unos 925 MB y no están en Git. Hay una copia en GitHub, en la versión [`datos-2026-12-14`](https://github.com/MarcMunta/Proyecto-3/releases/tag/datos-2026-12-14) (235 MB comprimidos). Esta orden la descarga, comprueba que ha llegado entera y la descomprime:
 
 ```powershell
-$ProgressPreference = 'SilentlyContinue'
-$copia = 'https://github.com/MarcMunta/Proyecto-3/releases/download/datos-completos-2026-11-20'
-Invoke-WebRequest -OutFile datos.zip -Uri "$copia/P3_datos_completos_2026-11-20.zip"
+powershell -ExecutionPolicy Bypass -File scripts\descargar_datos_raw.ps1
 ```
 
-Comprueba que ha llegado entera **antes** de descomprimirla:
+*Tienes que ver* `Huella correcta` y, al final, `Listo: datos en C:\p3-cpd\data`. Si dice que la huella no coincide, repite la orden.
 
-```powershell
-(Get-FileHash datos.zip).Hash -eq '529be1a0c5300767db9c05772c9186d53d48d6080e6466ee8b5a70c959e30575'
-```
+Si ya tienes el ZIP, por ejemplo en un USB, añade `-Zip D:\P3_datos_2026-12-14.zip` y no necesitas internet.
 
-*Tienes que ver* `True`. Si sale `False`, borra `datos.zip` y descárgala otra vez. Después:
-
-```powershell
-Expand-Archive -LiteralPath datos.zip -DestinationPath . -Force
-Remove-Item -LiteralPath datos.zip
-```
-
-> **Importante.** Esta copia es del 20/11/2026 y no incluye las fuentes de los tres modelos de diciembre (CPD por municipio, precio de la luz y terremotos). Por eso la primera publicación tiene que descargar lo que falta y volver a entrenar, como se explica a continuación. Este camino completo **no se ha probado en un equipo limpio** (ver la [parte 10](#10-cómo-se-ha-comprobado)).
+> **Qué no lleva la copia.** Los registros de PeeringDB, el catálogo de terremotos de EMSC y las descargas originales de Red Eléctrica: sus condiciones no dejan volver a publicarlos. No hacen falta para ver el mapa, porque sus resultados sí van. Si quieres reentrenar los modelos, tu equipo los baja de su origen ([parte 6](#6-publicar-datos-y-volver-atrás)).
 
 ### 4.3. Genera tu primera publicación
 
-Necesita internet y tarda alrededor de media hora. En nuestro equipo fueron 13 minutos de descargas, 16 de entrenamiento y 1 de publicación.
-
 ```powershell
-.\.venv\Scripts\python.exe -m cpd.publicar --actualizar --permitir-demanda-incompleta
+.\.venv\Scripts\python.exe -m cpd.publicar --permitir-demanda-incompleta
 ```
 
-*Tienes que ver* que termina sin la frase «Publicación rechazada». El permiso hace falta porque la demanda eléctrica por comunidad llega con retraso y los últimos meses están incompletos; el mapa lo avisa en la cabecera.
+*Tienes que ver* `Versión activa …` y dos avisos. Tarda alrededor de un minuto. Si sale «Publicación rechazada», mira la [parte 9](#al-publicar-datos).
+
+El permiso hace falta porque la demanda eléctrica por comunidad llega con retraso y los últimos meses están incompletos; el mapa lo avisa en la cabecera. Desde febrero de 2027, añade también `--permitir-historico`: el último mes de la copia es octubre de 2026 y ya se considera antiguo.
 
 ### 4.4. Abre la base de datos
 
@@ -227,6 +216,13 @@ Todas empiezan por `.\.venv\Scripts\python.exe -m cpd.publicar` y se ejecutan de
 | Publicar los datos que ya tienes | nada | ≈ 1 min |
 | Volver a entrenar los modelos con los datos que ya tienes | `--reentrenar` | ≈ 17 min |
 | Descargar datos nuevos, entrenar y publicar | `--actualizar` | ≈ 30 min |
+
+Dos cosas que conviene saber si instalaste los datos con la copia de GitHub ([parte 4.2](#42-recupera-los-datos-originales)):
+
+- Para volver a entrenar, usa `--actualizar`. `--reentrenar` a secas no tiene los datos de PeeringDB y EMSC, que la copia no lleva.
+- `--actualizar` publica los datos nuevos, pero no cambia los de `data\curated`. Si después publicas sin añadir nada, la web vuelve al mes de la copia.
+
+Si una fuente no responde, `--actualizar` usa lo último que tienes guardado y lo dice al final.
 
 Si los datos están incompletos, la orden los rechaza. Puedes aceptarlos a conciencia, y la web lo avisará:
 
@@ -366,6 +362,7 @@ El plazo de un mes es una recomendación (no viene de clase). La web avisa si la
 | Mensaje | Causa | Solución |
 |---|---|---|
 | `Publicación rechazada: … panel_provincia_mes.parquet` | Faltan los datos | [Parte 4.2](#42-recupera-los-datos-originales) |
+| `Publicación rechazada` con la copia de datos, desde febrero de 2027 | El último mes de la copia es octubre de 2026 | Añade `--permitir-historico`, o `--actualizar` para bajar datos nuevos |
 | `Cobertura insuficiente en demanda_ccaa_mwh` | Faltan meses de demanda | Añade `--permitir-demanda-incompleta` si aceptas ese límite |
 | `FileNotFoundError … publicacion.json` en `cpd.almacen --publicado` | Aún no has publicado nada | [Parte 4.3](#43-genera-tu-primera-publicación) |
 
@@ -404,16 +401,20 @@ Pruebas del 14/12/2026 en Windows 11 Pro, con un clon nuevo en una carpeta vací
 | `npm.cmd run build` | Correcto, 5 s; la web compilada ocupa 10,6 MB |
 | Datos publicados desde `gh-pages` | La web muestra «Panel 2026-10 · 2 avisos», sin errores en la consola |
 | `pip install` y `pytest` | En la integración continua, con Windows limpio y Python 3.13: instalación en 72 s, 278 tests correctos y 16 omitidos por falta de datos (incluye los del script del mapa). En nuestro equipo, con datos: los 294 correctos |
+| Descargar la copia de datos (parte 4.2) | Correcto: 15 s con una conexión rápida, y los 662 ficheros coinciden con su huella. Un ZIP dañado se rechaza |
+| Instalar y publicar desde la copia (partes 4.1 y 4.3) | Correcto, en un clon nuevo: instalación en 2 min y publicación en 41 s. Las 52 provincias tienen la misma clase y el mismo VAN que en la web pública |
+| `pytest` con la copia de datos | 287 tests correctos, ninguno omitido |
+| `--actualizar` desde la copia | Correcto, 34 min: baja PeeringDB y EMSC, entrena y publica el panel de noviembre de 2026. Cuatro tablas de Red Eléctrica, su capacidad de acceso y el precio del suelo usaron lo guardado, porque sus webs no respondían o habían cambiado |
 | Publicar sin datos, sin permiso y con permiso | Rechaza, rechaza y publica (57 s), como describe la parte 6 |
 | Volver a la versión anterior de los datos | Correcto |
 | `publicar_web.ps1` | Preparar y `-Subir`, correctos contra un repositorio de prueba. `-Comprobar`, contra la web pública |
 | Volver a la web pública anterior | Correcto contra un repositorio de prueba |
+| Volver a construir la web pública (parte 9) | Arregla las copias vacías: de 47 a 79 ficheros correctos de 79 |
 
 **Lo que no se ha probado:**
 
 - Un equipo sin Git, Node ni Python: los instaladores de `winget` se han localizado, pero no ejecutado.
-- El camino completo desde la copia de datos del 20/11/2026 (partes 4.2 y 4.3). Los tiempos son los de nuestro equipo, que ya tenía los datos.
-- Que reconstruir la web (parte 9) arregle las copias vacías: es la solución prevista, no una comprobada.
+- La instalación en otro ordenador. El clon nuevo está en nuestro equipo, con Git, Node y Python ya instalados.
 - macOS y Linux. La web se compila y pasa los tests en Ubuntu, pero las órdenes del manual son para PowerShell.
 
 La prueba anterior, del 30/11/2026, está en la [versión antigua de este manual](https://github.com/MarcMunta/Proyecto-3/blob/6cc9b8c/docs/entrega/manual.md).

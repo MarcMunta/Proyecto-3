@@ -422,19 +422,34 @@ def texto_prevision(elegido: str | None, contraste: dict[str, Any] | None) -> st
     return "Previsión = la del modelo elegido con la validación"
 
 
+def _periodos_guardados(carpeta: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    """Periodos que se midieron al entrenar, por modelo y variable (de `fichas_modelos.json`). Vacío si no está."""
+    ruta = carpeta / SALIDA.name
+    if not ruta.exists():
+        return {}
+    return {(ficha["id"], d["variable"]): {k: d[k] for k in ("observaciones", "series", "desde", "hasta") if k in d}
+            for ficha in json.loads(ruta.read_text(encoding="utf-8"))["fichas"] for d in ficha["datos"]}
+
+
 def construir(curado: Path = CURADO) -> dict[str, Any]:
-    """Fichas de todos los modelos del catálogo, con los periodos y los candidatos medidos sobre los datos."""
+    """Fichas de todos los modelos del catálogo, con los periodos y los candidatos medidos sobre los datos.
+
+    Si falta una tabla (la copia pública de los datos no lleva las de PeeringDB y EMSC), se usa el periodo que se midió
+    al entrenar.
+    """
     from cpd.modelos import significancia
 
     carpeta = curado / "modelos"
     contrastes = significancia.leer(carpeta)  # significancia frente a la referencia ingenua (cpd.modelos.significancia)
     cache: dict[str, pd.DataFrame | None] = {}
+    guardados = _periodos_guardados(carpeta)
     fichas = []
     for entrada in CATALOGO:
         ficha = {k: v for k, v in entrada.items() if k not in ("grupos", "datos")}
         ficha["uso_etiqueta"] = USOS[entrada["uso"]]
         ficha["datos"] = [
-            {k: d.get(k) for k in ("fuente", "variable", "unidad")} | periodo(d, curado, cache) for d in entrada["datos"]
+            {k: d.get(k) for k in ("fuente", "variable", "unidad")}
+            | (periodo(d, curado, cache) or guardados.get((entrada["id"], d["variable"]), {})) for d in entrada["datos"]
         ]
         ficha["grupos"] = []
         for etiqueta, clave_metricas, clave_elegido in entrada["grupos"]:

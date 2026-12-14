@@ -421,7 +421,7 @@ Volver a [[00 Índice]]. Registro en orden de lo que se ha hecho, por qué y qu�
 ### 83. Todo subido a GitHub (20/11/2026)
 - Revisión: código y APIs (`src/cpd/fuentes/`, 25 módulos) ya estaban subidos. Las 7 ramas locales estaban sincronizadas con GitHub. No hay secretos: no existe `.env` y AEMET/ESIOS no se usan.
 - Las PRs #1 a #6 estaban encadenadas y se han fusionado en `main` con merge commit. `main` ya tiene los 93 commits que le faltaban.
-- Los datos no van en git (están en `.gitignore`; un CSV del censo pesa 266 MB, por encima del límite de 100 MB). Se han subido a la Release [datos-completos-2026-11-20](https://github.com/MarcMunta/Proyecto-3/releases/tag/datos-completos-2026-11-20):
+- Los datos no van en git (están en `.gitignore`; un CSV del censo pesa 266 MB, por encima del límite de 100 MB). Se han subido a la Release [datos-completos-2026-11-20](https://github.com/MarcMunta/Proyecto-3/releases/tag/datos-completos-2026-11-20) (retirada el 14/12/2026 porque llevaba registros de PeeringDB; la sustituye `datos-2026-12-14`):
   - contenido: `data/raw` (incluida la caché de todas las APIs), `data/clean`, `data/curated`, la DuckDB `p3_cpd.duckdb` y `models/`;
   - tamaño: 1767 ficheros, 915 MB sin comprimir y 204 MB en el zip;
   - verificación: SHA-256 del zip `529be1a0…0575` y manifiesto con el SHA-256 de cada fichero.

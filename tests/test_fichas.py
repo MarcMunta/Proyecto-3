@@ -31,6 +31,21 @@ def test_periodo_anual_y_tabla_que_falta(tmp_path):
     assert fichas.periodo({"tabla": "no_existe", "columna": "x", "fecha": None, "serie": None}, tmp_path) == {}
 
 
+def test_sin_la_tabla_se_usa_el_periodo_medido_al_entrenar(tmp_path):
+    """La copia pública de los datos no lleva `terremotos`: su ficha conserva el periodo con el que se entrenó."""
+    def datos_sismico():
+        return next(f for f in fichas.construir(tmp_path)["fichas"] if f["id"] == "sismico")["datos"][0]
+
+    (tmp_path / "tablas").mkdir()
+    tabla = tmp_path / "tablas" / "terremotos.csv"
+    pd.DataFrame({"fecha": ["2015-01-03", "2026-11-13"], "magnitud": [2.0, 3.1]}).to_csv(tabla, index=False)
+    fichas.escribir(tmp_path, tmp_path / "modelos" / "fichas_modelos.json")
+    con_tabla = datos_sismico()
+    assert (con_tabla["observaciones"], con_tabla["desde"], con_tabla["hasta"]) == (2, "2015-01", "2026-11")
+    tabla.unlink()
+    assert datos_sismico() == con_tabla
+
+
 def test_candidatos_marcan_el_elegido_y_ordenan_por_validacion(tmp_path):
     pd.DataFrame({
         "modelo": ["a", "a", "b", "b", "combinacion", "combinacion"],
