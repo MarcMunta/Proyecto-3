@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" role="img" aria-labelledby="t d" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif">
+<title id="t">Hasta dónde necesitas instalar</title>
+<desc id="d">Tres niveles de instalación: solo navegador, web en tu equipo y sistema completo, con lo que pide cada uno.</desc>
+<style>.m{font-family:Consolas,"Cascadia Mono",monospace}</style>
+<rect width="1100" height="560" rx="10" fill="#FAF8F3"/>
+<text x="40" y="50" font-size="22" font-weight="700" fill="#17181A" text-anchor="start">Hasta dónde necesitas instalar</text>
+<text x="40" y="75" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Cada nivel incluye el anterior. Quédate en el primero que te sirva.</text>
+<rect x="40" y="100" width="328" height="425" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="68" cy="130" r="13" fill="#1F5FE0"/>
+<text x="68" y="135" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="92" y="136" font-size="18" font-weight="700" fill="#17181A" text-anchor="start">Solo mirar</text>
+<text x="58" y="168" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Abrir la web pública.</text>
+<path d="M58 212 H350" stroke="#CFCABE"/>
+<text x="58" y="233" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Necesitas</text>
+<text x="144" y="233" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">Un navegador</text>
+<path d="M58 258 H350" stroke="#CFCABE"/>
+<text x="58" y="279" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Se instala</text>
+<text x="144" y="279" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">Nada</text>
+<path d="M58 304 H350" stroke="#CFCABE"/>
+<text x="58" y="325" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Ocupa</text>
+<text x="144" y="325" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">0 MB</text>
+<path d="M58 350 H350" stroke="#CFCABE"/>
+<text x="58" y="371" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Tarda</text>
+<text x="144" y="371" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">0 min</text>
+<path d="M58 396 H350" stroke="#CFCABE"/>
+<text x="58" y="420" font-size="13" font-weight="600" fill="#2E9E66" text-anchor="start">Sirve para</text>
+<text x="58" y="440" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">Ver el mapa, las fichas, los modelos y los</text>
+<text x="58" y="459.32" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">datos.</text>
+<text x="58" y="484.64" font-size="13" font-weight="600" fill="#D9691F" text-anchor="start">Límite</text>
+<text x="58" y="504.64" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">Si no hay internet, no hay web.</text>
+<rect x="386" y="100" width="328" height="425" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="414" cy="130" r="13" fill="#1F5FE0"/>
+<text x="414" y="135" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="438" y="136" font-size="18" font-weight="700" fill="#17181A" text-anchor="start">La web en tu equipo</text>
+<text x="404" y="168" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">El mismo mapa y los mismos datos, servidos</text>
+<text x="404" y="187.32" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">desde tu ordenador.</text>
+<path d="M404 212 H696" stroke="#CFCABE"/>
+<text x="404" y="233" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Necesitas</text>
+<text x="490" y="233" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">Git y Node 24</text>
+<path d="M404 258 H696" stroke="#CFCABE"/>
+<text x="404" y="279" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Se instala</text>
+<text x="490" y="279" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">Código, dependencias y datos</text>
+<text x="490" y="296.5" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">publicados</text>
+<path d="M404 304 H696" stroke="#CFCABE"/>
+<text x="404" y="325" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Ocupa</text>
+<text x="490" y="325" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">≈ 300 MB</text>
+<path d="M404 350 H696" stroke="#CFCABE"/>
+<text x="404" y="371" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Tarda</text>
+<text x="490" y="371" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">≈ 1 min de órdenes</text>
+<path d="M404 396 H696" stroke="#CFCABE"/>
+<text x="404" y="420" font-size="13" font-weight="600" fill="#2E9E66" text-anchor="start">Sirve para</text>
+<text x="404" y="440" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">Enseñarla sin depender de la web pública y</text>
+<text x="404" y="459.32" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">cambiar la interfaz.</text>
+<text x="404" y="484.64" font-size="13" font-weight="600" fill="#D9691F" text-anchor="start">Límite</text>
+<text x="404" y="504.64" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">No recalcula datos ni modelos.</text>
+<rect x="732" y="100" width="328" height="425" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="760" cy="130" r="13" fill="#1F5FE0"/>
+<text x="760" y="135" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="784" y="136" font-size="18" font-weight="700" fill="#17181A" text-anchor="start">El sistema completo</text>
+<text x="750" y="168" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Datos originales, modelos, base de datos y</text>
+<text x="750" y="187.32" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">simulador.</text>
+<path d="M750 212 H1042" stroke="#CFCABE"/>
+<text x="750" y="233" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Necesitas</text>
+<text x="836" y="233" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">Git, Node 24 y Python 3.13</text>
+<path d="M750 258 H1042" stroke="#CFCABE"/>
+<text x="750" y="279" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Se instala</text>
+<text x="836" y="279" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">Además, .venv y la copia de</text>
+<text x="836" y="296.5" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">datos</text>
+<path d="M750 304 H1042" stroke="#CFCABE"/>
+<text x="750" y="325" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Ocupa</text>
+<text x="836" y="325" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">≈ 2 GB</text>
+<path d="M750 350 H1042" stroke="#CFCABE"/>
+<text x="750" y="371" font-size="13" font-weight="400" fill="#565B63" text-anchor="start">Tarda</text>
+<text x="836" y="371" font-size="14" font-weight="600" fill="#17181A" text-anchor="start">≈ 5 min; recalcular, 30</text>
+<path d="M750 396 H1042" stroke="#CFCABE"/>
+<text x="750" y="420" font-size="13" font-weight="600" fill="#2E9E66" text-anchor="start">Sirve para</text>
+<text x="750" y="440" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">Actualizar datos, entrenar, publicar y consultar</text>
+<text x="750" y="459.32" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">con SQL.</text>
+<text x="750" y="484.64" font-size="13" font-weight="600" fill="#D9691F" text-anchor="start">Límite</text>
+<text x="750" y="504.64" font-size="14" font-weight="400" fill="#17181A" text-anchor="start">Pide la copia de datos de GitHub (204 MB).</text>
+</svg>

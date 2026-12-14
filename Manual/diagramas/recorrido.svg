@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" role="img" aria-labelledby="t d" font-family="'Segoe UI', system-ui, -apple-system, Arial, sans-serif">
+<title id="t">De la pregunta a la decisión en seis pasos</title>
+<desc id="d">Recorrido recomendado para usar la web: elegir tipo, mirar el mapa, abrir la ficha, leer avisos, comparar y verificar el terreno.</desc>
+<style>.m{font-family:Consolas,"Cascadia Mono",monospace}</style>
+<rect width="1100" height="360" rx="10" fill="#FAF8F3"/>
+<text x="40" y="50" font-size="22" font-weight="700" fill="#17181A" text-anchor="start">De la pregunta a la decisión en seis pasos</text>
+<text x="40" y="75" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">La web ordena y explica. La decisión final necesita una visita al terreno.</text>
+<rect x="40" y="100" width="328" height="100" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="66" cy="125" r="13" fill="#1F5FE0"/>
+<text x="66" y="130" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="88" y="129" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Elige el tipo de CPD</text>
+<text x="56" y="157.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Edge, Colocation, Hiperescala o Campus de IA.</text>
+<text x="56" y="176.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Cambia todo el mapa.</text>
+<path d="M370 150 L383 150" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M385.0 150.0 L374.0 144.5 L374.0 155.5 Z" fill="#1F5FE0"/>
+<rect x="386" y="100" width="328" height="100" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="412" cy="125" r="13" fill="#1F5FE0"/>
+<text x="412" y="130" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="434" y="129" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Mira el mapa y la lista</text>
+<text x="402" y="157.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">El color da la clase. Dentro de cada clase, la</text>
+<text x="402" y="176.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">lista va de mayor a menor VAN.</text>
+<path d="M716 150 L729 150" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M731.0 150.0 L720.0 144.5 L720.0 155.5 Z" fill="#1F5FE0"/>
+<rect x="732" y="100" width="328" height="100" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="758" cy="125" r="13" fill="#1F5FE0"/>
+<text x="758" y="130" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="780" y="129" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Abre una provincia</text>
+<text x="748" y="157.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Con un clic en el mapa, en la lista o con el</text>
+<text x="748" y="176.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">buscador.</text>
+<rect x="40" y="224" width="328" height="100" rx="8" fill="#FDF3E7" stroke="#EBC79B" stroke-width="1.2"/>
+<circle cx="66" cy="249" r="13" fill="#1F5FE0"/>
+<text x="66" y="254" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="88" y="253" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Lee los avisos</text>
+<text x="56" y="281.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">«Pendiente de verificar» no es un sí: dice qué</text>
+<text x="56" y="300.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">datos faltan.</text>
+<path d="M370 274 L383 274" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M385.0 274.0 L374.0 268.5 L374.0 279.5 Z" fill="#1F5FE0"/>
+<rect x="386" y="224" width="328" height="100" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="412" cy="249" r="13" fill="#1F5FE0"/>
+<text x="412" y="254" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="434" y="253" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Entiende el porqué</text>
+<text x="402" y="281.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">«Cómo sale su clase», «Cómo sale el VAN» y</text>
+<text x="402" y="300.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">los motivos.</text>
+<path d="M716 274 L729 274" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M731.0 274.0 L720.0 268.5 L720.0 279.5 Z" fill="#1F5FE0"/>
+<rect x="732" y="224" width="328" height="100" rx="8" fill="#FFFFFF" stroke="#CFCABE" stroke-width="1.2"/>
+<circle cx="758" cy="249" r="13" fill="#1F5FE0"/>
+<text x="758" y="254" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="780" y="253" font-size="15.5" font-weight="600" fill="#17181A" text-anchor="start">Compara y verifica</text>
+<text x="748" y="281.375" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">Repite con otra provincia. Después, comprueba</text>
+<text x="748" y="300.695" font-size="14" font-weight="400" fill="#565B63" text-anchor="start">red, agua y parcela sobre el terreno.</text>
+<path d="M896 202 L896 212 L204 212 L204 221" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M204.0 223.0 L209.5 212.0 L198.5 212.0 Z" fill="#1F5FE0"/>
+</svg>
