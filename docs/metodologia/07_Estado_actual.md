@@ -1,12 +1,34 @@
 ---
 tags: [metodologia, estado, auditoria, plan, p3]
 estado: borrador
-actualizado: 2026-12-14
+actualizado: 2026-12-16
 ---
 
 # 07 · Estado actual (auditoría y plan)
 
 Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de auditoría: **14/11/2026**, commit `90b91e4` de `main` (árbol de trabajo limpio).
+
+> **Ramas desde el 16/12/2026:** `main` es la versión entregada y no se toca. Todo el trabajo nuevo, y el que estaba sin commit (tablas .html y documento de A Coruña), está en la rama `post-presentacion`.
+
+## Documento «Bronze, Silver y Gold» (17/12/2026, rama `post-presentacion`, sin commit)
+
+- **Qué hay:** `python docs/presentacion/capas-y-limpieza/generar.py` escribe `Capas_y_limpieza.pdf` (10 páginas) y su HTML: qué es cada capa y qué limpieza se hizo en Bronze, Silver y Gold para la demanda eléctrica por comunidad y para el precio de la luz de mañana, con ejemplos reales y gráficos (I105).
+- **Mensaje:** el precio de mañana es ML (Ridge); la demanda la gana el ETS, estadístico, porque valida mejor que Ridge y que la combinación.
+- **Límites:** lee el almacén publicado; si se vuelve a publicar, hay que regenerarlo.
+
+## Documento «Por qué A Coruña» para la presentación (16/12/2026, rama `post-presentacion`, sin commit)
+
+- **Qué hay:** `python docs/presentacion/a-coruna/generar.py` escribe `Por_que_A_Coruna.pdf` (18 páginas) y su HTML en la misma carpeta, con todas las cifras leídas de la publicación `20261213T173224Z` y recalculadas con el código del proyecto (I102).
+- **Mensaje correcto:** A Coruña es la 1.ª de la lista de la web en colocation y en campus de IA porque está en la clase alta y, dentro de ella, tiene el mayor VAN y la mejor técnica. No es la de mayor idoneidad (7.ª en colocation; Madrid y Barcelona tienen más demanda).
+- **Límites:** si se vuelve a publicar el mapa hay que regenerar el documento; el script se para si alguna frase deja de ser cierta.
+- **Diapositiva:** `python docs/presentacion/a-coruna/resumen.py` escribe `resumen_a_coruna.html`, una sola página de 1920 × 1080 con 5 gráficos (idoneidad partida en demanda y técnica, VAN de la clase alta, temperatura y VAN, VAN según el precio de la luz y campus de IA). Se presenta por partes: → o clic muestra el bloque siguiente, ← vuelve, A lo enseña todo. Funciona sin internet (las letras van dentro) y se escala a cualquier pantalla (I103).
+
+## Todas las tablas en páginas .html para la presentación (14/12/2026, rama `post-presentacion`, sin commit)
+
+- **Qué hay:** `python -m cpd.tablas_html --abrir` escribe `data/almacen/tablas_html/`: una portada y una página por cada tabla de Bronze (53), Silver (39) y Gold (65), 16,2 millones de filas en total. Se abren con doble clic y cargan las filas al bajar.
+- **Comprobado:** las 157 páginas y sus hojas abiertas en Chrome desde el disco, sin errores; 113 tablas comparadas valor a valor con DuckDB (68,7 millones de celdas) y los Excel y JSON principales con sus ficheros; los 1.784 ficheros de `data/raw`, `clean`, `curated` y `publicaciones` tienen la misma huella antes y después.
+- **Página por capa (16/12/2026):** en la portada, «Bronze», «Silver» y «Gold» abren su página: qué se hizo (pasos, cifras y dos gráficos de barras sacados de `meta.catalogo`, `meta.linaje` y `meta.columnas`) y debajo todas sus tablas, cada una con sus columnas y un enlace a sus filas. La portada se abre en la vista «Por modelo»: qué tablas usa y escribe cada modelo en cada capa (I104).
+- **Límites:** no se ha probado en Firefox; las páginas no se publican en internet y se regeneran a mano.
 
 ## Copia de datos de diciembre en GitHub (14/12/2026, rama `data/copia-datos-diciembre`)
 
@@ -64,7 +86,7 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 ## Bronze, Silver y Gold de todos los datos (11/12/2026, rama `feature/gold-demanda-provincia`, PR #19 fusionada en `main` el 13/12)
 
 - **I97:** el almacén DuckDB (también el de cada publicación) tiene los esquemas `bronze` (52 objetos de `data/raw`, 7,4 millones de filas crudas en 41 vistas; Excel, ZIP y PDF con sus columnas leídas con Python), `silver` (36 tablas) y `gold` (96 tablas, con las salidas de todos los modelos), y `meta.catalogo`, `meta.columnas` y `meta.linaje` con todas las columnas y lo que usa y produce cada modelo en cada capa.
-- **Catálogo para abrir a mano:** `python -m cpd.catalogo --abrir` escribe `data/almacen/catalogo/` (índice por modelo y por capa, visor de filas de cada tabla y CSV para Excel). Pendiente: Access `.mdb` de embalses y el PDF del BOE no tienen columnas legibles sin otro programa.
+- **Catálogo para abrir a mano:** `python -m cpd.catalogo --abrir` escribe `data/almacen/catalogo/` (índice por modelo y por capa, visor de filas de cada tabla y CSV para Excel). El Access de embalses y el PDF del BOE, que aquí no tienen columnas, se abren con `cpd.tablas_html` (I101).
 - **Arreglo:** `scripts/abrir_datos.ps1` pasaba `--publicado` a `cpd.almacen`, que no existía; ahora abre la publicación activa sin reconstruirla.
 - **Publicación local:** `20261211T190937Z-2c6ee00a40cf` (sin reentrenar ni descargar). Tests: 284 de Python.
 
