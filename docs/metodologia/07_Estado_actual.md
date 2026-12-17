@@ -10,20 +10,26 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 
 > **Ramas desde el 16/12/2026:** `main` es la versión entregada y no se toca. Todo el trabajo nuevo, y el que estaba sin commit (tablas .html y documento de A Coruña), está en la rama `post-presentacion`.
 
-## Documento «Bronze, Silver y Gold» (17/12/2026, rama `post-presentacion`, sin commit)
+## Diapositivas «Bronze, Silver y Gold» (17/12/2026, rama `post-presentacion`)
+
+- **Qué hay:** `python docs/presentacion/capas-y-limpieza/resumen.py` escribe `resumen_capas.html`, dos diapositivas Full HD como la de A Coruña: las tres capas con lo que se hace y lo que no en cada una, un dato real capa a capa y las reglas (diapositiva 1); la limpieza de la demanda por comunidad y del precio de mañana (diapositiva 2) (I106).
+- **Cómo se presenta:** doble clic, F11 y → para ir mostrando bloques; al acabar la primera, → pasa a la segunda. A enseña la diapositiva entera.
+- **Límites:** usa las mismas cifras que el PDF (`generar.reunir()`); si se vuelve a publicar el almacén, hay que regenerar los dos.
+
+## Documento «Bronze, Silver y Gold» (17/12/2026, rama `post-presentacion`, commit `965267f`)
 
 - **Qué hay:** `python docs/presentacion/capas-y-limpieza/generar.py` escribe `Capas_y_limpieza.pdf` (10 páginas) y su HTML: qué es cada capa y qué limpieza se hizo en Bronze, Silver y Gold para la demanda eléctrica por comunidad y para el precio de la luz de mañana, con ejemplos reales y gráficos (I105).
 - **Mensaje:** el precio de mañana es ML (Ridge); la demanda la gana el ETS, estadístico, porque valida mejor que Ridge y que la combinación.
 - **Límites:** lee el almacén publicado; si se vuelve a publicar, hay que regenerarlo.
 
-## Documento «Por qué A Coruña» para la presentación (16/12/2026, rama `post-presentacion`, sin commit)
+## Documento «Por qué A Coruña» para la presentación (16/12/2026, rama `post-presentacion`, commit `644cc89`)
 
 - **Qué hay:** `python docs/presentacion/a-coruna/generar.py` escribe `Por_que_A_Coruna.pdf` (18 páginas) y su HTML en la misma carpeta, con todas las cifras leídas de la publicación `20261213T173224Z` y recalculadas con el código del proyecto (I102).
 - **Mensaje correcto:** A Coruña es la 1.ª de la lista de la web en colocation y en campus de IA porque está en la clase alta y, dentro de ella, tiene el mayor VAN y la mejor técnica. No es la de mayor idoneidad (7.ª en colocation; Madrid y Barcelona tienen más demanda).
 - **Límites:** si se vuelve a publicar el mapa hay que regenerar el documento; el script se para si alguna frase deja de ser cierta.
 - **Diapositiva:** `python docs/presentacion/a-coruna/resumen.py` escribe `resumen_a_coruna.html`, una sola página de 1920 × 1080 con 5 gráficos (idoneidad partida en demanda y técnica, VAN de la clase alta, temperatura y VAN, VAN según el precio de la luz y campus de IA). Se presenta por partes: → o clic muestra el bloque siguiente, ← vuelve, A lo enseña todo. Funciona sin internet (las letras van dentro) y se escala a cualquier pantalla (I103).
 
-## Todas las tablas en páginas .html para la presentación (14/12/2026, rama `post-presentacion`, sin commit)
+## Todas las tablas en páginas .html para la presentación (14/12/2026, rama `post-presentacion`, commit `550960a`)
 
 - **Qué hay:** `python -m cpd.tablas_html --abrir` escribe `data/almacen/tablas_html/`: una portada y una página por cada tabla de Bronze (53), Silver (39) y Gold (65), 16,2 millones de filas en total. Se abren con doble clic y cargan las filas al bajar.
 - **Comprobado:** las 157 páginas y sus hojas abiertas en Chrome desde el disco, sin errores; 113 tablas comparadas valor a valor con DuckDB (68,7 millones de celdas) y los Excel y JSON principales con sus ficheros; los 1.784 ficheros de `data/raw`, `clean`, `curated` y `publicaciones` tienen la misma huella antes y después.
