@@ -12,10 +12,12 @@ la misma carpeta). ← vuelve atrás, A lo enseña todo e Inicio vuelve al princ
 from __future__ import annotations
 
 import base64
+import json
 import sys
 from pathlib import Path
 from typing import Any
 
+import duckdb
 import pandas as pd
 
 CARPETA = Path(__file__).resolve().parent
@@ -583,6 +585,26 @@ def _franja(valores: pd.DataFrame, desde: int, hasta: int) -> float:
     return float(valores.loc[(h >= desde) & (h < hasta), "value"].mean())
 
 
+def _gas_del_dia(fecha: pd.Timestamp) -> float:
+    """Precio del gas en el mercado español (MIBGAS, €/MWh) del día ``fecha``, leído del almacén publicado (solo lectura)."""
+    con = duckdb.connect(str(g.ruta_almacen_publicado()), read_only=True)
+    try:
+        fila = con.execute("SELECT gas_mibgas_es_eur_mwh FROM silver.gas_diario WHERE fecha = ?",
+                           [pd.Timestamp(fecha).date()]).fetchone()
+    finally:
+        con.close()
+    assert fila and fila[0] is not None, f"no hay precio del gas el {fecha:%d/%m/%Y}"
+    return float(fila[0])
+
+
+def _cuartos_del_dia(fecha: pd.Timestamp) -> pd.Series:
+    """Precios de la luz (€/MWh) de cada cuarto de hora del día ``fecha``, leídos del JSON de Red Eléctrica en data/raw."""
+    fichero = g.RAIZ / "data" / "raw" / "api" / "ree" / "precios" / f"{pd.Timestamp(fecha):%Y%m}.json"
+    spot = pd.DataFrame(g.ree._serie(json.loads(fichero.read_text(encoding="utf-8")), g.ree.NOMBRE_SERIE_SPOT))
+    hora = spot["datetime"].map(g.ree._hora_local)
+    return spot.loc[hora.dt.strftime("%Y-%m-%d") == f"{pd.Timestamp(fecha):%Y-%m-%d}", "value"]
+
+
 def diapositiva_modelos(d: dict[str, Any], pie: str) -> str:
     """Diapositiva 2: qué se limpió para la demanda por comunidad y para el precio de la luz de mañana."""
     dem, pre = d["dem"], d["pre"]
@@ -598,6 +620,14 @@ def diapositiva_modelos(d: dict[str, Any], pie: str) -> str:
     assert h1["sin_tiempo_test"] > h1["regla_test"], "sin el tiempo de mañana el modelo ya no gana a repetir el precio de hoy"
     mediodia, tarde = _franja(ej["valores"], 12, 15), _franja(ej["valores"], 18, 22)
     assert mediodia < tarde / 2, "el ejemplo ya no tiene el valle de mediodía que explica el texto"
+    mx, mn = pre["maximo"], pre["minimo"]
+    gas_max, gas_min = _gas_del_dia(mx["fecha"]), _gas_del_dia(mn["fecha"])
+    cuartos_min = _cuartos_del_dia(mn["fecha"])
+    bajo_cero = int((cuartos_min < 0).sum())
+    assert abs(cuartos_min.mean() - mn["precio_spot_eur_mwh"]) < 0.01, "el mínimo de Silver no cuadra con el JSON de Bronze"
+    assert bajo_cero > 0 and gas_max > gas_min, "el texto del máximo y el mínimo ya no cuadra con los datos"
+    dia_min = pd.Timestamp(mn["fecha"])
+    assert dia_min.day_of_week == 6 and dia_min.month in (3, 4, 5), "el mínimo ya no es un domingo de primavera: revisa el texto"
     cat = d["cat"]
     return f"""
 <main class="escenario" aria-label="Qué limpiamos para cada modelo">
@@ -659,9 +689,11 @@ def diapositiva_modelos(d: dict[str, Any], pie: str) -> str:
    </article>
    <article class="panel" data-paso="5">
     <h2>Lo raro pero real se queda{r('R-10')}</h2>
-    <p class="medida">Precio diario de la luz en €/MWh desde 2015</p>
+    <p class="medida">Solo la luz: media de cada día en el mercado mayorista, en €/MWh (1&nbsp;MWh = 1.000&nbsp;kWh)</p>
     {grafico_historico(pre)}
-    <p class="nota">El máximo (crisis del gas de 2022) y el mínimo son precios de verdad, <b>no errores</b>.</p>
+    <p class="nota"><b>{corta(mx['fecha'])}:</b> el gas, a {num(gas_max)}&nbsp;€/MWh, subió la luz a {num(mx['precio_spot_eur_mwh'])}&nbsp;€/MWh
+    ({num(mx['precio_spot_eur_mwh'] / 1000, 2)}&nbsp;€ el kWh). <b>{corta(mn['fecha'])}:</b> domingo de primavera, {bajo_cero} de
+    {len(cuartos_min)} cuartos de hora bajo cero. Son precios reales, <b>no errores</b>.</p>
    </article>
    <article class="panel" data-paso="6">
     <h2>Examen con fechas que no ha visto</h2>
