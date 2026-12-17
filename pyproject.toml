@@ -14,5 +14,8 @@ dependencies = []
 where = ["src"]
 include = ["cpd*"]   # src/ingesta son scripts sueltos, no un paquete
 
+[tool.setuptools.package-data]
+"cpd.tablas_html" = ["*.css", "*.js"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

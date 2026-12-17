@@ -1,0 +1,57 @@
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+header { padding: 0.8rem 1.2rem 0.7rem; display: grid; gap: 0.45rem; }
+.linea-1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+h1 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+h1 .capa { color: var(--capa); }
+.mandos { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+#buscar { width: min(19rem, 60vw); }
+#ir-a { display: flex; align-items: center; gap: 0.45rem; color: var(--texto-2); font-size: 0.86rem; }
+#ir { width: 7.2rem; font-family: var(--f-num); font-stretch: 80%; font-size: 0.82rem; }
+.datos { margin: 0; color: var(--texto-2); font-size: 0.86rem; display: flex; flex-wrap: wrap; gap: 0.15rem 1.4rem; }
+.datos code { font-family: var(--f-num); font-stretch: 80%; font-size: 0.78rem; overflow-wrap: anywhere; }
+.datos .cifra { color: var(--texto); font-size: 0.82rem; }
+.hojas { display: flex; align-items: center; gap: 0.55rem; color: var(--texto-2); font-size: 0.86rem; }
+.hojas select { max-width: min(44rem, 80vw); }
+#nota { margin: 0; color: var(--texto-3); font-size: 0.82rem; max-width: 120ch; }
+#mapa { display: block; width: 100%; height: 5px; background: var(--linea); flex: none; }
+
+#lienzo { flex: 1; min-height: 0; overflow: auto; position: relative; }
+#lienzo:focus-visible { outline: none; }
+#lienzo:focus-visible thead th { border-bottom-color: var(--texto); }
+#alto { position: relative; }
+#marco { position: sticky; top: 0; left: 0; overflow: hidden; }
+table { table-layout: fixed; border-collapse: separate; border-spacing: 0; will-change: transform; }
+thead { position: relative; z-index: 3; }
+thead th { background: var(--superficie); border-bottom: 1px solid var(--texto-3); padding: 0; vertical-align: bottom; text-align: left;
+  font-weight: 600; font-size: 0.84rem; line-height: 1.22; }
+thead button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; padding: 0.5rem 0.75rem; display: flex; align-items: flex-end; gap: 0.3rem; }
+thead button span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+thead button:hover { background: var(--linea); }
+thead button:focus-visible { outline: 2px solid var(--texto); outline-offset: -2px; }
+thead .num button { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+thead svg { flex: none; width: 0.6em; height: 0.6em; fill: currentColor; opacity: 0; margin-bottom: 0.22em; }
+thead [aria-sort="ascending"] svg { opacity: 1; }
+thead [aria-sort="descending"] svg { opacity: 1; transform: rotate(180deg); }
+thead .num { font-family: var(--f-texto); font-stretch: 100%; }
+tbody { position: relative; z-index: 1; }
+tbody tr { height: var(--fila); }
+tbody td, tbody th { height: var(--fila); padding: 0 0.75rem; border-bottom: 1px solid var(--linea); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; text-align: left; font-size: 0.88rem; font-weight: 400; background: var(--suelo); }
+tbody td.num { text-align: right; font-size: 0.8rem; font-weight: 330; }
+tbody tr:hover td, tbody tr:hover th { background: var(--superficie); }
+.n { text-align: right !important; color: var(--texto-3); font-family: var(--f-num); font-stretch: 78%; font-size: 0.74rem !important;
+  position: relative; z-index: 2; transform: translateX(var(--x, 0)); border-right: 1px solid var(--linea); }
+thead .n { padding: 0.5rem 0.75rem; font-family: var(--f-texto); font-stretch: 100%; font-size: 0.84rem !important; }
+td.vacio { color: var(--texto-3); }
+tbody td.hallado { color: var(--hallado); font-weight: 600; }
+tr.marcada td, tr.marcada th { background: var(--linea); }
+tr.cargando td::before { content: ""; display: block; height: 0.5rem; width: 60%; border-radius: 3px; background: var(--linea); }
+tr.cargando td.resto::before { display: none; }
+footer { flex: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.6rem; padding: 0.5rem 1.2rem; border-top: 1px solid var(--linea); color: var(--texto-2);
+  font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+#donde { color: var(--texto); }
+#cargado { margin-left: auto; }
+@media (max-width: 900px) { .mandos { margin-left: 0; width: 100%; } #buscar { flex: 1; } .hojas select { max-width: 70vw; } }
+h1 a.capa { text-decoration: none; }
+h1 a.capa:hover { text-decoration: underline; }

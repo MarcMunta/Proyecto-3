@@ -58,6 +58,15 @@ Para abrir los datos a mano, `python -m cpd.catalogo --abrir` genera `data/almac
 - `filas/<capa>/<tabla>.html`: todas las filas de cada tabla Silver y Gold (hasta 250.000; se cargan al bajar, con filtro y orden) y las primeras 2.000 de cada CSV Bronze.
 - `datos/<capa>/<tabla>.csv`: cada tabla Silver y Gold en CSV para Excel en español (`;`, coma decimal, UTF-8 con BOM); las tablas que son un documento JSON se copian tal cual.
 
+Para enseñar los datos, `python -m cpd.tablas_html --abrir` genera `data/almacen/tablas_html/` (fuera de git, unos 440 MB y 3 minutos): una página `.html` por tabla, también las 53 de Bronze enteras, que se abre con doble clic y sin servidor.
+
+- `index.html`: dos vistas con el mismo buscador. «Por modelo»: una tarjeta por modelo con las tablas que usa en Bronze, Silver y Gold y las que escribe, según `meta.linaje`, cada una enlazada a sus filas. «Por capa»: las 157 tablas en tres columnas; al pulsar el nombre de una capa se abre su página.
+- `bronze.html`, `silver.html` y `gold.html`: qué se hizo en la capa (pasos con sus reglas, cifras y dos gráficos de barras) y debajo todas sus tablas. Cada tabla abre sus filas y despliega sus columnas con el tipo y, si está en `meta.columnas`, qué es. Las cifras y las barras salen de `meta.catalogo`, `meta.linaje` y `meta.columnas` (`cpd/tablas_html/resumen.py`).
+- `<capa>/<tabla>.html`: todas las filas y columnas. Las filas van en trozos de hasta 2.000 y el navegador carga cada uno al bajar hasta él. Se puede buscar en toda la tabla, ir a una fila y ordenar (hasta 300.000 filas, o las encontradas al buscar).
+- Excel, Access, shapefile, PDF y JSON se abren en columnas: una hoja del desplegable por cada hoja, tabla o lista del original. Los valores de Bronze salen tal cual llegaron; en SEPE y Red Eléctrica, la cabecera repetida o de varias filas pasa a ser el nombre de las columnas.
+- De los polígonos se enseñan los atributos, el tipo de forma y el número de puntos. Los correos y teléfonos de PeeringDB salen como «(contacto oculto)» (R-14).
+- Las páginas son una copia: no cambian los originales y no se actualizan solas. Después de publicar datos nuevos, hay que volver a generarlas. Para llevarlas a otro ordenador se copia la carpeta entera. No se publican en internet (licencias de PeeringDB, EMSC y Red Eléctrica).
+
 La interfaz web de DuckDB sobre la publicación activa se abre con `scripts\abrir_datos.ps1` (`python -m cpd.almacen --publicado --ui`).
 
 ## Validación y recuperación
