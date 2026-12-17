@@ -12,9 +12,9 @@ Volver a [[00_Indice]]. Filas detalladas en [[06_Checklist_entrega]]. Fecha de a
 
 ## Diapositivas «Bronze, Silver y Gold» (17/12/2026, rama `post-presentacion`)
 
-- **Qué hay:** `python docs/presentacion/capas-y-limpieza/resumen.py` escribe `resumen_capas.html`, dos diapositivas Full HD como la de A Coruña: las tres capas con lo que se hace y lo que no en cada una, un dato real capa a capa y las reglas (diapositiva 1); la limpieza de la demanda por comunidad y del precio de mañana (diapositiva 2) (I106).
-- **Cómo se presenta:** doble clic, F11 y → para ir mostrando bloques; al acabar la primera, → pasa a la segunda. A enseña la diapositiva entera.
-- **Límites:** usa las mismas cifras que el PDF (`generar.reunir()`); si se vuelve a publicar el almacén, hay que regenerar los dos.
+- **Qué hay:** `python docs/presentacion/capas-y-limpieza/resumen.py` escribe dos HTML Full HD como el de A Coruña: `diapositiva_1_capas.html` (las tres capas, lo que se hace y lo que no en cada una, un dato real capa a capa y las reglas) y `diapositiva_2_limpieza.html` (la limpieza de la demanda por comunidad y del precio de mañana, y por qué baja la luz a mediodía) (I106).
+- **Cómo se presenta:** doble clic en la primera, F11 y → para ir mostrando bloques; al acabar, → abre la segunda (los dos ficheros tienen que estar en la misma carpeta). A enseña la diapositiva entera. Hay copia en Descargas.
+- **Límites:** usa las mismas cifras que el PDF (`generar.reunir()`); si se vuelve a publicar el almacén, hay que regenerar los dos y volver a copiarlos a Descargas.
 
 ## Documento «Bronze, Silver y Gold» (17/12/2026, rama `post-presentacion`, commit `965267f`)
 

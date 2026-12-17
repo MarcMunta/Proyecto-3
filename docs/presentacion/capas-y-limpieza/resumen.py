@@ -1,13 +1,13 @@
-"""Crea las diapositivas «Bronze, Silver y Gold»: un HTML con dos páginas de 1920 × 1080 para presentar.
+"""Crea las diapositivas «Bronze, Silver y Gold»: dos HTML de 1920 × 1080 para presentar.
 
 Uso, desde la raíz del proyecto:  .\\.venv\\Scripts\\python.exe docs\\presentacion\\capas-y-limpieza\\resumen.py
 
-Es el resumen de ``Capas_y_limpieza.pdf``: lee y comprueba los datos con ``generar.reunir()`` y escribe
-``resumen_capas.html``, que se abre con doble clic y no necesita internet (las letras van dentro del fichero).
-Diapositiva 1: qué es cada capa, un dato real que las cruza y las reglas. Diapositiva 2: qué se limpió para la demanda
-por comunidad y para el precio de la luz de mañana.
-Al presentar: → o espacio muestran el bloque siguiente y, al final, pasan a la otra diapositiva; ← vuelve atrás;
-A lo enseña todo e Inicio vuelve al principio. Mismo estilo y controles que ``resumen_a_coruna.html``.
+Es el resumen de ``Capas_y_limpieza.pdf``: lee y comprueba los datos con ``generar.reunir()`` y escribe dos ficheros que
+se abren con doble clic y no necesitan internet (las letras van dentro):
+- ``diapositiva_1_capas.html``: qué es cada capa, un dato real que las cruza y las reglas.
+- ``diapositiva_2_limpieza.html``: qué se limpió para la demanda por comunidad y para el precio de la luz de mañana.
+Al presentar: → o espacio muestran el bloque siguiente; al final de la primera, → abre la segunda (tienen que estar en
+la misma carpeta). ← vuelve atrás, A lo enseña todo e Inicio vuelve al principio. Mismo estilo que ``resumen_a_coruna.html``.
 """
 from __future__ import annotations
 
@@ -24,7 +24,8 @@ sys.path.insert(0, str(CARPETA))
 import generar as g  # noqa: E402
 from generar import MESES, MESES_LARGOS, corta, e, mes, num, pct  # noqa: E402
 
-SALIDA = CARPETA / "resumen_capas.html"
+SALIDA_1 = CARPETA / "diapositiva_1_capas.html"
+SALIDA_2 = CARPETA / "diapositiva_2_limpieza.html"
 FUENTES = g.RAIZ / "frontend" / "node_modules" / "@fontsource-variable"
 
 # Colores del mapa web (frontend/src/styles.css), los mismos que la diapositiva de A Coruña.
@@ -250,8 +251,8 @@ def grafico_validacion(dem: dict, pre: dict, ancho: int = 354, alto: int = 206) 
         partes.append(f'<rect x="{x(val[0]):.1f}" y="{y0}" width="{x(val[1]) - x(val[0]):.1f}" height="16" rx="3" fill="#2a4d75"/>')
         partes.append(f'<rect x="{x(prueba[0]):.1f}" y="{y0 + 22}" width="{x(prueba[1]) - x(prueba[0]):.1f}" height="16" rx="3" fill="{AZUL}"/>')
     yl = arr + alto_g * len(grupos) + 40
-    partes.append(f'<rect x="0" y="{yl - 7}" width="14" height="14" rx="3" fill="#2a4d75"/>' + t(20, yl, "validación: elige", "eje-peq"))
-    partes.append(f'<rect x="170" y="{yl - 7}" width="14" height="14" rx="3" fill="{AZUL}"/>' + t(190, yl, "prueba: se mira 1 vez", "eje-peq"))
+    partes.append(f'<rect x="0" y="{yl - 7}" width="14" height="14" rx="3" fill="#2a4d75"/>' + t(20, yl, "validación: para elegir", "eje-peq"))
+    partes.append(f'<rect x="190" y="{yl - 7}" width="14" height="14" rx="3" fill="{AZUL}"/>' + t(210, yl, "prueba: examen final", "eje-peq"))
     return svg(ancho, alto, "Validación y prueba de los dos modelos", "".join(partes))
 
 
@@ -279,8 +280,7 @@ body { font-family: var(--f-texto); color: var(--texto); -webkit-font-smoothing:
 ::selection { background: rgba(57, 135, 229, 0.38); color: var(--texto); }
 .escenario { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; background: var(--suelo);
   transform: translate(-50%, -50%) scale(var(--escala)); transform-origin: center;
-  display: none; grid-template-columns: 520px 1fr; column-gap: 84px; padding: 64px 80px 84px; cursor: default; }
-.escenario.activa { display: grid; }
+  display: grid; grid-template-columns: 520px 1fr; column-gap: 84px; padding: 64px 80px 84px; cursor: default; }
 h1, h2, h3, p, ol, ul { margin: 0; }
 h1 { font-size: 64px; line-height: 1.03; font-weight: 720; letter-spacing: -0.025em; text-wrap: balance; }
 .b { color: var(--bronce); } .s { color: var(--plata); } .g { color: var(--oro); } .ac { color: var(--ac-texto); }
@@ -288,7 +288,7 @@ h1 { font-size: 64px; line-height: 1.03; font-weight: 720; letter-spacing: -0.02
 .respuesta b { color: var(--texto); font-weight: 600; }
 .izquierda { display: flex; flex-direction: column; min-height: 0; }
 .izquierda h2 { font-size: 23px; font-weight: 640; letter-spacing: -0.005em; }
-.cadena { margin-top: 44px; }
+.cadena { margin-top: 36px; }
 .cadena ol { list-style: none; padding: 0; margin-top: 18px; }
 .cadena li { position: relative; padding-left: 42px; height: 66px; }
 .cadena li::before { content: ""; position: absolute; left: 6px; top: 9px; width: 14px; height: 14px; border-radius: 50%;
@@ -312,7 +312,6 @@ h1 { font-size: 64px; line-height: 1.03; font-weight: 720; letter-spacing: -0.02
 .debiles li b { color: var(--texto); font-weight: 600; }
 .derecha { display: grid; grid-template-rows: 1fr 1fr; row-gap: 52px; min-height: 0; }
 .capas .derecha { grid-template-rows: auto 1fr; }
-.capas .cadena { margin-top: 36px; }
 .fila { display: grid; min-height: 0; }
 .fila-3 { grid-template-columns: 1fr 1fr 1fr; column-gap: 46px; }
 .fila-2 { grid-template-columns: 1fr 1fr; column-gap: 64px; }
@@ -361,9 +360,11 @@ code { font-family: var(--f-num); font-size: 0.86em; color: var(--texto); letter
 .leyenda { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; font-size: 14.5px; color: var(--texto-2); }
 .leyenda span { display: inline-flex; align-items: center; gap: 7px; }
 .leyenda i { width: 13px; height: 13px; border-radius: 3px; display: inline-block; }
-.aviso { margin-top: auto; padding: 14px 16px; border-radius: 6px; border: 1px solid #5a3a20; background: #1d1611;
-  font-size: 16.5px; line-height: 1.42; color: var(--texto-2); text-wrap: pretty; }
-.aviso b { color: var(--texto); font-weight: 650; }
+.explica { margin-top: auto; padding: 16px 18px; border-radius: 6px; border: 1px solid #3a3420; background: #18170f; }
+.explica h2 { font-size: 21px; color: var(--oro); }
+.explica p { margin-top: 8px; font-size: 16.5px; line-height: 1.45; color: var(--texto-2); text-wrap: pretty; }
+.explica b { color: var(--texto); font-weight: 650; }
+.explica .fuera { margin-top: 8px; font-size: 13.5px; color: var(--texto-3); }
 svg text { font-family: var(--f-texto); }
 svg .rejilla { stroke: #24262a; stroke-width: 1; }
 svg .base { stroke: #3a3d43; stroke-width: 1.4; }
@@ -395,7 +396,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 @page { size: 1920px 1080px; margin: 0; }
 @media print {
   html, body { overflow: visible; height: auto; background: var(--suelo); }
-  .escenario { display: grid; position: relative; left: 0; top: 0; transform: none; break-after: page; }
+  .escenario { position: relative; left: 0; top: 0; transform: none; }
   [data-paso] { opacity: 1 !important; transform: none !important; filter: none !important; }
   .controles { display: none; }
 }
@@ -403,60 +404,49 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 
 GUION = """
 (() => {
-  const diapos = [...document.querySelectorAll('.escenario')];
   const pasos = [...document.querySelectorAll('[data-paso]')];
-  const de = p => diapos.indexOf(p.closest('.escenario'));
   const total = Math.max(...pasos.map(p => +p.dataset.paso)) + 1;
-  const rango = diapos.map((_, i) => {   // primer y último paso de cada diapositiva
-    const ks = pasos.filter(p => de(p) === i).map(p => +p.dataset.paso);
-    return [Math.min(...ks), Math.max(...ks)];
-  });
-  const diapoDe = k => rango.findIndex(([a, b]) => k >= a && k <= b);
+  const {numero = '', anterior, siguiente} = document.body.dataset;
   let actual = 0, todo = false;
   const escalar = () => document.documentElement.style.setProperty('--escala',
     Math.min(innerWidth / 1920, innerHeight / 1080));
   function pintar() {
-    const d = diapoDe(actual), [a, b] = rango[d];
-    diapos.forEach((el, i) => el.classList.toggle('activa', i === d));
     for (const p of pasos) {
-      const k = +p.dataset.paso, vis = de(p) === d && (todo || k <= actual);
+      const k = +p.dataset.paso, vis = todo || k <= actual;
       p.classList.toggle('visible', vis);
       p.classList.toggle('atras', vis && !todo && p.classList.contains('panel') && k < actual);   // lo ya explicado se apaga un poco
     }
-    for (const c of document.querySelectorAll('.contador'))
-      c.textContent = `${d + 1}/${diapos.length} · ` + (todo ? 'todo' : `${actual - a + 1} de ${b - a + 1}`);
-    history.replaceState(null, '', '#' + (todo ? `todo-${d + 1}` : actual + 1));
+    document.querySelector('.contador').textContent = `${numero} · ` + (todo ? 'todo' : `${actual + 1} de ${total}`);
+    history.replaceState(null, '', '#' + (todo ? 'todo' : actual + 1));
   }
   function ir(k, verTodo = false) { actual = Math.max(0, Math.min(total - 1, k)); todo = verTodo; pintar(); }
-  function siguiente() {
-    const d = diapoDe(actual);
-    if (todo) { if (d < diapos.length - 1) ir(rango[d + 1][0]); }
-    else if (actual === rango[d][1]) ir(actual, true);
+  function siguienteBloque() {
+    if (todo) { if (siguiente) location.href = siguiente; }   // al acabar, la otra diapositiva
+    else if (actual === total - 1) ir(actual, true);
     else ir(actual + 1);
   }
-  function anterior() {
-    const d = diapoDe(actual);
-    if (todo) ir(rango[d][1]);
-    else if (actual === rango[d][0] && d > 0) ir(rango[d - 1][1], true);
+  function bloqueAnterior() {
+    if (todo) ir(total - 1);
+    else if (actual === 0) { if (anterior) location.href = anterior; }
     else ir(actual - 1);
   }
   addEventListener('keydown', ev => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     const k = ev.key;
-    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) siguiente();
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) anterior();
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) siguienteBloque();
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) bloqueAnterior();
     else if (k === 'Home') ir(0);
-    else if (k === 'End') ir(total - 1, true);
-    else if (k === 'a' || k === 'A') ir(actual, true);
+    else if (k === 'End' || k === 'a' || k === 'A') ir(total - 1, true);
     else return;
     ev.preventDefault();
   });
-  addEventListener('click', ev => { if (!ev.target.closest('a')) siguiente(); });
-  addEventListener('contextmenu', ev => { ev.preventDefault(); anterior(); });
+  addEventListener('click', ev => { if (!ev.target.closest('a')) siguienteBloque(); });
+  addEventListener('contextmenu', ev => { ev.preventDefault(); bloqueAnterior(); });
   addEventListener('resize', escalar);
+  addEventListener('beforeprint', () => ir(total - 1, true));
   escalar();
   const marca = location.hash.slice(1);
-  if (marca.startsWith('todo-')) ir(rango[Math.min(diapos.length, Math.max(1, +marca.slice(5))) - 1][0], true);
+  if (marca === 'todo') ir(total - 1, true);
   else ir((parseInt(marca, 10) || 1) - 1);
 })();
 """
@@ -491,15 +481,15 @@ def diapositiva_capas(d: dict[str, Any], pie: str) -> str:
  <section class="izquierda">
   <div data-paso="0">
    <h1><span class="b">Bronze</span>, <span class="s">Silver</span> y <span class="g">Gold</span></h1>
-   <p class="respuesta">Tres capas: <b>lo que llegó</b>, <b>lo correcto</b> y <b>lo útil</b>. Los datos solo avanzan de una
-   a otra con código, así que todo se puede rehacer.{r('R-20')}</p>
+   <p class="respuesta">Cada dato pasa por tres capas: <b>tal como llega</b>, <b>ordenado</b> y <b>listo para usar</b>.
+   Solo avanza con código, así que todo se puede volver a hacer.{r('R-20')}</p>
   </div>
   <div class="cadena" data-paso="1">
    <h2>El camino de un dato</h2>
    <ol>
-    <li><span class="que">Lo que se descarga</span><span class="palabra">Fuentes</span><span class="detalle">Red Eléctrica, MIBGAS, NASA, INE…</span></li>
-    <li class="lleno" style="--c:var(--bronce)"><span class="que"><code>data/raw</code> · tal cual llega</span><span class="palabra">Bronze</span><span class="detalle">{num(capas.get('bronze', 0))} tablas</span></li>
-    <li class="lleno" style="--c:var(--plata)"><span class="que"><code>data/curated/tablas</code> · limpio y con tipos</span><span class="palabra">Silver</span><span class="detalle">{num(capas.get('silver', 0))} tablas</span></li>
+    <li><span class="que">De dónde sale</span><span class="palabra">Fuentes</span><span class="detalle">Red Eléctrica, MIBGAS, NASA, INE…</span></li>
+    <li class="lleno" style="--c:var(--bronce)"><span class="que"><code>data/raw</code> · tal como llega</span><span class="palabra">Bronze</span><span class="detalle">{num(capas.get('bronze', 0))} tablas</span></li>
+    <li class="lleno" style="--c:var(--plata)"><span class="que"><code>data/curated/tablas</code> · ordenado</span><span class="palabra">Silver</span><span class="detalle">{num(capas.get('silver', 0))} tablas</span></li>
     <li class="lleno" style="--c:var(--oro)"><span class="que">almacén DuckDB · listo para usar</span><span class="palabra">Gold</span><span class="detalle">{num(capas.get('gold', 0))} tablas</span></li>
     <li class="final"><span class="que">Quién lo usa</span><span class="palabra">Modelos y mapa web</span><span class="detalle">solo leen{r('R-21')}</span></li>
    </ol>
@@ -507,41 +497,41 @@ def diapositiva_capas(d: dict[str, Any], pie: str) -> str:
   <div class="debiles" data-paso="7">
    <h2>Por qué merece la pena</h2>
    <ul>
-    <li><b>Se puede rehacer todo:</b> si algo sale mal, se borra Silver o Gold y se vuelve a crear desde Bronze.</li>
-    <li><b>Se sabe de dónde sale cada cifra:</b> el almacén guarda qué tablas de cada capa usa cada modelo.</li>
-    <li><b>Los errores de la fuente se ven:</b> se quedan en Bronze y se apartan con su motivo, no se borran.</li>
+    <li><b>Se puede rehacer todo:</b> si algo sale mal, se borran Silver y Gold y se vuelven a crear desde Bronze.</li>
+    <li><b>Se sabe de dónde sale cada cifra:</b> el almacén guarda qué tablas usa cada modelo.</li>
+    <li><b>Los errores de la fuente no se esconden:</b> se quedan en Bronze y se apartan con su motivo.</li>
    </ul>
   </div>
  </section>
  <section class="derecha">
   <div class="fila fila-3">
    <article class="panel capa" style="--c:var(--bronce)" data-paso="2">
-    <h2><span class="nombre">Bronze</span>Lo que llegó, tal cual</h2>
+    <h2><span class="nombre">Bronze</span>Tal como llega</h2>
     <p class="medida"><code>data/raw</code> · JSON, CSV, Excel, ZIP y PDF</p>
     <ul class="lista">
-     <li><b>Pedir solo lo que falta:</b> lo ya cerrado se lee del fichero guardado.{r('R-18')}</li>
-     <li><b>Apuntar cada descarga:</b> qué, de dónde, cuándo y tamaño.{r('R-17')}</li>
-     <li>Guardar el fichero <b>como llega</b>, en su formato.</li>
+     <li><b>Descargar solo lo que falta;</b> lo que ya está se lee del disco.{r('R-18')}</li>
+     <li><b>Apuntar cada descarga:</b> qué, de dónde, cuándo y cuánto ocupa.{r('R-17')}</li>
+     <li>Guardar el fichero <b>sin tocarlo</b>, en su formato.</li>
     </ul>
     <p class="no-se"><b>No se hace:</b> cambiar un valor o borrar una fila, aunque esté mal.{r('R-2')}</p>
    </article>
    <article class="panel capa" style="--c:var(--plata)" data-paso="3">
-    <h2><span class="nombre">Silver</span>Lo correcto y limpio</h2>
+    <h2><span class="nombre">Silver</span>Ordenado</h2>
     <p class="medida"><code>data/curated/tablas</code> · CSV y Parquet</p>
     <ul class="lista">
-     <li><b>Tipos y hora de Madrid;</b> de horas o cuartos de hora a días o meses.</li>
-     <li><b>Códigos y unidades:</b> <code>"08"</code> como texto{r('R-4')} y <code>demanda_mwh</code>.{r('R-5')}</li>
-     <li>Lo que la fuente marca como ausente (<code>-999</code>) pasa a <b>vacío</b>.</li>
+     <li><b>Cada dato en su formato:</b> fechas en hora de Madrid y números como números.</li>
+     <li><b>Juntar</b> las horas en días o meses.</li>
+     <li><b>Nombres claros:</b> códigos con su cero (<code>"08"</code>){r('R-4')} y la unidad en el nombre (<code>demanda_mwh</code>).{r('R-5')}</li>
     </ul>
-    <p class="no-se"><b>No se hace:</b> decidir qué es imposible. Guarda el valor de la fuente y apunta aparte lo sospechoso.</p>
+    <p class="no-se"><b>No se hace:</b> decidir qué está mal. Guarda el valor y apunta aparte lo sospechoso.</p>
    </article>
    <article class="panel capa" style="--c:var(--oro)" data-paso="4">
-    <h2><span class="nombre">Gold</span>Lo útil: listo para usar</h2>
-    <p class="medida">almacén DuckDB · panel de {dem['panel_provincias']} provincias × {dem['panel_meses']} meses</p>
+    <h2><span class="nombre">Gold</span>Listo para usar</h2>
+    <p class="medida">almacén DuckDB · {dem['panel_provincias']} provincias × {dem['panel_meses']} meses</p>
     <ul class="lista">
-     <li><b>Apartar lo imposible</b> y apuntar el motivo; lo real, como 2020, se queda.{r('R-10')}</li>
-     <li><b>Unir tablas y alinear fechas</b> para los modelos y el mapa.</li>
-     <li>Usar solo <b>lo que se sabía</b> en cada momento.{r('R-8')}</li>
+     <li><b>Apartar lo imposible</b> y apuntar por qué. Lo raro pero real, como 2020, se queda.{r('R-10')}</li>
+     <li><b>Unir las tablas</b> por fecha y lugar para los modelos y el mapa.</li>
+     <li>Usar solo <b>lo que ya se sabía</b> en cada fecha.{r('R-8')}</li>
     </ul>
     <p class="no-se"><b>No se hace:</b> inventar lo que falta. Se deja vacío.{r('R-1')}</p>
    </article>
@@ -559,12 +549,12 @@ def diapositiva_capas(d: dict[str, Any], pie: str) -> str:
       <div class="dato"><span class="k">codigo_ccaa</span> "{e(s['codigo_ccaa'])}"
 <span class="k">fecha</span>       {s['fecha'].date()}
 <span class="k">demanda_mwh</span> {num(s['demanda_mwh'], 1)}</div>
-      <div class="pie-paso">mismo valor, ya con formato</div></div>
+      <div class="pie-paso">el mismo valor, ordenado</div></div>
      <div class="flecha">{FLECHA['derecha']}</div>
      <div class="paso" style="--c:var(--oro)"><div class="capa-nom">Gold</div>
       <div class="dato"><span class="k">demanda_ccaa_mwh</span>
 <span class="vacio">vacío</span></div>
-      <div class="pie-paso">es un {num(r_['cociente_interanual'] * 100, 1)} % de {nombre_mes} de {r_['mes'].year - 1}: imposible</div></div>
+      <div class="pie-paso">solo un {num(r_['cociente_interanual'] * 100, 1)} % de {nombre_mes} de {r_['mes'].year - 1}: imposible</div></div>
     </div>
     {grafico_madrid(dem)}
    </article>
@@ -572,9 +562,9 @@ def diapositiva_capas(d: dict[str, Any], pie: str) -> str:
     <h2>Las reglas que lo garantizan</h2>
     <ul class="reglas">
      <li><span>{r('R-1')}</span><span><b>No inventar:</b> lo que falta queda vacío.</span></li>
-     <li><span>{r('R-2')}</span><span><b>Bronze no se edita</b> a mano.</span></li>
+     <li><span>{r('R-2')}</span><span><b>Bronze no se toca</b> a mano.</span></li>
      <li><span>{r('R-17', 'R-18')}</span><span><b>Cada descarga se apunta</b> y no se repite.</span></li>
-     <li><span>{r('R-4', 'R-5')}</span><span><b>Códigos INE como texto</b> y unidad en el nombre.</span></li>
+     <li><span>{r('R-4', 'R-5')}</span><span><b>Códigos con su cero</b> y la unidad en el nombre.</span></li>
      <li><span>{r('R-8')}</span><span><b>Nada del futuro</b> al entrenar ni al probar.</span></li>
      <li><span>{r('R-9')}</span><span><b>Huecos explicados:</b> lo rellenado va marcado.</span></li>
      <li><span>{r('R-10')}</span><span><b>Lo imposible se aparta</b> con su motivo.</span></li>
@@ -585,6 +575,12 @@ def diapositiva_capas(d: dict[str, Any], pie: str) -> str:
  </section>
  {_pie(pie)}
 </main>"""
+
+
+def _franja(valores: pd.DataFrame, desde: int, hasta: int) -> float:
+    """Precio medio (€/MWh) de los cuartos de hora entre las horas ``desde`` y ``hasta`` (sin incluir), hora de Madrid."""
+    h = valores["hora"].dt.hour
+    return float(valores.loc[(h >= desde) & (h < hasta), "value"].mean())
 
 
 def diapositiva_modelos(d: dict[str, Any], pie: str) -> str:
@@ -600,74 +596,79 @@ def diapositiva_modelos(d: dict[str, Any], pie: str) -> str:
     ej = pre["ejemplo"]
     assert h1["modelo"] == "ridge" and res["modelo"] == "ets", "los modelos elegidos han cambiado: revisa el texto"
     assert h1["sin_tiempo_test"] > h1["regla_test"], "sin el tiempo de mañana el modelo ya no gana a repetir el precio de hoy"
+    mediodia, tarde = _franja(ej["valores"], 12, 15), _franja(ej["valores"], 18, 22)
+    assert mediodia < tarde / 2, "el ejemplo ya no tiene el valle de mediodía que explica el texto"
     cat = d["cat"]
-    base = 8  # la diapositiva 1 usa los pasos 0 a 7
     return f"""
 <main class="escenario" aria-label="Qué limpiamos para cada modelo">
  <section class="izquierda">
-  <div data-paso="{base}">
+  <div data-paso="0">
    <h1>Qué limpiamos, <span class="ac">modelo a modelo</span></h1>
-   <p class="respuesta">Los dos parten de Bronze sin tocar. En la <b>demanda</b> el trabajo es apartar lo imposible sin
-   inventar nada; en el <b>precio de mañana</b>, pasar de cuartos de hora a días y no usar nada que no se supiera a tiempo.</p>
+   <p class="respuesta">En la <b>demanda</b>, quitar lo imposible sin inventar nada. En el <b>precio de mañana</b>,
+   pasar 96 precios al día a uno y juntarlo con el gas, el tiempo y el calendario.</p>
   </div>
-  <div class="cadena" data-paso="{base + 1}">
+  <div class="cadena" data-paso="1">
    <h2>En cifras</h2>
    <ol>
     <li><span class="que">Meses de demanda apartados</span><span class="valor">{len(reg)}</span><span class="detalle">con su motivo, ninguno inventado</span></li>
-    <li><span class="que">Huecos rellenados</span><span class="valor">{len(imp)}</span><span class="detalle">solo como entrada, nunca para medir</span></li>
-    <li><span class="que">Días de precio limpios</span><span class="valor">{num(len(pre['precios']))}</span><span class="detalle">ninguno recortado</span></li>
-    <li><span class="que">Variables del precio por día</span><span class="valor">{pre['resultado']['datos']['variables']}</span><span class="detalle">del pasado y del calendario</span></li>
-    <li class="final"><span class="que">Acierto en la prueba</span><span class="palabra">Precio: ML</span><span class="detalle">Ridge {pct(h1['acierto_test'])} · demanda: ETS {pct(res['acierto_test'])}</span></li>
+    <li><span class="que">Huecos rellenados</span><span class="valor">{len(imp)}</span><span class="detalle">marcados, y nunca se usan para medir</span></li>
+    <li><span class="que">Días de precio limpios</span><span class="valor">{num(len(pre['precios']))}</span><span class="detalle">sin recortar ninguno</span></li>
+    <li><span class="que">Datos por día para el precio</span><span class="valor">{pre['resultado']['datos']['variables']}</span><span class="detalle">precio, gas, tiempo y calendario</span></li>
+    <li class="final"><span class="que">Acierto en el examen final</span><span class="palabra">Precio: ML</span><span class="detalle">Ridge {pct(h1['acierto_test'])} · demanda: ETS {pct(res['acierto_test'])}</span></li>
    </ol>
   </div>
-  <div class="aviso" data-paso="{base + 7}">
-   <b>Lo que hay que decir:</b> para el precio se usa el tiempo que hizo de verdad el día previsto, porque no se guardan
-   previsiones pasadas. Es una ventaja: sin ese dato acierta un <b>{pct(h1['sin_tiempo_test'])}</b>, y sigue por encima del
-   {pct(h1['regla_test'])} de repetir el precio de hoy.
+  <div class="explica" data-paso="7">
+   <h2>¿Por qué baja la luz a mediodía?</h2>
+   <p>El {e(g.fecha(ej['dia']))} costó <b>{num(mediodia)}&nbsp;€/MWh</b> de 12 a 15&nbsp;h y <b>{num(tarde)}&nbsp;€/MWh</b> de 18 a 22&nbsp;h.
+   A mediodía hay mucha <b>energía solar</b>, que es barata. El precio de cada cuarto de hora lo marca la última central
+   que hace falta: con sol no se encienden las de gas, que son caras. Al anochecer se va el sol, sube el consumo y
+   vuelven a entrar.</p>
+   <p class="fuera">Cómo funciona el mercado eléctrico; no sale de los datos del proyecto.</p>
   </div>
  </section>
  <section class="derecha">
   <div class="fila fila-2">
-   <article class="panel" data-paso="{base + 2}">
+   <article class="panel" data-paso="2">
     <h2>Demanda por comunidad: apartar lo imposible</h2>
     <div class="capas3">
      <span class="punto" style="background:var(--bronce)"></span><p><b class="b">Bronze</b> · {num(cat[('bronze', 'api_ree_demanda_ccaa')].ficheros)} JSON de Red Eléctrica: {dem['comunidades']} comunidades × {dem['anios']} años.</p>
-     <span class="punto" style="background:var(--plata)"></span><p><b class="s">Silver</b> · mes en hora de Madrid, código <code>"13"</code> y <code>demanda_mwh</code>; registro de {len(reg)} meses imposibles.</p>
-     <span class="punto" style="background:var(--oro)"></span><p><b class="g">Gold</b> · esos meses vacíos, final cortado en {mes(dem['fin_peninsula'])} y {len(imp)} huecos rellenos y marcados.{r('R-9')}</p>
+     <span class="punto" style="background:var(--plata)"></span><p><b class="s">Silver</b> · un valor por comunidad y mes, en MWh; apunta aparte {len(reg)} meses imposibles.</p>
+     <span class="punto" style="background:var(--oro)"></span><p><b class="g">Gold</b> · esos meses quedan vacíos; {len(imp)} huecos se rellenan y se marcan.{r('R-9')}</p>
     </div>
     {grafico_apartados(reg)}
     <div class="leyenda">{leyenda}</div>
    </article>
-   <article class="panel" data-paso="{base + 3}">
-    <h2>Precio de mañana: de cuartos de hora a un precio por día</h2>
+   <article class="panel" data-paso="3">
+    <h2>Precio de mañana: de 96 precios al día a uno</h2>
     <div class="capas3">
-     <span class="punto" style="background:var(--bronce)"></span><p><b class="b">Bronze</b> · {num(cat[('bronze', 'api_ree_precios')].ficheros)} JSON de precios, {num(cat[('bronze', 'api_mibgas_mibgas_data')].ficheros)} Excel de gas y {num(cat[('bronze', 'api_nasa_power_diario')].ficheros)} JSON de la NASA.</p>
-     <span class="punto" style="background:var(--plata)"></span><p><b class="s">Silver</b> · media de los {len(ej['valores'])} valores del día; zona ES del Excel; <code>-999</code> → vacío; m/s → km/h.</p>
-     <span class="punto" style="background:var(--oro)"></span><p><b class="g">Gold</b> · calendario sin huecos, gas de ayer, tiempo de {pre['peninsulares']} capitales y días incompletos fuera.</p>
+     <span class="punto" style="background:var(--bronce)"></span><p><b class="b">Bronze</b> · {num(cat[('bronze', 'api_ree_precios')].ficheros)} JSON de precios, {num(cat[('bronze', 'api_mibgas_mibgas_data')].ficheros)} Excel de gas y {num(cat[('bronze', 'api_nasa_power_diario')].ficheros)} JSON del tiempo (NASA).</p>
+     <span class="punto" style="background:var(--plata)"></span><p><b class="s">Silver</b> · un precio por día (la media), el gas de España y el viento en km/h.</p>
+     <span class="punto" style="background:var(--oro)"></span><p><b class="g">Gold</b> · una fila por día: precio, gas de ayer, tiempo de {pre['peninsulares']} capitales y calendario.</p>
     </div>
     {grafico_cuartos(pre)}
-    <p class="nota">{e(g.fecha(ej['dia']).capitalize())}: las barras son los {len(ej['valores'])} precios que llegan en Bronze; Silver guarda solo su media.</p>
+    <p class="nota">{e(g.fecha(ej['dia']).capitalize())}: las barras son los {len(ej['valores'])} precios que llegan; la línea, su media. El hueco de mediodía es el sol (abajo a la izquierda).</p>
    </article>
   </div>
   <div class="fila fila-3">
-   <article class="panel" data-paso="{base + 4}">
-    <h2>Nada del futuro{r('R-8')}</h2>
-    <p class="medida">Lo que sabe el modelo hoy para prever mañana</p>
+   <article class="panel" data-paso="4">
+    <h2>Qué ve el modelo{r('R-8')}</h2>
+    <p class="medida">Lo que sabe hoy para prever el precio de mañana</p>
     {grafico_que_sabe_hoy()}
-    <p class="nota">En naranja, el tiempo real de mañana: la ventaja que se explica a la izquierda.</p>
+    <p class="nota">En naranja, el tiempo de mañana: es el que hizo de verdad, porque no se guardan previsiones. Sin él,
+    acierta un <b>{pct(h1['sin_tiempo_test'])}</b>.</p>
    </article>
-   <article class="panel" data-paso="{base + 5}">
-    <h2>Lo real no se recorta{r('R-10')}</h2>
-    <p class="medida">Precio diario en €/MWh (línea: media semanal)</p>
+   <article class="panel" data-paso="5">
+    <h2>Lo raro pero real se queda{r('R-10')}</h2>
+    <p class="medida">Precio diario de la luz en €/MWh desde 2015</p>
     {grafico_historico(pre)}
-    <p class="nota">El máximo y el mínimo son precios de mercado, <b>no errores</b>: se quedan.</p>
+    <p class="nota">El máximo (crisis del gas de 2022) y el mínimo son precios de verdad, <b>no errores</b>.</p>
    </article>
-   <article class="panel" data-paso="{base + 6}">
-    <h2>Se prueba como si fuera el pasado</h2>
-    <p class="medida">Cada modelo entrena solo con fechas anteriores</p>
+   <article class="panel" data-paso="6">
+    <h2>Examen con fechas que no ha visto</h2>
+    <p class="medida">Aprende con lo anterior, se elige y se examina</p>
     {grafico_validacion(dem, pre)}
-    <p class="nota">La prueba usa fechas que el modelo no vio: ETS <b>{pct(res['acierto_test'])}</b> y Ridge
-    <b>{pct(h1['acierto_test'])}</b>.</p>
+    <p class="nota">En el examen final: ETS <b>{pct(res['acierto_test'])}</b> en la demanda y Ridge
+    <b>{pct(h1['acierto_test'])}</b> en el precio.</p>
    </article>
   </div>
  </section>
@@ -675,24 +676,33 @@ def diapositiva_modelos(d: dict[str, Any], pie: str) -> str:
 </main>"""
 
 
-def pagina(d: dict[str, Any]) -> str:
-    """HTML completo con las dos diapositivas."""
-    publicacion = g.ruta_almacen_publicado().parent.name
-    pie = (f"Datos del almacén publicado {e(publicacion)} · cifras leídas con el código del proyecto · "
-           f"detalle en Capas_y_limpieza.pdf")
+def pagina(titulo: str, numero: str, escenario: str, anterior: str = "", siguiente: str = "") -> str:
+    """HTML completo de una diapositiva. ``anterior`` y ``siguiente`` son las otras diapositivas (ficheros hermanos)."""
     fuentes = "\n".join(x for x in (
         _fuente("archivo", "archivo-latin-wght-normal.woff2", "Archivo P3", "100 900"),
         _fuente("martian-mono", "martian-mono-latin-wght-normal.woff2", "Martian Mono P3", "100 800"),
     ) if x)
-    cuerpo = diapositiva_capas(d, pie) + diapositiva_modelos(d, pie)
+    datos = f' data-numero="{numero}"'
+    datos += f' data-anterior="{e(anterior)}"' if anterior else ""
+    datos += f' data-siguiente="{e(siguiente)}"' if siguiente else ""
     return (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-            f'<title>Bronze, Silver y Gold · Proyecto 3</title><style>{ESTILO.replace("__FUENTES__", fuentes)}</style></head>'
-            f'<body>{cuerpo}<script>{GUION}</script></body></html>')
+            f'<title>{e(titulo)} · Proyecto 3</title><style>{ESTILO.replace("__FUENTES__", fuentes)}</style></head>'
+            f'<body{datos}>{escenario}<script>{GUION}</script></body></html>')
 
 
 def main() -> None:
-    SALIDA.write_text(pagina(g.reunir()), encoding="utf-8")
-    print(f"{SALIDA.relative_to(g.RAIZ)}  {SALIDA.stat().st_size / 1e3:.0f} kB")
+    d = g.reunir()
+    publicacion = g.ruta_almacen_publicado().parent.name
+    pie = (f"Datos del almacén publicado {e(publicacion)} · cifras leídas con el código del proyecto · "
+           f"detalle en Capas_y_limpieza.pdf")
+    ficheros = {
+        SALIDA_1: pagina("Bronze, Silver y Gold", "1/2", diapositiva_capas(d, pie), siguiente=f"{SALIDA_2.name}#1"),
+        SALIDA_2: pagina("Qué limpiamos, modelo a modelo", "2/2", diapositiva_modelos(d, pie),
+                         anterior=f"{SALIDA_1.name}#todo"),
+    }
+    for ruta, html in ficheros.items():
+        ruta.write_text(html, encoding="utf-8")
+        print(f"{ruta.relative_to(g.RAIZ)}  {ruta.stat().st_size / 1e3:.0f} kB")
 
 
 if __name__ == "__main__":
