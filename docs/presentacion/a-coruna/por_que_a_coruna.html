@@ -1,0 +1,3338 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Por qué A Coruña · Proyecto 3</title><style>
+@page { size: A4; margin: 16mm 17mm 17mm;
+  @bottom-left { content: "Proyecto 3 · Por qué A Coruña"; font: 8pt "Segoe UI", Arial; color: #6b7078; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Segoe UI", Arial; color: #6b7078; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 9.6pt/1.5 "Segoe UI", Arial, sans-serif; color: #191919; }
+section { break-before: page; }
+section.portada { break-before: auto; }
+h1 { font-size: 34pt; line-height: 1.05; margin: 0 0 3mm; letter-spacing: -0.5pt; }
+h2 { font-size: 16pt; line-height: 1.2; margin: 0 0 3mm; }
+h2 .paso { color: #257de0; }
+h3 { font-size: 11pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p, ul, ol { margin: 0 0 2.4mm; orphans: 3; widows: 3; }
+ul, ol { padding-left: 5mm; } li { margin-bottom: 1.1mm; }
+strong { font-weight: 600; }
+.ac { color: #1d63b8; font-weight: 600; }
+.antetitulo { font-size: 9pt; letter-spacing: 0.4pt; text-transform: uppercase; color: #666; margin: 22mm 0 4mm; }
+.sub { font-size: 13pt; line-height: 1.4; color: #3d4148; max-width: 150mm; margin-bottom: 10mm; }
+.fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin: 0 0 7mm; }
+.ficha { border: 1px solid #dde1e6; border-radius: 6px; padding: 3.5mm 4mm 3mm; break-inside: avoid; }
+.ficha .grande { font-size: 25pt; font-weight: 700; line-height: 1.05; color: #1d63b8; }
+.ficha .texto { font-size: 9pt; color: #3d4148; margin-top: 1mm; }
+.tarjetas { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm; margin: 2mm 0 4mm; }
+.tarjeta { border-left: 3px solid #257de0; background: #f5f8fc; padding: 2.2mm 3mm; border-radius: 0 4px 4px 0; break-inside: avoid; }
+.tarjeta b { display: block; font-size: 9.6pt; margin-bottom: 0.6mm; }
+.tarjeta span { font-size: 9pt; color: #2f3338; }
+.caja { border: 1px solid #dde1e6; background: #f7f8fa; border-radius: 6px; padding: 3mm 4mm; margin: 2mm 0 4mm; break-inside: avoid; }
+.aviso { border: 1px solid #ebc79b; background: #fdf5ea; border-radius: 6px; padding: 3mm 4mm; margin: 2mm 0 4mm; break-inside: avoid; }
+.aviso > b:first-child, .caja > b:first-child { display: block; margin-bottom: 1mm; }
+.formula { font: 10.2pt/1.55 "Cambria Math", Cambria, Georgia, serif; background: #f4f6f9; border-radius: 5px;
+  padding: 2.4mm 4mm; margin: 1.5mm 0 3mm; break-inside: avoid; }
+.formula .r { color: #1d63b8; font-weight: 700; }
+.formulas { display: grid; grid-template-columns: 34mm 1fr; gap: 1.2mm 3mm; font-size: 9.2pt; }
+.formulas div:nth-child(odd) { color: #3d4148; font-weight: 600; }
+.formulas div:nth-child(even) { font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 10pt; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 4mm; font-size: 8.7pt; line-height: 1.35; }
+th, td { text-align: left; vertical-align: top; padding: 1.3mm 2mm; border-bottom: 1px solid #e3e6ea; }
+th { background: #f1f3f6; font-weight: 600; } tr { break-inside: avoid; } thead { display: table-header-group; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.n { white-space: nowrap; }
+tr.destacada td { background: #eef4fc; font-weight: 600; }
+tr.total td { border-top: 1.5px solid #9aa1aa; font-weight: 700; }
+td.bloque { font-weight: 600; background: #fafbfc; }
+table.compacta th, table.compacta td { padding: 0.75mm 2mm; font-size: 8.3pt; }
+table.escenarios td:first-child { width: 44mm; }
+figure { margin: 2mm 0 4mm; break-inside: avoid; }
+figure svg.grafico { width: 100%; height: auto; display: block; }
+figcaption { font-size: 8.4pt; color: #555b63; margin-top: 1mm; }
+.si { color: #0b7a1c; font-weight: 600; } .no { color: #b3261e; font-weight: 600; }
+.barra { height: 3.2mm; background: #257de0; border-radius: 0 2px 2px 0; display: inline-block; vertical-align: middle; }
+.barra.gris { background: #bcc1c8; }
+.pregunta { break-inside: avoid; margin-bottom: 3mm; }
+.pregunta b { display: block; color: #1d63b8; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.nota { font-size: 8.3pt; color: #555b63; }
+dl { margin: 0; } dt { font-weight: 600; margin-top: 1.6mm; } dd { margin: 0 0 0 0; color: #2f3338; }
+.embudo { width: 100%; height: auto; margin: 1mm 0 3mm; }
+</style></head><body>
+<section class="portada">
+<p class="antetitulo">Proyecto 3 · Predicción de viabilidad de un CPD · Preparación de la presentación</p>
+<h1>Por qué A Coruña</h1>
+<p class="sub">Qué dice exactamente el modelo, de dónde sale cada número y cómo defenderlo: los datos, las fórmulas, los
+precios y también los puntos débiles.</p>
+<div class="fichas">
+ <div class="ficha"><div class="grande">1.ª</div><div class="texto">en la lista de la web para un CPD de <b>colocation de
+ 50 MW</b>, el CPD de referencia del proyecto y el tipo que la web enseña por defecto</div></div>
+ <div class="ficha"><div class="grande">1.ª</div><div class="texto">en la lista de la web para un <b>campus de IA de
+ 300 MW</b></div></div>
+ <div class="ficha"><div class="grande">Alta</div><div class="texto">su clase de idoneidad en colocation, hiperescala y
+ campus de IA; no la pierde en ninguna prueba de quitar o cambiar un modelo</div></div>
+ <div class="ficha"><div class="grande">6,33 M€</div><div class="texto">VAN del CPD de colocation a 20 años
+ con el precio medio real de la luz (80,46 €/MWh): el mayor de su clase</div></div>
+</div>
+<div class="caja"><b>De dónde salen los números</b>
+Publicación del mapa <code>20261213T173224Z-4dac7bd76ec5</code> (generada el 2026-12-13), mes de
+referencia de los datos 2026-10, 52 provincias. Todo se lee de
+<code>frontend/public/data/provincias_simuladas.json</code> y se vuelve a calcular con el código del proyecto
+(<code>cpd.scoring</code>, <code>cpd.simulator</code>, <code>simular_provincias.py</code>). El script que crea este documento
+compara cada número con el publicado y se para si alguno no cuadra: ningún valor está escrito a mano.</div>
+<div class="caja"><b>Cómo leerlo</b>
+Las secciones 1 y 2 son la idea y lo que hay que decir. De la 3 a la 7, el cálculo paso a paso con los números de
+A Coruña. La 8 y la 9 son el dinero y los precios. La 10 y la 11, los otros tipos de CPD y la comparación con Madrid,
+Barcelona, Pontevedra y Sevilla. Al final, la robustez, los puntos débiles, las preguntas que te pueden hacer, un
+glosario y las fuentes.</div>
+</section>
+<section>
+<h2>1. La respuesta en un minuto</h2>
+<p>La web no ordena las provincias por un único número. Primero las reparte en tres <b>clases de idoneidad</b> (alta, media
+y baja) y, dentro de cada clase, las ordena por <b>VAN</b>: el dinero que deja el CPD en 20 años después de pagar la
+inversión. A Coruña encabeza la lista porque cumple las dos condiciones a la vez:</p>
+<ol>
+<li><b>Está en el tercio de mayor idoneidad.</b> Es la 7.ª de las 49 provincias que entran en el
+reparto, y para ser «alta» basta con estar entre las 17 primeras. Además tiene red eléctrica y mano de obra
+suficientes, los dos topes que pueden bajar a una provincia a «baja».</li>
+<li><b>Dentro de la clase alta es la que más dinero deja:</b> VAN de 6,33 M€, por delante de Madrid
+(6,08 M€) y Pontevedra (6,02 M€).</li>
+</ol>
+<h3>Y no es casualidad: dentro de la clase alta es la mejor en lo técnico</h3>
+<div class="tarjetas">
+<div class="tarjeta"><b>El clima más frío del grupo</b><span>14,83 °C de media: la más fría de las 17
+provincias de clase alta. PUE 1,448, el más bajo del grupo: gasta menos luz en refrigerar.</span></div>
+<div class="tarjeta"><b>Más horas de free cooling</b><span>6.487 horas al año por debajo de 18 °C
+(74 % del año), la que más de su clase (Madrid 5.395).</span></div>
+<div class="tarjeta"><b>La mejor puntuación técnica de la clase alta</b><span>72,9 sobre 100 (Madrid
+56,3, Barcelona 59,6).</span></div>
+<div class="tarjeta"><b>El menor estrés hídrico de España</b><span>0,312 sobre 1 (Madrid 0,939,
+Sevilla 0,929). Reservas de los embalses al 47,7 %.</span></div>
+<div class="tarjeta"><b>Red eléctrica de sobra</b><span>Un nudo con 465 MW libres (el CPD pide
+72,4 MW) y 435 MW ya otorgados a grandes consumos en la provincia.</span></div>
+<div class="tarjeta"><b>Gente para construirlo</b><span>6.392 parados de construcción e industria:
+10,7 veces los 600 obreros del pico de la obra.</span></div>
+<div class="tarjeta"><b>Riesgos naturales bajos</b><span>96,6 sobre 100:
+aceleración sísmica 0,04 g (el mínimo de la escala) y 3 días con más de 35 °C en el último año.</span></div>
+<div class="tarjeta"><b>Robusta</b><span>No pierde la clase alta en ninguna prueba de quitar o cambiar un modelo
+(sección 12).</span></div>
+</div>
+<div class="aviso"><b>Lo que no hay que decir</b>
+«A Coruña tiene la idoneidad más alta de España.» No es así: en colocation su idoneidad es 62,9 y es la
+7.ª; Madrid (86,9) y Barcelona (85,1) la superan porque en
+colocation la <b>demanda</b> (la población, donde están los clientes) pesa el 70 %. Las tres
+están en la misma clase, alta.<br><br>
+<b>La frase correcta:</b> «A Coruña es la primera provincia de la clasificación del modelo: está en el tercio de mayor
+idoneidad y, dentro de ese grupo, es la más rentable y la mejor en la parte técnica.»</div>
+</section>
+<section>
+<h2>2. Cómo decide la web: del dato a la lista</h2>
+<p>Este es el camino completo para el CPD de colocation, con el valor de A Coruña en cada paso.</p>
+<svg class="embudo" viewBox="0 0 680 506" role="img" aria-label="Cómo decide la web" font-family="Segoe UI, Arial, sans-serif"><line x1="18" y1="29.0" x2="18" y2="93.0" stroke="#c2c2c2" stroke-width="2"/><rect x="44" y="2" width="634" height="54" rx="7" fill="#f6f7f9" stroke="#dde1e6" stroke-width="1"/><circle cx="18" cy="29.0" r="13" fill="#257de0"/><text x="18" y="33.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">1</text><text x="60" y="24" font-size="13" font-weight="700" fill="#191919">Datos reales de las 52 provincias</text><text x="60" y="42" font-size="11" fill="#555b63">12 meses hasta 2026-10: NASA POWER, REE, INE, SEPE, MITECO, WRI…</text><text x="664" y="35" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">52</text><line x1="18" y1="93.0" x2="18" y2="157.0" stroke="#c2c2c2" stroke-width="2"/><rect x="44" y="66" width="634" height="54" rx="7" fill="#f6f7f9" stroke="#dde1e6" stroke-width="1"/><circle cx="18" cy="93.0" r="13" fill="#257de0"/><text x="18" y="97.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">2</text><text x="60" y="88" font-size="13" font-weight="700" fill="#191919">Filtros eliminatorios</text><text x="60" y="106" font-size="11" fill="#555b63">Latencia, red, agua…: los que se pueden ver por provincia (3 de 6)</text><text x="664" y="99" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">pasa</text><line x1="18" y1="157.0" x2="18" y2="221.0" stroke="#c2c2c2" stroke-width="2"/><rect x="44" y="130" width="634" height="54" rx="7" fill="#f6f7f9" stroke="#dde1e6" stroke-width="1"/><circle cx="18" cy="157.0" r="13" fill="#257de0"/><text x="18" y="161.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">3</text><text x="60" y="152" font-size="13" font-weight="700" fill="#191919">Puntuación técnica (8 bloques)</text><text x="60" y="170" font-size="11" fill="#555b63">Cada indicador, nota 0-100 frente a España; media ponderada</text><text x="664" y="163" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">72,9</text><line x1="18" y1="221.0" x2="18" y2="285.0" stroke="#c2c2c2" stroke-width="2"/><rect x="44" y="194" width="634" height="54" rx="7" fill="#f6f7f9" stroke="#dde1e6" stroke-width="1"/><circle cx="18" cy="221.0" r="13" fill="#257de0"/><text x="18" y="225.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">4</text><text x="60" y="216" font-size="13" font-weight="700" fill="#191919">Demanda</text><text x="60" y="234" font-size="11" fill="#555b63">Logaritmo de la población, nota 0-100</text><text x="664" y="227" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">58,7</text><line x1="18" y1="285.0" x2="18" y2="349.0" stroke="#c2c2c2" stroke-width="2"/><rect x="44" y="258" width="634" height="54" rx="7" fill="#f6f7f9" stroke="#dde1e6" stroke-width="1"/><circle cx="18" cy="285.0" r="13" fill="#257de0"/><text x="18" y="289.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">5</text><text x="60" y="280" font-size="13" font-weight="700" fill="#191919">Idoneidad</text><text x="60" y="298" font-size="11" fill="#555b63">0,7 × demanda + 0,3 × técnica</text><text x="664" y="291" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">62,9 · 7.ª</text><line x1="18" y1="349.0" x2="18" y2="413.0" stroke="#c2c2c2" stroke-width="2"/><rect x="44" y="322" width="634" height="54" rx="7" fill="#f6f7f9" stroke="#dde1e6" stroke-width="1"/><circle cx="18" cy="349.0" r="13" fill="#257de0"/><text x="18" y="353.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">6</text><text x="60" y="344" font-size="13" font-weight="700" fill="#191919">Clase por tercios</text><text x="60" y="362" font-size="11" fill="#555b63">49 provincias sin descarte y con VAN &gt; 0; puestos 1 a 17 = alta</text><text x="664" y="355" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">7.ª → alta</text><line x1="18" y1="413.0" x2="18" y2="477.0" stroke="#c2c2c2" stroke-width="2"/><rect x="44" y="386" width="634" height="54" rx="7" fill="#f6f7f9" stroke="#dde1e6" stroke-width="1"/><circle cx="18" cy="413.0" r="13" fill="#257de0"/><text x="18" y="417.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">7</text><text x="60" y="408" font-size="13" font-weight="700" fill="#191919">Topes: red y mano de obra</text><text x="60" y="426" font-size="11" fill="#555b63">Nudo con 465 MW libres para 72,4 MW; 6.392 parados para 600</text><text x="664" y="419" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">✓  ✓</text><rect x="44" y="450" width="634" height="54" rx="7" fill="#eef4fc" stroke="#257de0" stroke-width="1.6"/><circle cx="18" cy="477.0" r="13" fill="#257de0"/><text x="18" y="481.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">8</text><text x="60" y="472" font-size="13" font-weight="700" fill="#191919">Lista de la web</text><text x="60" y="490" font-size="11" fill="#555b63">Por clase y, dentro de cada clase, por VAN de mayor a menor</text><text x="664" y="483" text-anchor="end" font-size="15" font-weight="700" fill="#1d63b8">1.ª · 6,33 M€</text></svg>
+<div class="caja"><b>Las fórmulas, una por línea</b>
+<div class="formulas">
+<div>Nota de un indicador</div><div>nota = (x − mín) / (máx − mín) × 100 &nbsp;(100 − eso si «menos es mejor»)</div>
+<div>Nota de un bloque</div><div>media de las notas de sus indicadores</div>
+<div>Técnica</div><div>Σ peso<sub>bloque</sub> × nota<sub>bloque</sub> &nbsp;(los pesos suman 1)</div>
+<div>Demanda</div><div>(ln población − ln mín) / (ln máx − ln mín) × 100</div>
+<div>Idoneidad (colocation)</div><div>0,7 × demanda + 0,3 × técnica</div>
+<div>Idoneidad (IA)</div><div>0,1 × red otorgada + 0,9 × técnica</div>
+<div>Clase</div><div>alta si (puesto − 1) &lt; n/3; media si &lt; 2n/3; baja el resto. Sin red o sin obra: como mucho baja</div>
+<div>VAN</div><div>−inversión + Σ<sub>t=1..20</sub> flujo / (1 + 0,07)<sup>t</sup></div>
+<div>Orden de la web</div><div>clase (alta → media → baja → descartada) y, dentro, VAN de mayor a menor</div>
+</div></div>
+<p class="nota">El código está en <code>cpd/scoring.py</code> (notas, bloques y técnica), <code>cpd/simulator.py</code> (PUE,
+consumo, costes y VAN), <code>frontend/scripts/simular_provincias.py</code> (demanda, idoneidad, tercios y topes) y
+<code>frontend/src/components/Ranking.tsx</code> (orden de la lista).</p>
+</section>
+<section>
+<h2><span class="paso">3.</span> Paso 1 · La demanda: dónde están los clientes</h2>
+<p>Un CPD de colocation alquila espacio y energía a muchas empresas, así que le conviene estar cerca de ellas. El proyecto
+mide la demanda con la <b>población</b> de la provincia en escala logarítmica (cada vez que la población se multiplica por
+diez, la nota sube lo mismo) y la normaliza entre la provincia menos poblada (Ceuta,
+83.595 habitantes) y la más poblada (Madrid, 7.137.031):</p>
+<div class="formula">demanda = (ln 1.135.612 − ln 83.595) / (ln 7.137.031 − ln 83.595) × 100 = (13,943 − 11,334) / (15,781 − 11,334) × 100 = <span class='r'>58,7</span></div>
+<p><b>Por qué pesa un 70 %.</b> Se calibró con los centros de datos que ya existen (PeeringDB).
+Con la demanda, la idoneidad se parece a dónde hay CPD hoy (correlación de Spearman 0,56);
+solo con la parte técnica, no (-0,48). Es decir: hoy los CPD de colocation se
+construyen donde están los clientes.</p>
+<h3>Por eso Madrid y Barcelona tienen más idoneidad que A Coruña</h3>
+<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" class="grafico" role="img" aria-label="Idoneidad por partes" viewBox="0 0 461.47375 235.641231" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 235.641231 
+L 461.47375 235.641231 
+L 461.47375 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 67.105 206.171944 
+L 452.125 206.171944 
+L 452.125 21.002344 
+L 67.105 21.002344 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 67.105 206.171944 
+L 67.105 21.002344 
+" clip-path="url(#p7d6ac266a4)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="mc3d733fe69" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mc3d733fe69" x="67.105" y="206.171944" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="67.105" y="218.996163" transform="rotate(-0 67.105 218.996163)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 144.109 206.171944 
+L 144.109 21.002344 
+" clip-path="url(#p7d6ac266a4)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mc3d733fe69" x="144.109" y="206.171944" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="144.109" y="218.996163" transform="rotate(-0 144.109 218.996163)">20</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 221.113 206.171944 
+L 221.113 21.002344 
+" clip-path="url(#p7d6ac266a4)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mc3d733fe69" x="221.113" y="206.171944" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="221.113" y="218.996163" transform="rotate(-0 221.113 218.996163)">40</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 298.117 206.171944 
+L 298.117 21.002344 
+" clip-path="url(#p7d6ac266a4)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#mc3d733fe69" x="298.117" y="206.171944" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="298.117" y="218.996163" transform="rotate(-0 298.117 218.996163)">60</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 375.121 206.171944 
+L 375.121 21.002344 
+" clip-path="url(#p7d6ac266a4)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#mc3d733fe69" x="375.121" y="206.171944" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="375.121" y="218.996163" transform="rotate(-0 375.121 218.996163)">80</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 452.125 206.171944 
+L 452.125 21.002344 
+" clip-path="url(#p7d6ac266a4)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#mc3d733fe69" x="452.125" y="206.171944" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="452.125" y="218.996163" transform="rotate(-0 452.125 218.996163)">100</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="259.615" y="230.972413" transform="rotate(-0 259.615 230.972413)">Idoneidad (0-100)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="63.605" y="193.830579" transform="rotate(-0 63.605 193.830579)">Murcia</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #257de0" x="63.605" y="171.73924" transform="rotate(-0 63.605 171.73924)">A Coruña</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="63.605" y="149.743527" transform="rotate(-0 63.605 149.743527)">Málaga</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16"/>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="63.605" y="127.594063" transform="rotate(-0 63.605 127.594063)">Alicante/Alacant</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17"/>
+     <g id="text_12">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="63.605" y="105.502724" transform="rotate(-0 63.605 105.502724)">Sevilla</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_18"/>
+     <g id="text_13">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="63.605" y="83.469511" transform="rotate(-0 63.605 83.469511)">Valencia/València</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19"/>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="63.605" y="61.320047" transform="rotate(-0 63.605 61.320047)">Barcelona</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_20"/>
+     <g id="text_15">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="63.605" y="39.228709" transform="rotate(-0 63.605 39.228709)">Madrid</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 67.105 197.755144 
+L 245.523268 197.755144 
+L 245.523268 184.058514 
+L 67.105 184.058514 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 67.105 175.663805 
+L 225.309718 175.663805 
+L 225.309718 161.967175 
+L 67.105 161.967175 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 67.105 153.572467 
+L 252.800146 153.572467 
+L 252.800146 139.875837 
+L 67.105 139.875837 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 67.105 131.481128 
+L 260.346538 131.481128 
+L 260.346538 117.784498 
+L 67.105 117.784498 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 67.105 109.389789 
+L 258.729454 109.389789 
+L 258.729454 95.693159 
+L 67.105 95.693159 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 67.105 87.298451 
+L 278.943004 87.298451 
+L 278.943004 73.601821 
+L 67.105 73.601821 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 67.105 65.207112 
+L 325.83844 65.207112 
+L 325.83844 51.510482 
+L 67.105 51.510482 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 67.105 43.115774 
+L 336.619 43.115774 
+L 336.619 29.419144 
+L 67.105 29.419144 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 245.523268 197.755144 
+L 306.97246 197.755144 
+L 306.97246 184.058514 
+L 245.523268 184.058514 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 225.309718 175.663805 
+L 309.513592 175.663805 
+L 309.513592 161.967175 
+L 225.309718 161.967175 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 252.800146 153.572467 
+L 316.328446 153.572467 
+L 316.328446 139.875837 
+L 252.800146 139.875837 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 260.346538 131.481128 
+L 321.680224 131.481128 
+L 321.680224 117.784498 
+L 260.346538 117.784498 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 258.729454 109.389789 
+L 323.874838 109.389789 
+L 323.874838 95.693159 
+L 258.729454 95.693159 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 278.943004 87.298451 
+L 345.358954 87.298451 
+L 345.358954 73.601821 
+L 278.943004 73.601821 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 325.83844 65.207112 
+L 394.680016 65.207112 
+L 394.680016 51.510482 
+L 325.83844 51.510482 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 336.619 43.115774 
+L 401.648878 43.115774 
+L 401.648878 29.419144 
+L 336.619 29.419144 
+z
+" clip-path="url(#p7d6ac266a4)" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 67.105 206.171944 
+L 452.125 206.171944 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="156.314134" y="192.847747" transform="rotate(-0 156.314134 192.847747)">46,3</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="276.247864" y="192.847747" transform="rotate(-0 276.247864 192.847747)">16,0</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="310.82266" y="193.106536" transform="rotate(-0 310.82266 193.106536)">62,3</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="146.207359" y="170.756408" transform="rotate(-0 146.207359 170.756408)">41,1</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="267.411655" y="170.756408" transform="rotate(-0 267.411655 170.756408)">21,9</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="313.363792" y="171.015197" transform="rotate(-0 313.363792 171.015197)">62,9</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="159.952573" y="148.66507" transform="rotate(-0 159.952573 148.66507)">48,2</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="284.564296" y="148.66507" transform="rotate(-0 284.564296 148.66507)">16,5</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="320.178646" y="148.923859" transform="rotate(-0 320.178646 148.923859)">64,7</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="163.725769" y="126.573731" transform="rotate(-0 163.725769 126.573731)">50,2</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="291.013381" y="126.573731" transform="rotate(-0 291.013381 126.573731)">15,9</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="325.530424" y="126.83252" transform="rotate(-0 325.530424 126.83252)">66,1</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="162.917227" y="104.482392" transform="rotate(-0 162.917227 104.482392)">49,8</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="291.302146" y="104.482392" transform="rotate(-0 291.302146 104.482392)">16,9</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="327.725038" y="104.741181" transform="rotate(-0 327.725038 104.741181)">66,7</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="173.024002" y="82.391054" transform="rotate(-0 173.024002 82.391054)">55,0</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="312.150979" y="82.391054" transform="rotate(-0 312.150979 82.391054)">17,3</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="349.209154" y="82.649843" transform="rotate(-0 349.209154 82.649843)">72,3</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="196.47172" y="60.299715" transform="rotate(-0 196.47172 60.299715)">67,2</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="360.259228" y="60.299715" transform="rotate(-0 360.259228 60.299715)">17,9</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="398.530216" y="60.558504" transform="rotate(-0 398.530216 60.558504)">85,1</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="201.862" y="38.208377" transform="rotate(-0 201.862 38.208377)">70,0</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="369.133939" y="38.208377" transform="rotate(-0 369.133939 38.208377)">16,9</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="405.499078" y="38.467166" transform="rotate(-0 405.499078 38.467166)">86,9</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_20">
+     <path d="M 160.15275 12.11875 
+L 169.75275 12.11875 
+L 169.75275 6.51875 
+L 160.15275 6.51875 
+z
+" style="fill: #6a4ce2; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_40">
+     <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="176.15275" y="12.11875" transform="rotate(-0 176.15275 12.11875)">70 % × demanda</text>
+    </g>
+    <g id="patch_21">
+     <path d="M 252.5365 12.11875 
+L 262.1365 12.11875 
+L 262.1365 6.51875 
+L 252.5365 6.51875 
+z
+" style="fill: #00b894; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_41">
+     <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="268.5365" y="12.11875" transform="rotate(-0 268.5365 12.11875)">30 % × técnica</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7d6ac266a4">
+   <rect x="67.105" y="21.002344" width="385.02" height="185.1696"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Idoneidad de colocation de las 8 primeras provincias, partida en sus dos sumandos. Madrid saca 70,0 puntos de la demanda y A Coruña 41,1; en la parte técnica es al revés: A Coruña 21,9 y Madrid 16,9.</figcaption></figure>
+<p>A Coruña es la 7.ª en idoneidad (la 12.ª en
+demanda) y, de las provincias que tiene delante, ninguna la supera en la parte técnica. Las 6 que van
+por delante en idoneidad lo hacen solo por población.</p>
+</section>
+<section>
+<h2><span class="paso">4.</span> Paso 2 · La puntuación técnica: 72,9 sobre 100</h2>
+<p>La parte técnica mide si la provincia es buena para <b>construir y operar</b> el CPD. Tiene 8 bloques. Cada indicador
+se puntúa de 0 a 100 frente a las 52 provincias (100 = la mejor de España), cada bloque es la media de sus indicadores y
+la técnica es la media ponderada de los bloques, con los pesos del CPD de colocation.</p>
+<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" class="grafico" role="img" aria-label="Bloques técnicos" viewBox="0 0 489.265 217.166641" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 217.166641 
+L 489.265 217.166641 
+L 489.265 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 101.365 187.3625 
+L 486.385 187.3625 
+L 486.385 21.0425 
+L 101.365 21.0425 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 101.365 187.3625 
+L 101.365 21.0425 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="ma7dcab4f6d" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#ma7dcab4f6d" x="101.365" y="187.3625" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="101.365" y="200.186719" transform="rotate(-0 101.365 200.186719)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 172.665 187.3625 
+L 172.665 21.0425 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#ma7dcab4f6d" x="172.665" y="187.3625" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="172.665" y="200.186719" transform="rotate(-0 172.665 200.186719)">20</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 243.965 187.3625 
+L 243.965 21.0425 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#ma7dcab4f6d" x="243.965" y="187.3625" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="243.965" y="200.186719" transform="rotate(-0 243.965 200.186719)">40</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 315.265 187.3625 
+L 315.265 21.0425 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#ma7dcab4f6d" x="315.265" y="187.3625" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="315.265" y="200.186719" transform="rotate(-0 315.265 200.186719)">60</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 386.565 187.3625 
+L 386.565 21.0425 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#ma7dcab4f6d" x="386.565" y="187.3625" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="386.565" y="200.186719" transform="rotate(-0 386.565 200.186719)">80</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 457.865 187.3625 
+L 457.865 21.0425 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#ma7dcab4f6d" x="457.865" y="187.3625" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="457.865" y="200.186719" transform="rotate(-0 457.865 200.186719)">100</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="293.875" y="212.286484" transform="rotate(-0 293.875 212.286484)">Puntuación del bloque (0-100, 100 = la mejor provincia de España)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="182.76375" transform="rotate(-0 97.865 182.76375)">Mercado y talento · 5 %</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="161.16375" transform="rotate(-0 97.865 161.16375)">Impacto local · 5 %</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="139.56375" transform="rotate(-0 97.865 139.56375)">Riesgos naturales · 10 %</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16"/>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="117.96375" transform="rotate(-0 97.865 117.96375)">Suelo · 10 %</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17"/>
+     <g id="text_12">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="96.421875" transform="rotate(-0 97.865 96.421875)">Agua y refrigeración · 15 %</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_18"/>
+     <g id="text_13">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="74.76375" transform="rotate(-0 97.865 74.76375)">Conectividad · 15 %</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19"/>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="53.114609" transform="rotate(-0 97.865 53.114609)">Costes · 15 %</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_20"/>
+     <g id="text_15">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="97.865" y="31.621875" transform="rotate(-0 97.865 31.621875)">Energía · 25 %</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_21">
+    <path d="M 205.28475 179.8025 
+L 229.851781 179.8025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 357.15375 158.2025 
+L 390.306531 158.2025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 371.77025 136.6025 
+L 445.614667 136.6025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 373.731 115.0025 
+L 376.633213 115.0025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 282.8235 93.4025 
+L 295.370699 93.4025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 411.52 71.8025 
+L 348.646044 71.8025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 358.93625 50.2025 
+L 391.8254 50.2025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 326.3165 28.6025 
+L 370.919527 28.6025 
+" clip-path="url(#p03bbddbd65)" style="fill: none; stroke: #c2c2c2; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="PathCollection_1"/>
+   <g id="PathCollection_2"/>
+   <g id="PathCollection_3">
+    <defs>
+     <path id="md88294f63a" d="M 0 3.391165 
+C 0.899347 3.391165 1.761981 3.03385 2.397916 2.397916 
+C 3.03385 1.761981 3.391165 0.899347 3.391165 0 
+C 3.391165 -0.899347 3.03385 -1.761981 2.397916 -2.397916 
+C 1.761981 -3.03385 0.899347 -3.391165 0 -3.391165 
+C -0.899347 -3.391165 -1.761981 -3.03385 -2.397916 -2.397916 
+C -3.03385 -1.761981 -3.391165 -0.899347 -3.391165 0 
+C -3.391165 0.899347 -3.03385 1.761981 -2.397916 2.397916 
+C -1.761981 3.03385 -0.899347 3.391165 0 3.391165 
+z
+" style="stroke: #ffffff; stroke-width: 1.5"/>
+    </defs>
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="205.28475" y="179.8025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="357.15375" y="158.2025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="PathCollection_5">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="371.77025" y="136.6025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="PathCollection_6">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="373.731" y="115.0025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="PathCollection_7">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="282.8235" y="93.4025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="PathCollection_8">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="411.52" y="71.8025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="PathCollection_9">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="358.93625" y="50.2025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="PathCollection_10">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#md88294f63a" x="326.3165" y="28.6025" style="fill: #bcc1c8; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 101.365 187.3625 
+L 486.385 187.3625 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_11">
+    <defs>
+     <path id="m666b583776" d="M 0 3.807887 
+C 1.009863 3.807887 1.978501 3.406664 2.692582 2.692582 
+C 3.406664 1.978501 3.807887 1.009863 3.807887 0 
+C 3.807887 -1.009863 3.406664 -1.978501 2.692582 -2.692582 
+C 1.978501 -3.406664 1.009863 -3.807887 0 -3.807887 
+C -1.009863 -3.807887 -1.978501 -3.406664 -2.692582 -2.692582 
+C -3.406664 -1.978501 -3.807887 -1.009863 -3.807887 0 
+C -3.807887 1.009863 -3.406664 1.978501 -2.692582 2.692582 
+C -1.978501 3.406664 -1.009863 3.807887 0 3.807887 
+z
+" style="stroke: #ffffff; stroke-width: 1.5"/>
+    </defs>
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="229.851781" y="179.8025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="237.694781" y="182.002207" transform="rotate(-0 237.694781 182.002207)">36,0</text>
+   </g>
+   <g id="PathCollection_12">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="390.306531" y="158.2025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="398.149531" y="160.402207" transform="rotate(-0 398.149531 160.402207)">81,0</text>
+   </g>
+   <g id="PathCollection_13">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="445.614667" y="136.6025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="453.457667" y="138.802207" transform="rotate(-0 453.457667 138.802207)">96,6</text>
+   </g>
+   <g id="PathCollection_14">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="376.633213" y="115.0025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="384.476213" y="117.202207" transform="rotate(-0 384.476213 117.202207)">77,2</text>
+   </g>
+   <g id="PathCollection_15">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="295.370699" y="93.4025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="303.213699" y="95.602207" transform="rotate(-0 303.213699 95.602207)">54,4</text>
+   </g>
+   <g id="PathCollection_16">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="348.646044" y="71.8025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #191919" x="340.803044" y="74.002207" transform="rotate(-0 340.803044 74.002207)">69,4</text>
+   </g>
+   <g id="PathCollection_17">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="391.8254" y="50.2025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="399.6684" y="52.402207" transform="rotate(-0 399.6684 52.402207)">81,5</text>
+   </g>
+   <g id="PathCollection_18">
+    <g clip-path="url(#p03bbddbd65)">
+     <use xlink:href="#m666b583776" x="370.919527" y="28.6025" style="fill: #257de0; stroke: #ffffff; stroke-width: 1.5"/>
+    </g>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="378.762527" y="30.802207" transform="rotate(-0 378.762527 30.802207)">75,6</text>
+   </g>
+   <g id="legend_1">
+    <g id="PathCollection_19">
+     <defs>
+      <path id="m4f30e61536" d="M 0 3.807887 
+C 1.009863 3.807887 1.978501 3.406664 2.692582 2.692582 
+C 3.406664 1.978501 3.807887 1.009863 3.807887 0 
+C 3.807887 -1.009863 3.406664 -1.978501 2.692582 -2.692582 
+C 1.978501 -3.406664 1.009863 -3.807887 0 -3.807887 
+C -1.009863 -3.807887 -1.978501 -3.406664 -2.692582 -2.692582 
+C -3.406664 -1.978501 -3.807887 -1.009863 -3.807887 0 
+C -3.807887 1.009863 -3.406664 1.978501 -2.692582 2.692582 
+C -1.978501 3.406664 -1.009863 3.807887 0 3.807887 
+z
+" style="stroke: #257de0"/>
+     </defs>
+     <g>
+      <use xlink:href="#m4f30e61536" x="169.55425" y="9.9025" style="fill: #257de0; stroke: #257de0"/>
+     </g>
+    </g>
+    <g id="text_24">
+     <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="179.95425" y="12.0025" transform="rotate(-0 179.95425 12.0025)">A Coruña</text>
+    </g>
+    <g id="PathCollection_20">
+     <defs>
+      <path id="mf478d94f86" d="M 0 3.391165 
+C 0.899347 3.391165 1.761981 3.03385 2.397916 2.397916 
+C 3.03385 1.761981 3.391165 0.899347 3.391165 0 
+C 3.391165 -0.899347 3.03385 -1.761981 2.397916 -2.397916 
+C 1.761981 -3.03385 0.899347 -3.391165 0 -3.391165 
+C -0.899347 -3.391165 -1.761981 -3.03385 -2.397916 -2.397916 
+C -3.03385 -1.761981 -3.391165 -0.899347 -3.391165 0 
+C -3.391165 0.899347 -3.03385 1.761981 -2.397916 2.397916 
+C -1.761981 3.03385 -0.899347 3.391165 0 3.391165 
+z
+" style="stroke: #bcc1c8"/>
+     </defs>
+     <g>
+      <use xlink:href="#mf478d94f86" x="236.853" y="9.9025" style="fill: #bcc1c8; stroke: #bcc1c8"/>
+     </g>
+    </g>
+    <g id="text_25">
+     <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="247.253" y="12.0025" transform="rotate(-0 247.253 12.0025)">Mediana de las 52 provincias</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p03bbddbd65">
+   <rect x="101.365" y="21.0425" width="385.02" height="166.32"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Nota de cada bloque de A Coruña (azul) frente a la mediana de las 52 provincias (gris), con el peso de cada bloque en la técnica de colocation.</figcaption></figure>
+<table><thead><tr><th>Bloque</th><th class="n">Peso</th><th class="n">A Coruña</th><th class="n">Puesto en España</th><th class="n">Mediana</th><th class="n">Aporte (peso × nota)</th></tr></thead><tbody><tr><td>Energía</td><td class="n">25 %</td><td class="n">75,6</td><td class="n">11.º de 52</td><td class="n">63,1</td><td class="n">18,90</td></tr><tr><td>Agua y refrigeración</td><td class="n">15 %</td><td class="n">54,4</td><td class="n">20.º de 52</td><td class="n">50,9</td><td class="n">8,16</td></tr><tr><td>Conectividad</td><td class="n">15 %</td><td class="n">69,4</td><td class="n">49.º de 52</td><td class="n">87,0</td><td class="n">10,40</td></tr><tr><td>Costes</td><td class="n">15 %</td><td class="n">81,5</td><td class="n">17.º de 52</td><td class="n">72,2</td><td class="n">12,22</td></tr><tr><td>Riesgos naturales</td><td class="n">10 %</td><td class="n">96,6</td><td class="n">6.º de 52</td><td class="n">75,8</td><td class="n">9,66</td></tr><tr><td>Suelo</td><td class="n">10 %</td><td class="n">77,2</td><td class="n">24.º de 50</td><td class="n">76,4</td><td class="n">7,72</td></tr><tr><td>Mercado y talento</td><td class="n">5 %</td><td class="n">36,0</td><td class="n">11.º de 52</td><td class="n">29,1</td><td class="n">1,80</td></tr><tr><td>Impacto local</td><td class="n">5 %</td><td class="n">81,0</td><td class="n">16.º de 52</td><td class="n">71,8</td><td class="n">4,05</td></tr><tr class="total"><td><b>Puntuación técnica</b></td><td class="n">100 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"><b>72,9</b></td></tr></tbody></table>
+<p>Supera la mediana de España en 7 de los 8 bloques. Está en el <b>tercio de arriba</b> en 5:
+riesgos naturales (6.º), energía (11.º), mercado y talento (11.º), impacto local (16.º) y costes (17.º); a media tabla en agua y refrigeración (20.º) y suelo (24.º de 50). Su único punto flojo es la <b>conectividad</b>
+(49.º de 52): está lejos de los puntos de intercambio de internet de
+Madrid y Barcelona (sección 13). La energía sale alta porque Galicia tiene la mayor capacidad de acceso a la red del país
+y subestaciones de 400 kV; los riesgos, porque casi no hay sismos ni olas de calor.</p>
+</section>
+<section>
+<h2><span class="paso">5.</span> Cada indicador, con su valor real</h2>
+<p>Esta tabla es el detalle de la anterior: el valor de A Coruña, el mínimo y el máximo de España y la nota que sale.
+Así se puede comprobar a mano cualquier número.</p>
+<div class="formula">Ejemplo (PUE): nota = 100 − (x − mín) / (máx − mín) × 100 = 100 − (1,4483 −
+1,4134) / (1,5076 − 1,4134) × 100 = <span class="r">63,0</span></div>
+<table class="compacta"><thead><tr><th>Indicador</th><th class="n">A Coruña</th><th class="n">Mínimo de España</th><th class="n">Máximo de España</th><th>Mejor si es</th><th class="n">Nota</th></tr></thead><tbody><tr class="bloque"><td>Energía · peso 25 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>75,6</b></td></tr><tr><td>Capacidad de acceso a la red (MW)</td><td class="n">13.465 MW</td><td class="n">0 MW</td><td class="n">13.465 MW</td><td>más alto</td><td class="n">100,0</td></tr><tr><td>Tensión de la subestación (kV)</td><td class="n">400 kV</td><td class="n">220 kV</td><td class="n">400 kV</td><td>más alto</td><td class="n">100,0</td></tr><tr><td>Renovable generada frente a la demanda (%)</td><td class="n">81,2 %</td><td class="n">0,0 %</td><td class="n">302,6 %</td><td>más alto</td><td class="n">26,8</td></tr><tr class="bloque"><td>Agua y refrigeración · peso 15 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>54,4</b></td></tr><tr><td>Estrés hídrico (0-1)</td><td class="n">0,312</td><td class="n">0,312</td><td class="n">1,000</td><td>más bajo</td><td class="n">100,0</td></tr><tr><td>PUE según el clima</td><td class="n">1,448</td><td class="n">1,413</td><td class="n">1,508</td><td>más bajo</td><td class="n">63,0</td></tr><tr><td>Humedad media (%)</td><td class="n">79,4 %</td><td class="n">57,0 %</td><td class="n">79,5 %</td><td>más bajo</td><td class="n">0,3</td></tr><tr class="bloque"><td>Conectividad · peso 15 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>69,4</b></td></tr><tr><td>Latencia al punto de intercambio (ms)</td><td class="n">7,63 ms</td><td class="n">0,00 ms</td><td class="n">26,31 ms</td><td>más bajo</td><td class="n">71,0</td></tr><tr><td>Latencia a Madrid y Barcelona (ms)</td><td class="n">13,43 ms</td><td class="n">4,09 ms</td><td class="n">33,02 ms</td><td>más bajo</td><td class="n">67,7</td></tr><tr class="bloque"><td>Riesgos naturales · peso 10 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>96,6</b></td></tr><tr><td>Aceleración sísmica (g)</td><td class="n">0,04 g</td><td class="n">0,04 g</td><td class="n">0,23 g</td><td>más bajo</td><td class="n">100,0</td></tr><tr><td>Temperatura máxima histórica (°C)</td><td class="n">27,1 °C</td><td class="n">26,1 °C</td><td class="n">39,0 °C</td><td>más bajo</td><td class="n">92,8</td></tr><tr><td>Días de calor extremo</td><td class="n">3 días</td><td class="n">0 días</td><td class="n">96 días</td><td>más bajo</td><td class="n">96,9</td></tr><tr class="bloque"><td>Suelo · peso 10 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>77,2</b></td></tr><tr><td>Precio del suelo urbano (€/m²)</td><td class="n">135,2 €/m²</td><td class="n">51,7 €/m²</td><td class="n">418,3 €/m²</td><td>más bajo</td><td class="n">77,2</td></tr><tr class="bloque"><td>Costes · peso 15 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>81,5</b></td></tr><tr><td>Coste anual (OPEX)</td><td class="n">54,76 M€</td><td class="n">53,77 M€</td><td class="n">56,43 M€</td><td>más bajo</td><td class="n">63,0</td></tr><tr><td>Inversión total (CAPEX)</td><td class="n">435,00 M€</td><td class="n">435,00 M€</td><td class="n">435,00 M€</td><td>más bajo</td><td class="n">100,0</td></tr><tr class="bloque"><td>Mercado y talento · peso 5 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>36,0</b></td></tr><tr><td>Población</td><td class="n">1.135.612</td><td class="n">83.595</td><td class="n">7.137.031</td><td>más alto</td><td class="n">14,9</td></tr><tr><td>Paro registrado</td><td class="n">3,9 %</td><td class="n">2,4 %</td><td class="n">10,5 %</td><td>más bajo</td><td class="n">80,9</td></tr><tr><td>Población con estudios superiores (%)</td><td class="n">34,6 %</td><td class="n">23,8 %</td><td class="n">44,6 %</td><td>más alto</td><td class="n">51,9</td></tr><tr><td>Centros de datos que ya existen</td><td class="n">0</td><td class="n">0</td><td class="n">31</td><td>más alto</td><td class="n">0,0</td></tr><tr><td>Red otorgada a nuevos grandes consumos (MW)</td><td class="n">1.278 MW</td><td class="n">0 MW</td><td class="n">3.938 MW</td><td>más alto</td><td class="n">32,5</td></tr><tr class="bloque"><td>Impacto local · peso 5 %</td><td class="n"></td><td class="n"></td><td class="n"></td><td></td><td class="n"><b>81,0</b></td></tr><tr><td>Peso del CPD en el consumo local (%)</td><td class="n">3,25 %</td><td class="n">1,13 %</td><td class="n">249,75 %</td><td>más bajo</td><td class="n">99,1</td></tr><tr><td>Emisiones anuales (t CO₂)</td><td class="n">10.150 t</td><td class="n">9.905 t</td><td class="n">10.566 t</td><td>más bajo</td><td class="n">63,0</td></tr></tbody></table>
+<p class="nota">Capacidad de acceso a la red y red otorgada son datos de la comunidad (Galicia) publicados por REE. La
+«temperatura máxima histórica» es, en la simulación por provincia, la media mensual de máximas más alta de los últimos 12
+meses. La inversión es igual en todas las provincias (no hay precio de suelo industrial por parcela), así que su nota es
+100 para todas. No entran porque solo existen por parcela: distancia a la subestación, fibra, suelo industrial,
+autopista y aeropuerto.</p>
+</section>
+<section>
+<h2><span class="paso">6.</span> Paso 3 · Idoneidad, tercios y topes</h2>
+<div class="formula">idoneidad = 0,7 × 58,7 + 0,3 ×
+72,9 = 41,09 + 21,87 = <span class="r">62,9</span> &nbsp;→&nbsp;
+7.ª de 52</div>
+<p><b>Quién entra en el reparto de clases.</b> Las provincias que no están descartadas por un filtro eliminatorio y tienen
+VAN positivo: 49 en colocation. Se ordenan por idoneidad y se cortan en tercios: n/3 = 16,33, así que los
+puestos 1 a 17 son «alta». A Coruña es la 7.ª: <b>alta</b>.</p>
+<p><b>Los dos topes.</b> Aunque una provincia esté en el tercio alto, baja a «baja» si le falta red o mano de obra:</p>
+<ul>
+<li>Red: el CPD pide 50 MW × PUE 1,448 = 72,4 MW; el mejor nudo de la red de transporte de
+A Coruña tiene 465 MW libres → <span class="si">✓ sí</span> · cabe 6,4 veces</li>
+<li>Mano de obra: la obra necesita 600 trabajadores en el pico; hay 6.392 parados de construcción
+e industria → <span class="si">✓ sí</span> · 10,7 veces lo necesario</li>
+</ul>
+<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" class="grafico" role="img" aria-label="Idoneidad frente a VAN" viewBox="0 0 414.281159 226.389287" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 226.389287 
+L 414.281159 226.389287 
+L 414.281159 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 26.273975 196.92 
+L 411.293975 196.92 
+L 411.293975 2.88 
+L 26.273975 2.88 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 236.77338 196.92 
+L 236.77338 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke-dasharray: 2.4,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 193.318453 196.92 
+L 193.318453 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke-dasharray: 2.4,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 0.8"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_3">
+      <path d="M 33.282834 196.92 
+L 33.282834 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <defs>
+       <path id="mffa7abe2f9" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="33.282834" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="33.282834" y="209.744219" transform="rotate(-0 33.282834 209.744219)">10</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_5">
+      <path d="M 80.008562 196.92 
+L 80.008562 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="80.008562" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="80.008562" y="209.744219" transform="rotate(-0 80.008562 209.744219)">20</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_7">
+      <path d="M 126.73429 196.92 
+L 126.73429 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="126.73429" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="126.73429" y="209.744219" transform="rotate(-0 126.73429 209.744219)">30</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_9">
+      <path d="M 173.460018 196.92 
+L 173.460018 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="173.460018" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="173.460018" y="209.744219" transform="rotate(-0 173.460018 209.744219)">40</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_11">
+      <path d="M 220.185746 196.92 
+L 220.185746 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="220.185746" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="220.185746" y="209.744219" transform="rotate(-0 220.185746 209.744219)">50</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_13">
+      <path d="M 266.911475 196.92 
+L 266.911475 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="266.911475" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="266.911475" y="209.744219" transform="rotate(-0 266.911475 209.744219)">60</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_15">
+      <path d="M 313.637203 196.92 
+L 313.637203 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="313.637203" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="313.637203" y="209.744219" transform="rotate(-0 313.637203 209.744219)">70</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_17">
+      <path d="M 360.362931 196.92 
+L 360.362931 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="360.362931" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="360.362931" y="209.744219" transform="rotate(-0 360.362931 209.744219)">80</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_19">
+      <path d="M 407.088659 196.92 
+L 407.088659 2.88 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#mffa7abe2f9" x="407.088659" y="196.92" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="407.088659" y="209.744219" transform="rotate(-0 407.088659 209.744219)">90</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="218.783975" y="221.720469" transform="rotate(-0 218.783975 221.720469)">Idoneidad (0-100)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_21">
+      <path d="M 26.273975 185.68721 
+L 411.293975 185.68721 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22">
+      <defs>
+       <path id="mea327060ab" d="M 0 0 
+L -3.5 0 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mea327060ab" x="26.273975" y="185.68721" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="188.59932" transform="rotate(-0 19.273975 188.59932)">3</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_23">
+      <path d="M 26.273975 158.424301 
+L 411.293975 158.424301 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#mea327060ab" x="26.273975" y="158.424301" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="161.33641" transform="rotate(-0 19.273975 161.33641)">4</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_25">
+      <path d="M 26.273975 131.161391 
+L 411.293975 131.161391 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_26">
+      <g>
+       <use xlink:href="#mea327060ab" x="26.273975" y="131.161391" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="134.0735" transform="rotate(-0 19.273975 134.0735)">5</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_27">
+      <path d="M 26.273975 103.898481 
+L 411.293975 103.898481 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_28">
+      <g>
+       <use xlink:href="#mea327060ab" x="26.273975" y="103.898481" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="106.810591" transform="rotate(-0 19.273975 106.810591)">6</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_29">
+      <path d="M 26.273975 76.635572 
+L 411.293975 76.635572 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_30">
+      <g>
+       <use xlink:href="#mea327060ab" x="26.273975" y="76.635572" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="79.547681" transform="rotate(-0 19.273975 79.547681)">7</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_31">
+      <path d="M 26.273975 49.372662 
+L 411.293975 49.372662 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_32">
+      <g>
+       <use xlink:href="#mea327060ab" x="26.273975" y="49.372662" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="52.284772" transform="rotate(-0 19.273975 52.284772)">8</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_33">
+      <path d="M 26.273975 22.109753 
+L 411.293975 22.109753 
+" clip-path="url(#pb6435a752a)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_34">
+      <g>
+       <use xlink:href="#mea327060ab" x="26.273975" y="22.109753" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_17">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="25.021862" transform="rotate(-0 19.273975 25.021862)">9</text>
+     </g>
+    </g>
+    <g id="text_18">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="9.172656" y="99.9" transform="rotate(-90 9.172656 99.9)">VAN (millones de €)</text>
+    </g>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mb5a948431b" d="M 0 2.54951 
+C 0.676138 2.54951 1.324674 2.280877 1.802776 1.802776 
+C 2.280877 1.324674 2.54951 0.676138 2.54951 0 
+C 2.54951 -0.676138 2.280877 -1.324674 1.802776 -1.802776 
+C 1.324674 -2.280877 0.676138 -2.54951 0 -2.54951 
+C -0.676138 -2.54951 -1.324674 -2.280877 -1.802776 -1.802776 
+C -2.280877 -1.324674 -2.54951 -0.676138 -2.54951 0 
+C -2.54951 0.676138 -2.280877 1.324674 -1.802776 1.802776 
+C -1.324674 2.280877 -0.676138 2.54951 0 2.54951 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#pb6435a752a)">
+     <use xlink:href="#mb5a948431b" x="392.603683" y="101.847983" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="384.193052" y="134.119199" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="324.38412" y="142.764322" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="298.217712" y="164.773314" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="295.414169" y="147.74013" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="288.872567" y="161.57532" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="277.658392" y="158.194202" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="267.378732" y="123.419352" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="265.042445" y="164.23798" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="265.042445" y="103.363011" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="261.304387" y="106.46144" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="257.566329" y="130.43827" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="250.55747" y="138.8356" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="241.679581" y="155.394928" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="240.27781" y="123.178511" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="237.007009" y="140.388005" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="236.539751" y="117.758508" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="235.605237" y="185.16" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="235.605237" y="144.520271" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="234.203465" y="148.095638" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="233.26895" y="74.913974" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="229.998149" y="143.797313" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="229.063635" y="84.642797" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="222.054776" y="52.975837" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="221.120261" y="116.612049" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="219.718489" y="143.211024" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="218.783975" y="150.558024" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="208.037057" y="128.418633" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="207.5698" y="53.384154" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="202.42997" y="163.591958" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="196.355625" y="83.195219" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="194.019339" y="112.391341" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="192.617567" y="128.618198" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="192.15031" y="139.696863" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="191.683052" y="78.063739" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="186.543222" y="82.265799" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="182.805164" y="79.16816" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="180.936135" y="80.797664" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="175.329047" y="99.693205" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="153.367955" y="111.812004" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="152.900698" y="76.019648" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="145.424581" y="70.732007" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="144.957324" y="69.913792" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="144.490067" y="63.932201" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="144.490067" y="82.241998" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="126.73429" y="59.140363" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="108.978513" y="38.16" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#mb5a948431b" x="40.291693" y="175.711984" style="fill: #bcc1c8; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 26.273975 196.92 
+L 26.273975 2.88 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 26.273975 196.92 
+L 411.293975 196.92 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_19">
+    <g id="patch_5">
+     <path d="M 89.578714 15.14125 
+L 130.013714 15.14125 
+L 130.013714 4.3 
+L 89.578714 4.3 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="109.796214" y="11.7425" transform="rotate(-0 109.796214 11.7425)">Clase baja</text>
+   </g>
+   <g id="text_20">
+    <g id="patch_6">
+     <path d="M 191.117166 14.946094 
+L 238.974666 14.946094 
+L 238.974666 4.3 
+L 191.117166 4.3 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="215.045916" y="11.7425" transform="rotate(-0 215.045916 11.7425)">Clase media</text>
+   </g>
+   <g id="text_21">
+    <g id="patch_7">
+     <path d="M 304.701177 14.946094 
+L 343.366177 14.946094 
+L 343.366177 4.3 
+L 304.701177 4.3 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="324.033677" y="11.7425" transform="rotate(-0 324.033677 11.7425)">Clase alta</text>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m8442329e71" d="M 0 4.743416 
+C 1.257969 4.743416 2.464584 4.24362 3.354102 3.354102 
+C 4.24362 2.464584 4.743416 1.257969 4.743416 0 
+C 4.743416 -1.257969 4.24362 -2.464584 3.354102 -3.354102 
+C 2.464584 -4.24362 1.257969 -4.743416 0 -4.743416 
+C -1.257969 -4.743416 -2.464584 -4.24362 -3.354102 -3.354102 
+C -4.24362 -2.464584 -4.743416 -1.257969 -4.743416 0 
+C -4.743416 1.257969 -4.24362 2.464584 -3.354102 3.354102 
+C -2.464584 4.24362 -1.257969 4.743416 0 4.743416 
+z
+" style="stroke: #ffffff; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#pb6435a752a)">
+     <use xlink:href="#m8442329e71" x="280.461936" y="95.009219" style="fill: #257de0; stroke: #ffffff; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="patch_8">
+    <path d="M 380.935561 95.887534 
+Q 384.987783 97.957539 389.040006 100.027543 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #191919" x="382.603683" y="92.099902" transform="rotate(-0 382.603683 92.099902)">Madrid</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 370.112131 140.079648 
+Q 375.31169 137.878676 380.511249 135.677705 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #191919" x="374.193052" y="148.371117" transform="rotate(-0 374.193052 148.371117)">Barcelona</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 292.680791 91.008975 
+Q 288.473102 92.3865 284.265412 93.764026 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #257de0" x="292.461936" y="87.221294" transform="rotate(-0 292.461936 87.221294)">A Coruña</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 116.97573 38.16 
+Q 114.978378 38.16 112.981026 38.16 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="118.978513" y="40.372075" transform="rotate(-0 118.978513 40.372075)">Soria</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb6435a752a">
+   <rect x="26.273975" y="2.88" width="385.02" height="194.04"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Cada punto es una de las 49 provincias del reparto (colocation). Las líneas discontinuas son los cortes de los tercios. Dentro de la clase alta, A Coruña es el punto más alto: el mayor VAN. Soria tiene más VAN pero menos idoneidad (clase baja).</figcaption></figure>
+</section>
+<section>
+<h2><span class="paso">7.</span> Paso 4 · Dentro de la clase alta decide el VAN, y el VAN lo decide el clima</h2>
+<p>En colocation todas las provincias tienen la misma inversión (435 M€), el mismo alquiler y el mismo
+personal, y el suelo no entra en el VAN. Lo único que cambia de una a otra es <b>cuánta luz gasta el CPD</b>, y eso depende
+del PUE, que depende de la temperatura:</p>
+<div class="formula">PUE = 1,45 + 0,01 × (temperatura media − 15) = 1,45 + 0,01 × (14,83 − 15) =
+<span class="r">1,4483</span><br>
+consumo = 50 MW × 0,8 × PUE × 8.760 h = <span class="r">507.494 MWh</span> al año</div>
+<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" class="grafico" role="img" aria-label="VAN de la clase alta" viewBox="0 0 467.55625 254.317028" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M -0 254.317028 
+L 467.55625 254.317028 
+L 467.55625 0 
+L -0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 79.65625 224.68156 
+L 464.67625 224.68156 
+L 464.67625 5.69356 
+L 79.65625 5.69356 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 79.65625 224.68156 
+L 79.65625 5.69356 
+" clip-path="url(#p1993e5ee5d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="mfe15eb6f5a" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mfe15eb6f5a" x="79.65625" y="224.68156" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="79.65625" y="237.505778" transform="rotate(-0 79.65625 237.505778)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 122.077755 224.68156 
+L 122.077755 5.69356 
+" clip-path="url(#p1993e5ee5d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mfe15eb6f5a" x="122.077755" y="224.68156" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="122.077755" y="237.505778" transform="rotate(-0 122.077755 237.505778)">1</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 164.499261 224.68156 
+L 164.499261 5.69356 
+" clip-path="url(#p1993e5ee5d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mfe15eb6f5a" x="164.499261" y="224.68156" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="164.499261" y="237.505778" transform="rotate(-0 164.499261 237.505778)">2</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 206.920766 224.68156 
+L 206.920766 5.69356 
+" clip-path="url(#p1993e5ee5d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#mfe15eb6f5a" x="206.920766" y="224.68156" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="206.920766" y="237.505778" transform="rotate(-0 206.920766 237.505778)">3</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 249.342271 224.68156 
+L 249.342271 5.69356 
+" clip-path="url(#p1993e5ee5d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#mfe15eb6f5a" x="249.342271" y="224.68156" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="249.342271" y="237.505778" transform="rotate(-0 249.342271 237.505778)">4</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 291.763776 224.68156 
+L 291.763776 5.69356 
+" clip-path="url(#p1993e5ee5d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#mfe15eb6f5a" x="291.763776" y="224.68156" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="291.763776" y="237.505778" transform="rotate(-0 291.763776 237.505778)">5</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 334.185282 224.68156 
+L 334.185282 5.69356 
+" clip-path="url(#p1993e5ee5d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#mfe15eb6f5a" x="334.185282" y="224.68156" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="334.185282" y="237.505778" transform="rotate(-0 334.185282 237.505778)">6</text>
+     </g>
+    </g>
+    <g id="text_8">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="272.16625" y="249.482028" transform="rotate(-0 272.16625 249.482028)">VAN con el precio medio de la luz (millones de €)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_15"/>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="213.630824" transform="rotate(-0 76.15625 213.630824)">17. Sevilla</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_16"/>
+     <g id="text_10">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="201.753697" transform="rotate(-0 76.15625 201.753697)">16. Cádiz</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_17"/>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="189.818445" transform="rotate(-0 76.15625 189.818445)">15. Málaga</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_18"/>
+     <g id="text_12">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="177.787569" transform="rotate(-0 76.15625 177.787569)">14. Murcia</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_19"/>
+     <g id="text_13">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="165.840676" transform="rotate(-0 76.15625 165.840676)">13. Tarragona</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_20"/>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="153.954565" transform="rotate(-0 76.15625 153.954565)">12. Alicante/Alacant</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_21"/>
+     <g id="text_15">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="142.077438" transform="rotate(-0 76.15625 142.077438)">11. Valencia/València</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_22"/>
+     <g id="text_16">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="130.142186" transform="rotate(-0 76.15625 130.142186)">10. Almería</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_23"/>
+     <g id="text_17">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="118.14881" transform="rotate(-0 76.15625 118.14881)">9. Granada</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_24"/>
+     <g id="text_18">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="106.213558" transform="rotate(-0 76.15625 106.213558)">8. Barcelona</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_25"/>
+     <g id="text_19">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="94.229165" transform="rotate(-0 76.15625 94.229165)">7. Zaragoza</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_26"/>
+     <g id="text_20">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="82.343054" transform="rotate(-0 76.15625 82.343054)">6. Bizkaia</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_27"/>
+     <g id="text_21">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="70.407802" transform="rotate(-0 76.15625 70.407802)">5. Toledo</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_28"/>
+     <g id="text_22">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="58.435051" transform="rotate(-0 76.15625 58.435051)">4. Asturias</text>
+     </g>
+    </g>
+    <g id="ytick_15">
+     <g id="line2d_29"/>
+     <g id="text_23">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="46.537299" transform="rotate(-0 76.15625 46.537299)">3. Pontevedra</text>
+     </g>
+    </g>
+    <g id="ytick_16">
+     <g id="line2d_30"/>
+     <g id="text_24">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="76.15625" y="34.602047" transform="rotate(-0 76.15625 34.602047)">2. Madrid</text>
+     </g>
+    </g>
+    <g id="ytick_17">
+     <g id="line2d_31"/>
+     <g id="text_25">
+      <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #257de0" x="76.15625" y="22.629295" transform="rotate(-0 76.15625 22.629295)">1. A Coruña</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 79.65625 214.72756 
+L 239.463109 214.72756 
+L 239.463109 206.611588 
+L 79.65625 206.611588 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 79.65625 202.792308 
+L 240.296097 202.792308 
+L 240.296097 194.676337 
+L 79.65625 194.676337 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 79.65625 190.857056 
+L 244.439236 190.857056 
+L 244.439236 182.741085 
+L 79.65625 182.741085 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 79.65625 178.921804 
+L 249.700309 178.921804 
+L 249.700309 170.805833 
+L 79.65625 170.805833 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 79.65625 166.986552 
+L 254.056022 166.986552 
+L 254.056022 158.870581 
+L 79.65625 158.870581 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 79.65625 155.051301 
+L 265.967005 155.051301 
+L 265.967005 146.935329 
+L 79.65625 146.935329 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 79.65625 143.116049 
+L 273.709438 143.116049 
+L 273.709438 135.000078 
+L 79.65625 135.000078 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 79.65625 131.180797 
+L 277.407024 131.180797 
+L 277.407024 123.064826 
+L 79.65625 123.064826 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 79.65625 119.245545 
+L 279.822589 119.245545 
+L 279.822589 111.129574 
+L 79.65625 111.129574 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 79.65625 107.310293 
+L 287.161382 107.310293 
+L 287.161382 99.194322 
+L 79.65625 99.194322 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 79.65625 95.375042 
+L 292.888964 95.375042 
+L 292.888964 87.25907 
+L 79.65625 87.25907 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 79.65625 83.43979 
+L 303.810508 83.43979 
+L 303.810508 75.323819 
+L 79.65625 75.323819 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 79.65625 71.504538 
+L 304.18526 71.504538 
+L 304.18526 63.388567 
+L 79.65625 63.388567 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 79.65625 59.569286 
+L 330.197278 59.569286 
+L 330.197278 51.453315 
+L 79.65625 51.453315 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 79.65625 47.634034 
+L 335.018483 47.634034 
+L 335.018483 39.518063 
+L 79.65625 39.518063 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 79.65625 35.698783 
+L 337.375888 35.698783 
+L 337.375888 27.582811 
+L 79.65625 27.582811 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #bcc1c8; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 79.65625 23.763531 
+L 348.01711 23.763531 
+L 348.01711 15.64756 
+L 79.65625 15.64756 
+z
+" clip-path="url(#p1993e5ee5d)" style="fill: #257de0; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 79.65625 224.68156 
+L 464.67625 224.68156 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="242.856829" y="212.739886" transform="rotate(-0 242.856829 212.739886)">3,77 M€</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="212.739886" transform="rotate(-0 422.254745 212.739886)">19,1 °C</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="212.739886" transform="rotate(-0 460.434099 212.739886)">1,491</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="243.689818" y="200.804635" transform="rotate(-0 243.689818 200.804635)">3,79 M€</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="200.804635" transform="rotate(-0 422.254745 200.804635)">19,1 °C</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="200.804635" transform="rotate(-0 460.434099 200.804635)">1,491</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="247.832956" y="188.869383" transform="rotate(-0 247.832956 188.869383)">3,88 M€</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="188.869383" transform="rotate(-0 422.254745 188.869383)">18,9 °C</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="188.869383" transform="rotate(-0 460.434099 188.869383)">1,489</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="253.094029" y="176.934131" transform="rotate(-0 253.094029 176.934131)">4,01 M€</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="176.934131" transform="rotate(-0 422.254745 176.934131)">18,7 °C</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="176.934131" transform="rotate(-0 460.434099 176.934131)">1,487</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="257.449742" y="164.998879" transform="rotate(-0 257.449742 164.998879)">4,11 M€</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="164.998879" transform="rotate(-0 422.254745 164.998879)">18,5 °C</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="164.998879" transform="rotate(-0 460.434099 164.998879)">1,485</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="269.360725" y="153.063627" transform="rotate(-0 269.360725 153.063627)">4,39 M€</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="153.063627" transform="rotate(-0 422.254745 153.063627)">18,1 °C</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="153.063627" transform="rotate(-0 460.434099 153.063627)">1,481</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="277.103159" y="141.128376" transform="rotate(-0 277.103159 141.128376)">4,57 M€</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="141.128376" transform="rotate(-0 422.254745 141.128376)">17,8 °C</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="141.128376" transform="rotate(-0 460.434099 141.128376)">1,478</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="280.800744" y="129.193124" transform="rotate(-0 280.800744 129.193124)">4,66 M€</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="129.193124" transform="rotate(-0 422.254745 129.193124)">17,6 °C</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="129.193124" transform="rotate(-0 460.434099 129.193124)">1,476</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="283.21631" y="117.257872" transform="rotate(-0 283.21631 117.257872)">4,72 M€</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="117.257872" transform="rotate(-0 422.254745 117.257872)">17,5 °C</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="117.257872" transform="rotate(-0 460.434099 117.257872)">1,475</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="290.555103" y="105.32262" transform="rotate(-0 290.555103 105.32262)">4,89 M€</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="105.32262" transform="rotate(-0 422.254745 105.32262)">17,2 °C</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="105.32262" transform="rotate(-0 460.434099 105.32262)">1,472</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="296.282685" y="93.387368" transform="rotate(-0 296.282685 93.387368)">5,03 M€</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="93.387368" transform="rotate(-0 422.254745 93.387368)">17,0 °C</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="93.387368" transform="rotate(-0 460.434099 93.387368)">1,470</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="307.204229" y="81.452117" transform="rotate(-0 307.204229 81.452117)">5,28 M€</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="81.452117" transform="rotate(-0 422.254745 81.452117)">16,6 °C</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="81.452117" transform="rotate(-0 460.434099 81.452117)">1,466</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="307.57898" y="69.516865" transform="rotate(-0 307.57898 69.516865)">5,29 M€</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="69.516865" transform="rotate(-0 422.254745 69.516865)">16,6 °C</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="69.516865" transform="rotate(-0 460.434099 69.516865)">1,466</text>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="333.590999" y="57.581613" transform="rotate(-0 333.590999 57.581613)">5,91 M€</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="57.581613" transform="rotate(-0 422.254745 57.581613)">15,5 °C</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="57.581613" transform="rotate(-0 460.434099 57.581613)">1,455</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="338.412203" y="45.646361" transform="rotate(-0 338.412203 45.646361)">6,02 M€</text>
+   </g>
+   <g id="text_69">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="45.646361" transform="rotate(-0 422.254745 45.646361)">15,3 °C</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="45.646361" transform="rotate(-0 460.434099 45.646361)">1,453</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="340.769608" y="33.711109" transform="rotate(-0 340.769608 33.711109)">6,08 M€</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="33.711109" transform="rotate(-0 422.254745 33.711109)">15,2 °C</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="33.711109" transform="rotate(-0 460.434099 33.711109)">1,453</text>
+   </g>
+   <g id="text_74">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="351.410831" y="21.775858" transform="rotate(-0 351.410831 21.775858)">6,33 M€</text>
+   </g>
+   <g id="text_75">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="21.775858" transform="rotate(-0 422.254745 21.775858)">14,8 °C</text>
+   </g>
+   <g id="text_76">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="21.775858" transform="rotate(-0 460.434099 21.775858)">1,448</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="422.254745" y="8.432344" transform="rotate(-0 422.254745 8.432344)">Temp. media</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 7.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="460.434099" y="8.578975" transform="rotate(-0 460.434099 8.578975)">PUE</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1993e5ee5d">
+   <rect x="79.65625" y="5.69356" width="385.02" height="218.988"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Las 17 provincias de clase alta en el orden en que las enseña la web (VAN de mayor a menor), con su temperatura media y su PUE.</figcaption></figure>
+<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" class="grafico" role="img" aria-label="Temperatura frente a VAN" viewBox="0 0 414.173975 171.238984" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 171.238984 
+L 414.173975 171.238984 
+L 414.173975 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 26.273975 141.48 
+L 411.293975 141.48 
+L 411.293975 2.88 
+L 26.273975 2.88 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 77.30956 141.48 
+L 77.30956 2.88 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m44dd2fdc2b" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m44dd2fdc2b" x="77.30956" y="141.48" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="77.30956" y="154.304219" transform="rotate(-0 77.30956 154.304219)">12</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 147.173468 141.48 
+L 147.173468 2.88 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m44dd2fdc2b" x="147.173468" y="141.48" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="147.173468" y="154.304219" transform="rotate(-0 147.173468 154.304219)">14</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 217.037377 141.48 
+L 217.037377 2.88 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m44dd2fdc2b" x="217.037377" y="141.48" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="217.037377" y="154.304219" transform="rotate(-0 217.037377 154.304219)">16</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 286.901285 141.48 
+L 286.901285 2.88 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m44dd2fdc2b" x="286.901285" y="141.48" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="286.901285" y="154.304219" transform="rotate(-0 286.901285 154.304219)">18</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 356.765194 141.48 
+L 356.765194 2.88 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m44dd2fdc2b" x="356.765194" y="141.48" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="356.765194" y="154.304219" transform="rotate(-0 356.765194 154.304219)">20</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="218.783975" y="166.403984" transform="rotate(-0 218.783975 166.403984)">Temperatura media de los últimos 12 meses (°C)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_11">
+      <path d="M 26.273975 126.882986 
+L 411.293975 126.882986 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <defs>
+       <path id="m082302a132" d="M 0 0 
+L -3.5 0 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m082302a132" x="26.273975" y="126.882986" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="129.795095" transform="rotate(-0 19.273975 129.795095)">3</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_13">
+      <path d="M 26.273975 105.833383 
+L 411.293975 105.833383 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m082302a132" x="26.273975" y="105.833383" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="108.745492" transform="rotate(-0 19.273975 108.745492)">4</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15">
+      <path d="M 26.273975 84.78378 
+L 411.293975 84.78378 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m082302a132" x="26.273975" y="84.78378" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="87.695889" transform="rotate(-0 19.273975 87.695889)">5</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_17">
+      <path d="M 26.273975 63.734177 
+L 411.293975 63.734177 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m082302a132" x="26.273975" y="63.734177" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="66.646287" transform="rotate(-0 19.273975 66.646287)">6</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_19">
+      <path d="M 26.273975 42.684574 
+L 411.293975 42.684574 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m082302a132" x="26.273975" y="42.684574" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="45.596684" transform="rotate(-0 19.273975 45.596684)">7</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_21">
+      <path d="M 26.273975 21.634971 
+L 411.293975 21.634971 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m082302a132" x="26.273975" y="21.634971" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="19.273975" y="24.547081" transform="rotate(-0 19.273975 24.547081)">8</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="9.172656" y="72.18" transform="rotate(-90 9.172656 72.18)">VAN (millones de €)</text>
+    </g>
+   </g>
+   <g id="line2d_23">
+    <path d="M 43.774884 9.18 
+L 393.793066 135.18 
+" clip-path="url(#p974d810d65)" style="fill: none; stroke: #c2c2c2; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="md6b3a54360" d="M 0 2.44949 
+C 0.649612 2.44949 1.272706 2.191396 1.732051 1.732051 
+C 2.191396 1.272706 2.44949 0.649612 2.44949 0 
+C 2.44949 -0.649612 2.191396 -1.272706 1.732051 -1.732051 
+C 1.272706 -2.191396 0.649612 -2.44949 0 -2.44949 
+C -0.649612 -2.44949 -1.272706 -2.191396 -1.732051 -1.732051 
+C -2.191396 -1.272706 -2.44949 -0.649612 -2.44949 0 
+C -2.44949 0.649612 -2.191396 1.272706 -1.732051 1.732051 
+C -1.272706 2.191396 -0.649612 2.44949 0 2.44949 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#p974d810d65)">
+     <use xlink:href="#md6b3a54360" x="142.282995" y="44.639977" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="213.544181" y="70.291486" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="289.346522" y="97.58417" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="273.627143" y="91.907618" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="109.446958" y="32.876343" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="280.962853" y="94.539934" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="369.690017" y="126.475929" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="260.003681" y="87.067494" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="87.090507" y="24.732231" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="272.229865" y="91.37399" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="324.627796" y="110.322106" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="295.284954" y="99.759857" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="247.777497" y="82.666106" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="290.045161" y="97.858657" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="135.645923" y="42.209022" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="282.360131" y="95.098128" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="270.133947" y="90.709012" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="186.297257" y="60.487297" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="225.071726" y="74.435458" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="323.230518" y="109.823314" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="212.146903" y="69.844182" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="279.565575" y="94.087263" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="86.042548" y="24.416971" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="248.476136" y="82.820189" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="145.77619" y="45.898112" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="139.837758" y="43.787258" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="190.838411" y="62.150994" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="319.038683" y="108.266275" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="311.702973" y="105.655724" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="133.200687" y="41.355334" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="148.920066" y="47.031654" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="200.968678" y="65.713029" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="122.371781" y="37.49471" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="383.313479" y="131.451255" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="194.331607" y="63.320742" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="151.015983" y="47.749256" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="366.196822" y="125.2167" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="222.62649" y="73.550281" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="124.118379" y="38.126451" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="326.025074" y="110.735436" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="54.25447" y="12.977711" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="305.764541" y="103.494414" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="99.316691" y="29.176581" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="236.599271" y="78.620225" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="278.866936" y="93.742365" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="154.159859" y="48.866927" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="237.29791" y="78.806177" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="148.920066" y="47.013278" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="252.318651" y="84.22546" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="309.257736" y="104.735204" style="fill: #bcc1c8; stroke: #ffffff"/>
+     <use xlink:href="#md6b3a54360" x="349.429484" y="119.181147" style="fill: #bcc1c8; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 26.273975 141.48 
+L 26.273975 2.88 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 26.273975 141.48 
+L 411.293975 141.48 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m5e2c63eb1a" d="M 0 4.743416 
+C 1.257969 4.743416 2.464584 4.24362 3.354102 3.354102 
+C 4.24362 2.464584 4.743416 1.257969 4.743416 0 
+C 4.743416 -1.257969 4.24362 -2.464584 3.354102 -3.354102 
+C 2.464584 -4.24362 1.257969 -4.743416 0 -4.743416 
+C -1.257969 -4.743416 -2.464584 -4.24362 -3.354102 -3.354102 
+C -4.24362 -2.464584 -4.743416 -1.257969 -4.743416 0 
+C -4.743416 1.257969 -4.24362 2.464584 -3.354102 3.354102 
+C -2.464584 4.24362 -1.257969 4.743416 0 4.743416 
+z
+" style="stroke: #ffffff; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p974d810d65)">
+     <use xlink:href="#m5e2c63eb1a" x="176.16699" y="56.870807" style="fill: #257de0; stroke: #ffffff; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="patch_5">
+    <path d="M 190.436143 50.872272 
+Q 185.146175 53.096094 179.856207 55.319916 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #257de0" x="186.16699" y="47.082882" transform="rotate(-0 186.16699 47.082882)">A Coruña</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 204.192662 70.109735 
+Q 199.232093 67.153381 194.271523 64.197028 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="200.838411" y="78.402913" transform="rotate(-0 200.838411 78.402913)">Madrid</text>
+   </g>
+   <g id="patch_7">
+    <path d="M 371.364609 127.492515 
+Q 375.441403 128.843184 379.518196 130.193853 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #191919" x="373.313479" y="123.703174" transform="rotate(-0 373.313479 123.703174)">Las Palmas</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 315.213553 116.695885 
+Q 318.867984 114.681177 322.522416 112.66647 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #191919" x="316.025074" y="124.987355" transform="rotate(-0 316.025074 124.987355)">Sevilla</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 62.251686 10.50652 
+Q 60.164522 11.151467 58.077358 11.796414 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.7; stroke-linecap: round"/>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="64.25447" y="9.189787" transform="rotate(-0 64.25447 9.189787)">Soria</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="390.29987" y="19.016461" transform="rotate(-0 390.29987 19.016461)">Recta: -0,60 M€ por cada °C más</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p974d810d65">
+   <rect x="26.273975" y="2.88" width="385.02" height="138.6"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Las 52 provincias: cuanto más calor, menos VAN. La recta baja 0,60 M€ por cada grado de temperatura media.</figcaption></figure>
+<p><b>Ojo con el tamaño:</b> A Coruña le saca 0,25 M€ de VAN a Madrid sobre una inversión de
+435 M€. El VAN desempata dentro de la clase; la razón de fondo es física (menos calor, menos
+refrigeración) y va en la misma dirección que el resto de la parte técnica.</p>
+</section>
+<section>
+<h2>8. El VAN de A Coruña, paso a paso</h2>
+<p>Así se calcula el VAN del CPD de colocation (50 MW de TI) en A Coruña con las fórmulas de
+<code>cpd/simulator.py</code>. Cada línea se puede rehacer con una calculadora.</p>
+<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" class="grafico" role="img" aria-label="Cascada del flujo de caja" viewBox="0 0 422.798975 171.189313" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 171.189313 
+L 422.798975 171.189313 
+L 422.798975 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 34.898975 147.024 
+L 419.918975 147.024 
+L 419.918975 2.88 
+L 34.898975 2.88 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="67.478996" y="156.4465" transform="rotate(-0 67.478996 156.4465)">Alquiler</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(100.043901 157.088141)">Energía</text>
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(93.030151 165.943922)">repercutida</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="158.867555" y="156.56275" transform="rotate(-0 158.867555 156.56275)">Energía</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="204.561835" y="156.348219" transform="rotate(-0 204.561835 156.348219)">Agua</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="250.256114" y="156.4465" transform="rotate(-0 250.256114 156.4465)">Personal</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(279.780394 156.896891)">Manteni-</text>
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(283.481019 165.478766)">miento</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7"/>
+     <g id="text_7">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(323.332799 156.873609)">Impuestos</text>
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(329.691549 165.686891)">locales</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8"/>
+     <g id="text_8">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(365.315828 156.971891)">Flujo de caja</text>
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(369.530203 165.827672)">de un año</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_9">
+      <path d="M 34.898975 147.024 
+L 419.918975 147.024 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <defs>
+       <path id="m3984b03799" d="M 0 0 
+L -3.5 0 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m3984b03799" x="34.898975" y="147.024" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="27.898975" y="149.936109" transform="rotate(-0 27.898975 149.936109)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_11">
+      <path d="M 34.898975 120.327233 
+L 419.918975 120.327233 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m3984b03799" x="34.898975" y="120.327233" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="27.898975" y="123.239342" transform="rotate(-0 27.898975 123.239342)">20</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_13">
+      <path d="M 34.898975 93.630466 
+L 419.918975 93.630466 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m3984b03799" x="34.898975" y="93.630466" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="27.898975" y="96.542575" transform="rotate(-0 27.898975 96.542575)">40</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_15">
+      <path d="M 34.898975 66.933699 
+L 419.918975 66.933699 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m3984b03799" x="34.898975" y="66.933699" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="27.898975" y="69.845808" transform="rotate(-0 27.898975 69.845808)">60</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_17">
+      <path d="M 34.898975 40.236932 
+L 419.918975 40.236932 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m3984b03799" x="34.898975" y="40.236932" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="27.898975" y="43.149041" transform="rotate(-0 27.898975 43.149041)">80</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_19">
+      <path d="M 34.898975 13.540165 
+L 419.918975 13.540165 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m3984b03799" x="34.898975" y="13.540165" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="27.898975" y="16.452274" transform="rotate(-0 27.898975 16.452274)">100</text>
+     </g>
+    </g>
+    <g id="text_15">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="9.172656" y="74.952" transform="rotate(-90 9.172656 74.952)">Millones de € al año</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 52.399884 147.024 
+L 82.558108 147.024 
+L 82.558108 61.928055 
+L 52.399884 61.928055 
+z
+" clip-path="url(#p8706892031)" style="fill: #00b894; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 98.094163 61.928055 
+L 128.252388 61.928055 
+L 128.252388 18.324 
+L 98.094163 18.324 
+z
+" clip-path="url(#p8706892031)" style="fill: #00b894; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 143.788443 72.82907 
+L 173.946667 72.82907 
+L 173.946667 18.324 
+L 143.788443 18.324 
+z
+" clip-path="url(#p8706892031)" style="fill: #f47230; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 189.482723 73.296797 
+L 219.640947 73.296797 
+L 219.640947 72.82907 
+L 189.482723 72.82907 
+z
+" clip-path="url(#p8706892031)" style="fill: #f47230; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 235.177002 76.900861 
+L 265.335227 76.900861 
+L 265.335227 73.296797 
+L 235.177002 73.296797 
+z
+" clip-path="url(#p8706892031)" style="fill: #f47230; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 280.871282 88.513954 
+L 311.029506 88.513954 
+L 311.029506 76.900861 
+L 280.871282 76.900861 
+z
+" clip-path="url(#p8706892031)" style="fill: #f47230; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 326.565561 91.417228 
+L 356.723786 91.417228 
+L 356.723786 88.513954 
+L 326.565561 88.513954 
+z
+" clip-path="url(#p8706892031)" style="fill: #f47230; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 372.259841 147.024 
+L 402.418066 147.024 
+L 402.418066 91.417227 
+L 372.259841 91.417227 
+z
+" clip-path="url(#p8706892031)" style="fill: #3d4148; stroke: #ffffff; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_21">
+    <path d="M 82.558108 61.928055 
+L 98.094163 61.928055 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 128.252388 18.324 
+L 143.788443 18.324 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 173.946667 72.82907 
+L 189.482723 72.82907 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 219.640947 73.296797 
+L 235.177002 73.296797 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 265.335227 76.900861 
+L 280.871282 76.900861 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 311.029506 88.513954 
+L 326.565561 88.513954 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 356.723786 91.417228 
+L 372.259841 91.417228 
+" clip-path="url(#p8706892031)" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 34.898975 147.024 
+L 34.898975 2.88 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 34.898975 147.024 
+L 419.918975 147.024 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="67.478996" y="58.642655" transform="rotate(-0 67.478996 58.642655)">+63,75</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="113.173276" y="15.0386" transform="rotate(-0 113.173276 15.0386)">+32,67</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="158.867555" y="15.0386" transform="rotate(-0 158.867555 15.0386)">−40,83</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="204.561835" y="69.54367" transform="rotate(-0 204.561835 69.54367)">−0,35</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="250.256114" y="70.011398" transform="rotate(-0 250.256114 70.011398)">−2,70</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="295.950394" y="73.615461" transform="rotate(-0 295.950394 73.615461)">−8,70</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="341.644674" y="85.228555" transform="rotate(-0 341.644674 85.228555)">−2,17</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #191919" x="387.338953" y="88.026602" transform="rotate(-0 387.338953 88.026602)">= 41,66</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_13">
+     <path d="M 298.361475 16.0025 
+L 314.361475 16.0025 
+L 314.361475 10.4025 
+L 298.361475 10.4025 
+z
+" style="fill: #00b894; stroke: #00b894; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_24">
+     <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="320.761475" y="16.0025" transform="rotate(-0 320.761475 16.0025)">Ingresos</text>
+    </g>
+    <g id="patch_14">
+     <path d="M 366.571475 16.0025 
+L 382.571475 16.0025 
+L 382.571475 10.4025 
+L 366.571475 10.4025 
+z
+" style="fill: #f47230; stroke: #f47230; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_25">
+     <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: start; fill: #191919" x="388.971475" y="16.0025" transform="rotate(-0 388.971475 16.0025)">Gastos</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p8706892031">
+   <rect x="34.898975" y="2.88" width="385.02" height="144.144"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>Un año de operación: lo que entra (aguamarina), lo que sale (naranja) y lo que queda.</figcaption></figure>
+<div class="formula">
+Alquiler = 50 MW × 1.000 kW/MW × 125 €/kW·mes × 12 × 0,85 de ocupación = <span class="r">63,75 M€</span><br>
+Coste de la luz = 507.494 MWh × 80,46 €/MWh = <span class="r">40,83 M€</span><br>
+Luz que paga el cliente = 80 % × 40,83 M€ = <span class="r">32,67 M€</span><br>
+Agua = 50 × 1.000 × 0,8 × 24 h × 0,5 L/kWh × 365 / 1.000 = 175.200 m³ × 2 €/m³ = <span class="r">0,35 M€</span><br>
+Personal = 60 personas × 45.000 € = <span class="r">2,70 M€</span><br>
+Mantenimiento = 2 % × 435 M€ = <span class="r">8,70 M€</span>;
+impuestos locales = 0,5 % × 435 M€ = <span class="r">2,17 M€</span><br>
+<b>Flujo de caja de un año</b> = ingresos − gastos = <span class="r">41,66 M€</span><br>
+Factor de 20 años al 7 % = (1 − 1,07<sup>−20</sup>) / 0,07 = <span class="r">10,5940</span><br>
+<b>VAN</b> = −435 M€ + 41,66 M€ × 10,5940 = <span class="r">6,33 M€</span>
+</div>
+<table><thead><tr><th>Resultado</th><th>Fórmula</th><th class="n">A Coruña</th></tr></thead><tbody><tr><td>ROI (sin descontar)</td><td>(20 × flujo − inversión) / inversión</td><td class="n">91,5 %</td></tr><tr><td>Payback</td><td>inversión / flujo de un año</td><td class="n">10,44 años</td></tr><tr><td>Precio de la luz con VAN = 0</td><td>el que hace VAN = 0 (el VAN es lineal en el precio)</td><td class="n">86,34 €/MWh</td></tr><tr><td>Margen frente al precio usado</td><td>precio de equilibrio / precio usado − 1</td><td class="n">7,3 %</td></tr></tbody></table>
+</section>
+<section>
+<h2>9. Los precios (I): cuáles se usan y de dónde salen</h2>
+<table><thead><tr><th>Precio o supuesto</th><th>Valor</th><th>De dónde sale</th></tr></thead><tbody><tr><td>Luz (VAN)</td><td>80,46 €/MWh</td><td>Media real del mercado spot de los 12 meses hasta 2026-10 (REE REData, OMIE). Es la misma en toda la península.</td></tr><tr><td>Alquiler colocation</td><td>125 €/kW·mes</td><td>Calibrado: el mínimo, redondeado a 5 €, con el que Madrid (≈46 % de los MW en servicio) tiene VAN > 0 con el coste de construcción del sector. Referencia pública: CBRE, Londres hasta 145 £/kW·mes.</td></tr><tr><td>Alquiler campus de IA</td><td>130 €/kW·mes</td><td>Mayorista calibrado igual (equilibrio de Madrid 126,3 €/kW·mes, redondeado a 5 € hacia arriba).</td></tr><tr><td>Ocupación</td><td>85 %</td><td>Parte de la potencia alquilada de media.</td></tr><tr><td>Luz que paga el cliente</td><td>80 %</td><td>Supuesto a calibrar: el operador solo paga el resto.</td></tr><tr><td>Inversión colocation</td><td>435 M€</td><td>8,7 M€ por MW de TI: Turner & Townsend, índice de coste de construcción 2025-26, Madrid (10,0 US$/W).</td></tr><tr><td>Inversión campus de IA</td><td>2.830 M€</td><td>8,7 M€/MW × 1,085 por la refrigeración líquida; sin las GPU, que pone el cliente.</td></tr><tr><td>Agua</td><td>2 €/m³ · 0,5 L/kWh</td><td>Precio del agua y litros por kWh de TI.</td></tr><tr><td>Personal</td><td>45.000 €/año</td><td>Salario medio; 60 personas en colocation y 200 en el campus de IA.</td></tr><tr><td>Mantenimiento e impuestos</td><td>2 % + 0,5 %</td><td>De la inversión cada año (los impuestos locales son una aproximación a calibrar).</td></tr><tr><td>Tasa de descuento y vida</td><td>7 % · 20 años</td><td>Factor de carga 80 % de la potencia de TI.</td></tr><tr><td>PUE</td><td>1,45 + 0,01/°C · 1,11 + 0,003/°C</td><td>Colocation: aire, heurística a 15 °C. Hiperescala e IA: PUE publicados por los operadores (config/pue_publicado.csv).</td></tr><tr><td>Suelo</td><td>0 € en el VAN</td><td>No hay precio de suelo industrial por parcela; el suelo urbano solo entra en la nota técnica.</td></tr></tbody></table>
+</section>
+<section>
+<h2>9. Los precios (II): qué pasa si cambia la luz</h2>
+<p><b>La luz es lo que más mueve el VAN.</b> El operador paga el 20 % de la luz
+que no repercute: 0,2 × 507.494 MWh = 101.499 €
+al año por cada €/MWh; por el factor 10,594, <b>cada €/MWh más de luz quita 1,08 M€ de VAN</b> a A Coruña.</p>
+<figure><svg xmlns:xlink="http://www.w3.org/1999/xlink" class="grafico" role="img" aria-label="VAN frente al precio de la luz" viewBox="0 0 451.60018 182.756175" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 182.756175 
+L 451.60018 182.756175 
+L 451.60018 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 40.371475 153.286888 
+L 425.391475 153.286888 
+L 425.391475 3.598888 
+L 40.371475 3.598888 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 40.371475 153.286888 
+L 40.371475 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2">
+      <defs>
+       <path id="m2a9bf5434b" d="M 0 0 
+L 0 3.5 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="40.371475" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="40.371475" y="166.111107" transform="rotate(-0 40.371475 166.111107)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 86.207189 153.286888 
+L 86.207189 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="86.207189" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="86.207189" y="166.111107" transform="rotate(-0 86.207189 166.111107)">25</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 132.042903 153.286888 
+L 132.042903 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="132.042903" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="132.042903" y="166.111107" transform="rotate(-0 132.042903 166.111107)">50</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 177.878617 153.286888 
+L 177.878617 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="177.878617" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="177.878617" y="166.111107" transform="rotate(-0 177.878617 166.111107)">75</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 223.714332 153.286888 
+L 223.714332 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="223.714332" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="223.714332" y="166.111107" transform="rotate(-0 223.714332 166.111107)">100</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 269.550046 153.286888 
+L 269.550046 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="269.550046" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="269.550046" y="166.111107" transform="rotate(-0 269.550046 166.111107)">125</text>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_13">
+      <path d="M 315.38576 153.286888 
+L 315.38576 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="315.38576" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="315.38576" y="166.111107" transform="rotate(-0 315.38576 166.111107)">150</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_15">
+      <path d="M 361.221475 153.286888 
+L 361.221475 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="361.221475" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="361.221475" y="166.111107" transform="rotate(-0 361.221475 166.111107)">175</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_17">
+      <path d="M 407.057189 153.286888 
+L 407.057189 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m2a9bf5434b" x="407.057189" y="153.286888" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="407.057189" y="166.111107" transform="rotate(-0 407.057189 166.111107)">200</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="232.881475" y="178.087357" transform="rotate(-0 232.881475 178.087357)">Precio de la luz (€/MWh)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_19">
+      <path d="M 40.371475 138.447324 
+L 425.391475 138.447324 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20">
+      <defs>
+       <path id="me2e3a11c7a" d="M 0 0 
+L -3.5 0 
+" style="stroke: #666666; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#me2e3a11c7a" x="40.371475" y="138.447324" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="33.371475" y="141.359434" transform="rotate(-0 33.371475 141.359434)">−150</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_21">
+      <path d="M 40.371475 111.916281 
+L 425.391475 111.916281 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#me2e3a11c7a" x="40.371475" y="111.916281" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="33.371475" y="114.828391" transform="rotate(-0 33.371475 114.828391)">−100</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_23">
+      <path d="M 40.371475 85.385238 
+L 425.391475 85.385238 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#me2e3a11c7a" x="40.371475" y="85.385238" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="33.371475" y="88.297348" transform="rotate(-0 33.371475 88.297348)">−50</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_25">
+      <path d="M 40.371475 58.854195 
+L 425.391475 58.854195 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_26">
+      <g>
+       <use xlink:href="#me2e3a11c7a" x="40.371475" y="58.854195" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_14">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="33.371475" y="61.766305" transform="rotate(-0 33.371475 61.766305)">0</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_27">
+      <path d="M 40.371475 32.323152 
+L 425.391475 32.323152 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_28">
+      <g>
+       <use xlink:href="#me2e3a11c7a" x="40.371475" y="32.323152" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_15">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="33.371475" y="35.235262" transform="rotate(-0 33.371475 35.235262)">50</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_29">
+      <path d="M 40.371475 5.792109 
+L 425.391475 5.792109 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #ececec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_30">
+      <g>
+       <use xlink:href="#me2e3a11c7a" x="40.371475" y="5.792109" style="fill: #666666; stroke: #666666; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_16">
+      <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: end; fill: #666666" x="33.371475" y="8.704219" transform="rotate(-0 33.371475 8.704219)">100</text>
+     </g>
+    </g>
+    <g id="text_17">
+     <text style="font-size: 8.5px; font-family: 'Segoe UI', 'DejaVu Sans'; text-anchor: middle; fill: #666666" x="9.172656" y="78.442888" transform="rotate(-90 9.172656 78.442888)">VAN de A Coruña (millones de €)</text>
+    </g>
+   </g>
+   <g id="line2d_31">
+    <path d="M 40.371475 58.854195 
+L 425.391475 58.854195 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #666666; stroke-width: 0.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 40.371475 9.589843 
+L 425.391475 129.408949 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 198.669697 153.286888 
+L 198.669697 3.598888 
+" clip-path="url(#pe381f3033d)" style="fill: none; stroke-dasharray: 2.4,2.4; stroke-dashoffset: 0; stroke: #666666; stroke-width: 0.8"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 40.371475 153.286888 
+L 40.371475 3.598888 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 40.371475 153.286888 
+L 425.391475 153.286888 
+" style="fill: none; stroke: #c2c2c2; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(148.255662 93.832125)">VAN = 0 con</text>
+    <text style="font-size: 8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #666666" transform="translate(145.379412 102.489)">86,34 €/MWh</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m32d83046bf" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #257de0; stroke-width: 1.8"/>
+    </defs>
+    <g clip-path="url(#pe381f3033d)">
+     <use xlink:href="#m32d83046bf" x="101.387977" y="28.578467" style="fill: #ffffff; stroke: #257de0; stroke-width: 1.8"/>
+    </g>
+   </g>
+   <g id="text_19">
+    <g id="patch_5">
+     <path d="M 108.373977 28.089592 
+L 200.98679 28.089592 
+L 200.98679 9.067342 
+L 108.373977 9.067342 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(109.387977 16.481379)">Los 12 meses más baratos</text>
+    <text style="font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(109.387977 24.921832)">33,28 €/MWh → +57,1 M€</text>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m1637758a14" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #257de0; stroke-width: 1.8"/>
+    </defs>
+    <g clip-path="url(#pe381f3033d)">
+     <use xlink:href="#m1637758a14" x="187.889137" y="55.497458" style="fill: #257de0; stroke: #257de0; stroke-width: 1.8"/>
+    </g>
+   </g>
+   <g id="text_20">
+    <g id="patch_6">
+     <path d="M 194.875137 52.951911 
+L 304.617481 52.951911 
+L 304.617481 34.043004 
+L 194.875137 34.043004 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-weight: 700; font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(195.889137 41.343698)">Media de 12 meses (la usada)</text>
+    <text style="font-weight: 700; font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(195.889137 49.784151)">80,46 €/MWh → +6,3 M€</text>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#pe381f3033d)">
+     <use xlink:href="#m32d83046bf" x="345.93068" y="104.680615" style="fill: #ffffff; stroke: #257de0; stroke-width: 1.8"/>
+    </g>
+   </g>
+   <g id="text_21">
+    <g id="patch_7">
+     <path d="M 352.91668 100.19174 
+L 449.73418 100.19174 
+L 449.73418 81.16949 
+L 352.91668 81.16949 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(353.93068 88.583527)">El último mes</text>
+    <text style="font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(353.93068 97.02398)">166,66 €/MWh → −86,4 M€</text>
+   </g>
+   <g id="PathCollection_4">
+    <g clip-path="url(#pe381f3033d)">
+     <use xlink:href="#m32d83046bf" x="394.809886" y="119.891915" style="fill: #ffffff; stroke: #257de0; stroke-width: 1.8"/>
+    </g>
+   </g>
+   <g id="text_22">
+    <g id="patch_8">
+     <path d="M 286.801699 143.40304 
+L 387.823886 143.40304 
+L 387.823886 124.38079 
+L 286.801699 124.38079 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(304.644199 131.794827)">Los 12 meses más caros</text>
+    <text style="font-size: 7.8px; font-family: 'Segoe UI', 'DejaVu Sans'; fill: #191919" transform="translate(287.815699 140.23528)">193,32 €/MWh → −115,0 M€</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe381f3033d">
+   <rect x="40.371475" y="3.598888" width="385.02" height="149.688"/>
+  </clipPath>
+ </defs>
+</svg>
+<figcaption>VAN de A Coruña (colocation) con cada precio real de la luz que ha habido. La recta es exacta: el VAN depende linealmente del precio.</figcaption></figure>
+<table class="escenarios"><thead><tr><th>Escenario</th><th class="n">Precio</th><th class="n">VAN A Coruña</th><th class="n">VAN Madrid</th><th class="n">Puesto en clase alta (por VAN)</th><th class="n">Provincias con VAN > 0</th></tr></thead><tbody><tr><td>Media de 12 meses (la usada)<br><span class='nota'>hasta 2026-10</span></td><td class="n">80,46 €/MWh</td><td class="n">6,33 M€</td><td class="n">6,08 M€</td><td class="n">1.ª</td><td class="n">52 de 52</td></tr><tr><td>Los 12 meses más baratos<br><span class='nota'>2019-12 a 2020-11</span></td><td class="n">33,28 €/MWh</td><td class="n">57,06 M€</td><td class="n">56,95 M€</td><td class="n">1.ª</td><td class="n">52 de 52</td></tr><tr><td>El último mes<br><span class='nota'>2026-10</span></td><td class="n">166,66 €/MWh</td><td class="n">−86,36 M€</td><td class="n">−86,88 M€</td><td class="n">1.ª</td><td class="n">0 de 52</td></tr><tr><td>Los 12 meses más caros<br><span class='nota'>2021-09 a 2022-08</span></td><td class="n">193,32 €/MWh</td><td class="n">−115,03 M€</td><td class="n">−115,63 M€</td><td class="n">1.ª</td><td class="n">0 de 52</td></tr></tbody></table>
+<p>Como el precio de la luz es el mismo en toda la península, mueve el VAN de todas las provincias a la vez y <b>no cambia el
+orden</b>: A Coruña es la primera de la clase alta en los cuatro escenarios, porque es la que menos luz gasta. Con los
+precios del último mes o de los 12 meses más caros, el VAN es negativo en todas las provincias: no sería rentable un CPD
+de colocation en ningún sitio. Es un riesgo del negocio entero, no de A Coruña.</p>
+</section>
+<section>
+<h2>10. Campus de IA (300 MW): también la primera</h2>
+<p>Un campus de entrenamiento de IA no necesita estar cerca de los clientes: necesita red eléctrica, energía y agua. Por
+eso su idoneidad no tiene demanda y sí tiene la <b>red ya otorgada</b> a grandes consumos (donde los campus ya están
+reservando red):</p>
+<div class="formula">red otorgada = ln(1 + 435 MW) / ln(1 + 2.777 MW de Zaragoza) × 100 = <span class="r">76,6</span><br>
+idoneidad = 0,1 × 76,6 + 0,9 × 71,9 = <span class="r">72,4</span> → 10.ª de 52</div>
+<p>Hasta aquí sería la 10.ª. Pero un campus de IA pide 300 MW × PUE 1,109 =
+332,7 MW de red y 3.000 obreros en el pico de la obra, y casi ninguna provincia del tercio alto
+lo tiene:</p>
+<table><thead><tr><th>#</th><th>Provincia</th><th>Idoneidad</th><th>¿Red suficiente?</th><th>¿Mano de obra?</th><th>Clase</th></tr></thead><tbody><tr><td>1</td><td>León</td><td><span class="barra gris" style="width:24.9mm"></span> 77,8</td><td><span class="si">✓ sí</span> · 639 MW libres; pide 331</td><td><span class="no">✗ no</span> · 2.614 para 3.000</td><td><b>Baja</b></td></tr><tr><td>2</td><td>Soria</td><td><span class="barra gris" style="width:24.7mm"></span> 77,2</td><td><span class="no">✗ no</span> · 322 MW libres; pide 330</td><td><span class="no">✗ no</span> · 417 para 3.000</td><td><b>Baja</b></td></tr><tr><td>3</td><td>Segovia</td><td><span class="barra gris" style="width:24.3mm"></span> 75,8</td><td><span class="no">✗ no</span> · 0 MW libres; pide 332</td><td><span class="no">✗ no</span> · 397 para 3.000</td><td><b>Baja</b></td></tr><tr><td>4</td><td>Burgos</td><td><span class="barra gris" style="width:24.2mm"></span> 75,7</td><td><span class="si">✓ sí</span> · 466 MW libres; pide 331</td><td><span class="no">✗ no</span> · 1.967 para 3.000</td><td><b>Baja</b></td></tr><tr><td>5</td><td>Palencia</td><td><span class="barra gris" style="width:24.0mm"></span> 75,0</td><td><span class="no">✗ no</span> · 190 MW libres; pide 332</td><td><span class="no">✗ no</span> · 642 para 3.000</td><td><b>Baja</b></td></tr><tr><td>6</td><td>Lugo</td><td><span class="barra gris" style="width:23.8mm"></span> 74,3</td><td><span class="si">✓ sí</span> · 318 MW libres; pide 332</td><td><span class="no">✗ no</span> · 1.319 para 3.000</td><td><b>Baja</b></td></tr><tr><td>7</td><td>Zamora</td><td><span class="barra gris" style="width:23.6mm"></span> 73,9</td><td><span class="si">✓ sí</span> · 574 MW libres; pide 332</td><td><span class="no">✗ no</span> · 727 para 3.000</td><td><b>Baja</b></td></tr><tr><td>8</td><td>Valladolid</td><td><span class="barra gris" style="width:23.6mm"></span> 73,8</td><td><span class="no">✗ no</span> · 219 MW libres; pide 332</td><td><span class="no">✗ no</span> · 2.723 para 3.000</td><td><b>Baja</b></td></tr><tr><td>9</td><td>Salamanca</td><td><span class="barra gris" style="width:23.4mm"></span> 73,2</td><td><span class="si">✓ sí</span> · 861 MW libres; pide 332</td><td><span class="no">✗ no</span> · 1.365 para 3.000</td><td><b>Baja</b></td></tr><tr class="destacada"><td>10</td><td>A Coruña</td><td><span class="barra" style="width:23.2mm"></span> 72,4</td><td><span class="si">✓ sí</span> · 465 MW libres; pide 333</td><td><span class="si">✓ sí</span> · 6.392 para 3.000</td><td><b>Alta</b></td></tr><tr><td>11</td><td>Ourense</td><td><span class="barra gris" style="width:22.7mm"></span> 70,8</td><td><span class="si">✓ sí</span> · 756 MW libres; pide 332</td><td><span class="no">✗ no</span> · 1.873 para 3.000</td><td><b>Baja</b></td></tr><tr><td>12</td><td>Pontevedra</td><td><span class="barra gris" style="width:21.9mm"></span> 68,5</td><td><span class="si">✓ sí</span> · 520 MW libres; pide 333</td><td><span class="si">✓ sí</span> · 6.918 para 3.000</td><td><b>Alta</b></td></tr></tbody></table>
+<p>De los 17 primeros puestos del reparto, 6 bajan a «baja» por falta de red
+(Soria, Segovia, Palencia, Valladolid, Ávila, Cuenca) y 9 por falta de mano de obra (León, Burgos, Lugo, Zamora, Salamanca, Ourense, Teruel, Cáceres, Guadalajara). Solo quedan en «alta»
+<b>A Coruña y Pontevedra</b>, y A Coruña va delante: más idoneidad (72,4 frente a
+68,5) y más VAN (119,5 M€ frente a 118,9 M€).</p>
+<table><thead><tr><th>Campus de IA en A Coruña</th><th class="n">Valor</th></tr></thead><tbody><tr><td>Inversión (sin GPU)</td><td class="n">2.830 M€</td></tr><tr><td>Flujo de caja de un año</td><td class="n">278,4 M€</td></tr><tr><td>VAN a 20 años</td><td class="n">119,5 M€</td></tr><tr><td>ROI (sin descontar)</td><td class="n">96,8 %</td></tr><tr><td>Payback</td><td class="n">10,16 años (el más corto de España: Soria, 10,15)</td></tr><tr><td>Precio de la luz con VAN = 0</td><td class="n">104,64 €/MWh</td></tr><tr><td>Mano de obra</td><td class="n">6.392 parados para 3.000 obreros (2,1 veces)</td></tr></tbody></table>
+</section>
+<section>
+<h2>11. Hiperescala, edge y comparación directa</h2>
+<p><b>Hiperescala (150 MW):</b> A Coruña es de clase <b>alta</b>
+y la 5.ª de la lista: León (28,6 M€), Burgos (28,6 M€), Ourense (27,7 M€), Valladolid (27,6 M€), A Coruña (27,3 M€). Las de delante son más frías y por eso tienen algo más de VAN.</p>
+<p><b>Edge (5 MW):</b> <span class="no">descartada</span>. Un CPD edge tiene que estar muy
+cerca de un punto de intercambio de internet (IXP): pide como mucho 5 ms de latencia, y
+desde A Coruña el IXP más cercano está a 508,7 km, 7,63 ms. No es un
+fallo del argumento: A Coruña es buena para CPD grandes, no para edge.</p>
+<h3>A Coruña frente a las provincias con las que te van a comparar (colocation)</h3>
+<table><thead><tr><th></th><th class="n">A Coruña</th><th class="n">Madrid</th><th class="n">Barcelona</th><th class="n">Pontevedra</th><th class="n">Sevilla</th></tr></thead><tbody><tr><td>Clase (colocation)</td><td class="n">Alta</td><td class="n">Alta</td><td class="n">Alta</td><td class="n">Alta</td><td class="n">Alta</td></tr><tr><td>Puesto en la lista de la web</td><td class="n">1.ª</td><td class="n">2.ª</td><td class="n">8.ª</td><td class="n">3.ª</td><td class="n">17.ª</td></tr><tr><td>Idoneidad</td><td class="n">62,9</td><td class="n">86,9</td><td class="n">85,1</td><td class="n">59,6</td><td class="n">66,7</td></tr><tr><td>Demanda (0-100)</td><td class="n">58,7</td><td class="n">100,0</td><td class="n">96,0</td><td class="n">54,6</td><td class="n">71,1</td></tr><tr><td>Técnica (0-100)</td><td class="n">72,9</td><td class="n">56,3</td><td class="n">59,6</td><td class="n">71,3</td><td class="n">56,4</td></tr><tr><td>Temperatura media</td><td class="n">14,83 °C</td><td class="n">15,25 °C</td><td class="n">17,23 °C</td><td class="n">15,35 °C</td><td class="n">19,12 °C</td></tr><tr><td>PUE</td><td class="n">1,448</td><td class="n">1,453</td><td class="n">1,472</td><td class="n">1,453</td><td class="n">1,491</td></tr><tr><td>Horas de free cooling al año</td><td class="n">6.487</td><td class="n">5.395</td><td class="n">4.770</td><td class="n">6.172</td><td class="n">4.369</td></tr><tr><td>Estrés hídrico (0-1)</td><td class="n">0,312</td><td class="n">0,939</td><td class="n">0,690</td><td class="n">0,312</td><td class="n">0,929</td></tr><tr><td>Reservas de los embalses</td><td class="n">47,7 %</td><td class="n">53,0 %</td><td class="n">74,0 %</td><td class="n">47,7 %</td><td class="n">68,7 %</td></tr><tr><td>Latencia al IXP más cercano</td><td class="n">7,63 ms</td><td class="n">0,00 ms</td><td class="n">0,00 ms</td><td class="n">7,04 ms</td><td class="n">5,86 ms</td></tr><tr><td>Mejor nudo de red: MW libres</td><td class="n">465</td><td class="n">0</td><td class="n">76</td><td class="n">520</td><td class="n">796</td></tr><tr><td>Parados de construcción e industria</td><td class="n">6.392</td><td class="n">32.254</td><td class="n">39.549</td><td class="n">6.918</td><td class="n">19.124</td></tr><tr><td>VAN</td><td class="n">6,33 M€</td><td class="n">6,08 M€</td><td class="n">4,89 M€</td><td class="n">6,02 M€</td><td class="n">3,77 M€</td></tr><tr><td>Payback</td><td class="n">10,44 años</td><td class="n">10,45 años</td><td class="n">10,48 años</td><td class="n">10,45 años</td><td class="n">10,50 años</td></tr><tr><td>Precio de la luz con VAN = 0</td><td class="n">86,34 €/MWh</td><td class="n">86,09 €/MWh</td><td class="n">84,93 €/MWh</td><td class="n">86,04 €/MWh</td><td class="n">83,86 €/MWh</td></tr></tbody></table>
+<p class="nota">Pontevedra es casi igual que A Coruña (misma comunidad y clima parecido) pero tiene algo menos de técnica y de
+VAN; en campus de IA, menos red otorgada (62 MW frente a 435 MW).</p>
+</section>
+<section>
+<h2>12. Robustez: ¿y si cambiamos el modelo?</h2>
+<p>El proyecto prueba qué pasa si se quita un modelo o se cambia un dato y vuelve a calcular las clases de las 52
+provincias. «Cambian de clase» cuenta cuántas provincias cambian; «salto máximo» es lo que más se mueve una provincia en la
+lista; Spearman compara el orden nuevo con el de siempre (1 = igual).</p>
+<table><thead><tr><th>Tipo</th><th>Prueba</th><th class="n">Cambian de clase</th><th class="n">Salto máximo</th><th class="n">Spearman</th><th>A Coruña después</th></tr></thead><tbody><tr><td>Colocation</td><td>Sin la cobertura renovable prevista</td><td class="n">6</td><td class="n">4</td><td class="n">0,994</td><td>Alta (no cambia)</td></tr><tr><td>Colocation</td><td>Cobertura renovable real en vez de prevista</td><td class="n">0</td><td class="n">1</td><td class="n">1,000</td><td>Alta (no cambia)</td></tr><tr><td>Colocation</td><td>Sin el PUE según el clima (modelo de operación)</td><td class="n">6</td><td class="n">6</td><td class="n">0,994</td><td>Alta (no cambia)</td></tr><tr><td>Colocation</td><td>Precio de la luz: los 12 meses más baratos</td><td class="n">0</td><td class="n">0</td><td class="n">1,000</td><td>Alta (no cambia)</td></tr><tr><td>Colocation</td><td>Precio de la luz: los 12 meses más caros</td><td class="n">49</td><td class="n">0</td><td class="n">1,000</td><td>Descartada · como todas</td></tr><tr><td>Colocation</td><td>Precio de la luz: el último mes</td><td class="n">49</td><td class="n">0</td><td class="n">1,000</td><td>Descartada · como todas</td></tr><tr><td>Colocation</td><td>Sin la demanda de clientes (población, INE)</td><td class="n">34</td><td class="n">49</td><td class="n">-0,470</td><td>Alta (no cambia)</td></tr><tr><td>Campus de IA</td><td>Sin la cobertura renovable prevista</td><td class="n">2</td><td class="n">14</td><td class="n">0,914</td><td>Alta (no cambia)</td></tr><tr><td>Campus de IA</td><td>Cobertura renovable real en vez de prevista</td><td class="n">1</td><td class="n">3</td><td class="n">0,999</td><td>Alta (no cambia)</td></tr><tr><td>Campus de IA</td><td>Sin el PUE según el clima (modelo de operación)</td><td class="n">2</td><td class="n">5</td><td class="n">0,988</td><td>Alta (no cambia)</td></tr><tr><td>Campus de IA</td><td>Precio de la luz: los 12 meses más baratos</td><td class="n">0</td><td class="n">0</td><td class="n">1,000</td><td>Alta (no cambia)</td></tr><tr><td>Campus de IA</td><td>Precio de la luz: los 12 meses más caros</td><td class="n">50</td><td class="n">0</td><td class="n">1,000</td><td>Descartada · como todas</td></tr><tr><td>Campus de IA</td><td>Precio de la luz: el último mes</td><td class="n">50</td><td class="n">0</td><td class="n">1,000</td><td>Descartada · como todas</td></tr><tr><td>Campus de IA</td><td>Sin la red ya otorgada a grandes consumos (REE)</td><td class="n">3</td><td class="n">15</td><td class="n">0,970</td><td>Alta (no cambia)</td></tr></tbody></table>
+<p><b>Lectura:</b> A Coruña sigue en «alta» en todas las pruebas de modelo (sin la cobertura renovable, con la real, sin el
+PUE del clima, sin la demanda, sin la red otorgada). Solo cambia en los dos escenarios de luz cara, y ahí cambian todas
+las provincias a la vez (todas pasan a VAN negativo) sin que se mueva el orden (salto máximo 0, Spearman 1).</p>
+</section>
+<section>
+<h2>13. Puntos débiles (mejor decirlos antes de que te los pregunten)</h2>
+<ul>
+<li><b>Conectividad.</b> Es la 49.ª de 52 en este bloque: el IXP
+más cercano está a 508,7 km (7,63 ms) y Madrid y Barcelona a 13,4 ms.
+Vale para colocation (máximo 10 ms) e IA (máximo 50 ms), no para edge.</li>
+<li><b>Humedad.</b> 79,4 %
+de media, de las más altas de España: penaliza la refrigeración evaporativa (el CPD de referencia usa aire).</li>
+<li><b>Mercado y talento.</b> 36,0 sobre 100: no hay ningún CPD registrado en la provincia
+(PeeringDB) y tiene menos población que Madrid o Barcelona. Aun así es la 11.ª de España: este
+bloque tiene notas bajas en casi todas las provincias (mediana 29,1).</li>
+<li><b>Filtros que faltan por comprobar.</b> zona inundable, Red Natura 2000, distancia a subestación: solo se pueden ver con una parcela
+concreta. Por eso su estado es «Pendiente de verificar».</li>
+<li><b>El margen es pequeño.</b> VAN de 6,33 M€ sobre 435 M€ (1,5 %
+de la inversión) y payback de 10,4 años: si la luz sube más de un
+7 %, el VAN se vuelve negativo, y también el de todas las provincias de clase alta
+(solo aguantan algo más algunas de las más frías: Soria, la que más, hasta 88,48 €/MWh).</li>
+<li><b>Supuestos a calibrar.</b> El alquiler, la parte de la luz que paga el cliente, los impuestos locales y el PUE por
+temperatura son supuestos documentados en <code>config/settings.yaml</code>, no precios cerrados.</li>
+<li><b>Validación del campus de IA.</b> En España casi no hay campus de IA para comparar: los proyectos anunciados
+(Zaragoza, Toledo, Guadalajara…) quedan entre los puestos 17 y
+23. La validación fuerte es la de colocation.</li>
+<li><b>Huecos en un dato.</b> La demanda eléctrica de la comunidad cubre el 73,7 %
+de los últimos 12 meses (aviso de la publicación); solo afecta al bloque de impacto local, que pesa un 5 %.</li>
+</ul>
+</section>
+<section>
+<h2>14. Preguntas que te pueden hacer</h2>
+<div class="pregunta"><b>Si Madrid tiene 86,9 de idoneidad y A Coruña 62,9, ¿por qué decís que A Coruña es la mejor?</b>Porque el modelo no clasifica por un número suelto. Las dos están en el tercio alto (clase alta) y, dentro de esa clase, A Coruña deja más dinero y es mejor en todo lo técnico (72,9 frente a 56,3). Madrid solo gana en población.</div><div class="pregunta"><b>¿No es muy pequeña la diferencia de VAN con Madrid?</b>Sí, 0,25 M€. El VAN es el desempate dentro de la clase. Lo que separa de verdad a A Coruña es la técnica (+16,6 puntos), el agua (estrés 0,31 frente a 0,94) y el clima (+1.092 horas de free cooling al año).</div><div class="pregunta"><b>¿Y si sube la luz?</b>Cada €/MWh quita 1,08 M€ de VAN en A Coruña y algo más en las provincias calurosas. El precio es el mismo en toda la península: con todos los precios probados A Coruña sigue con el mayor VAN de la clase alta. Por encima de 86,34 €/MWh no es rentable ninguna provincia de esa clase; solo aguantan un poco más algunas de las más frías (Soria, hasta 88,48 €/MWh).</div><div class="pregunta"><b>¿Por qué la demanda pesa un 70 %?</b>Porque se calibró con la realidad: con ese peso la idoneidad se parece a dónde están hoy los CPD (Spearman 0,56); solo con la técnica, no (-0,48).</div><div class="pregunta"><b>¿Hay red eléctrica?</b>Sí: un nudo con 465 MW libres (colocation pide 72,4 MW e IA 332,7 MW), 435 MW ya otorgados a grandes consumos y 13.465 MW de capacidad de acceso en Galicia, la mayor de España.</div><div class="pregunta"><b>¿Hay gente para construirlo?</b>6.392 parados de construcción e industria (SEPE, media de 12 meses): 10,7 veces la obra de colocation y 2,1 veces la del campus de IA. Y un 34,6 % de la población tiene estudios superiores.</div><div class="pregunta"><b>Galicia es muy húmeda, ¿eso no es malo?</b>La humedad es su peor indicador y el modelo lo penaliza. Pero el agua disponible es lo mejor de España (estrés hídrico 0,312, el mínimo) y el CPD de referencia se refrigera por aire.</div><div class="pregunta"><b>Si es tan buena, ¿por qué no hay ningún CPD en A Coruña?</b>Hoy los CPD de colocation se concentran donde están los clientes (Madrid tiene 31). El modelo lo recoge con la demanda. Pero A Coruña ya tiene 435 MW de red otorgados a nuevos grandes consumos: hay proyectos reservando red allí.</div><div class="pregunta"><b>¿Está validado el modelo?</b>Para colocation, sí frente a los CPD que existen (Spearman 0,56) y con pruebas de quitar cada modelo (sección 12). Para campus de IA casi no hay casos reales en España con los que comparar.</div><div class="pregunta"><b>¿Qué falta para decidir de verdad?</b>Elegir una parcela y comprobar los filtros que solo se ven allí (zona inundable, Red Natura 2000, distancia a subestación), y cerrar los precios del alquiler y de la luz con contratos reales.</div></section>
+<section>
+<h2>15. Glosario</h2>
+<dl><dt>CPD</dt><dd>Centro de proceso de datos (data center).</dd><dt>Colocation, hiperescala, campus de IA, edge</dt><dd>Los cuatro tamaños de CPD del proyecto: 50 MW de TI que se alquilan a varios clientes; 150 MW para nube; 300 MW para entrenar IA; 5 MW muy cerca de los usuarios.</dd><dt>MW de TI</dt><dd>Potencia de los servidores. La potencia total suma la refrigeración: TI × PUE.</dd><dt>Idoneidad</dt><dd>Nota 0-100 de lo buena que es una provincia para un tipo de CPD: demanda, red otorgada y técnica con los pesos de ese tipo.</dd><dt>Puntuación técnica</dt><dd>Nota 0-100 de construir y operar el CPD allí: media ponderada de 8 bloques (energía, agua, conectividad, riesgos, suelo, costes, mercado, impacto).</dd><dt>Min-max</dt><dd>Forma de pasar un dato a nota 0-100: la peor provincia saca 0 y la mejor 100.</dd><dt>Clase (alta, media, baja)</dt><dd>Tercio de idoneidad en que cae la provincia entre las que no están descartadas y tienen VAN positivo.</dd><dt>Descartada</dt><dd>Provincia con un filtro eliminatorio (por ejemplo, latencia demasiado alta) o con VAN ≤ 0.</dd><dt>VAN</dt><dd>Valor actual neto: lo que deja el proyecto en toda su vida, con el dinero futuro descontado al 7 % anual, menos la inversión.</dd><dt>Flujo de caja</dt><dd>Ingresos menos gastos de un año.</dd><dt>ROI</dt><dd>Retorno sobre la inversión sin descontar: (suma de flujos − inversión) / inversión.</dd><dt>Payback</dt><dd>Años que se tarda en recuperar la inversión.</dd><dt>Precio de equilibrio</dt><dd>Precio de la luz con el que el VAN es exactamente 0.</dd><dt>PUE</dt><dd>Energía total del CPD dividida por la de los servidores. 1,45 significa que por cada kWh de servidores se gastan 0,45 más en refrigeración y pérdidas.</dd><dt>Free cooling</dt><dd>Refrigerar con el aire de fuera, sin máquinas: posible por debajo de unos 18 °C.</dd><dt>Estrés hídrico</dt><dd>Cuánta del agua disponible ya se usa (WRI Aqueduct), de 0 (sobra) a 1 (no queda).</dd><dt>IXP y latencia</dt><dd>Punto de intercambio de internet. La latencia es lo que tarda un paquete en ir y volver (ms).</dd><dt>Nudo de la red de transporte</dt><dd>Subestación de la red de alta tensión de REE donde se conecta un gran consumo. «Capacidad libre» es lo que aún admite.</dd><dt>Red otorgada</dt><dd>Capacidad de red ya concedida a nuevos grandes consumos: señal de que ya hay proyectos (como CPD) en marcha.</dd><dt>Spearman</dt><dd>Correlación entre dos órdenes: 1 = el mismo orden, 0 = nada que ver, −1 = el orden contrario.</dd></dl>
+<h2 style="margin-top:7mm">16. De dónde sale cada dato</h2>
+<table><thead><tr><th>Dato</th><th>Fuente</th></tr></thead><tbody><tr><td>Temperatura, humedad, días de más de 35 °C, horas de free cooling</td><td>NASA POWER (MERRA-2), diario y horario</td></tr><tr><td>Precio de la luz y demanda eléctrica de la comunidad</td><td>Red Eléctrica REData (mercado spot de OMIE)</td></tr><tr><td>Capacidad de acceso, nudos y red otorgada</td><td>Red Eléctrica (capacidad de acceso de la red de transporte)</td></tr><tr><td>Subestaciones de 220 y 400 kV</td><td>OpenStreetMap (Overpass)</td></tr><tr><td>Población</td><td>INE (Tempus3 y padrón)</td></tr><tr><td>Paro registrado y paro por sector</td><td>SEPE + INE</td></tr><tr><td>Estudios superiores</td><td>INE, Censo 2021 y años siguientes</td></tr><tr><td>Estrés hídrico</td><td>WRI Aqueduct 4.0</td></tr><tr><td>Reservas de los embalses</td><td>MITECO, boletín semanal</td></tr><tr><td>IXP y centros de datos existentes</td><td>PeeringDB</td></tr><tr><td>Aceleración sísmica</td><td>BOE, norma sismorresistente NCSE-02</td></tr><tr><td>Precio del suelo urbano</td><td>Ministerio de Transportes</td></tr><tr><td>Coste de construcción</td><td>Turner &amp; Townsend, índice de coste de construcción de CPD 2025-26</td></tr><tr><td>PUE de hiperescala e IA</td><td>PUE publicados por los operadores (config/pue_publicado.csv)</td></tr></tbody></table>
+<p class="nota">Documento creado el 16/12/2026 por <code>docs/presentacion/a-coruna/generar.py</code> con
+la publicación 20261213T173224Z-4dac7bd76ec5. Para rehacerlo tras una nueva publicación:
+<code>.\.venv\Scripts\python.exe docs\presentacion\a-coruna\generar.py</code>. Si algún número deja de cuadrar o alguna
+frase deja de ser cierta, el script se para y lo dice.</p>
+</section></body></html>
