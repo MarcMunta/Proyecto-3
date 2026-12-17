@@ -12,7 +12,8 @@ Proyecto 3 · Sistema de Predicción de Viabilidad para la Instalación de un CP
 
 - Código, comentarios y nombres en español. Funciones principales con docstring (unidades incluidas).
 - Haz commits pequeños y no hagas commit ni push sin que el usuario lo pida.
-- Trabaja en una rama `feature/…`, `fix/…`, `docs/…` o `data/…` desde `main`, nunca sobre `main`.
+- Desde el 16/12/2026 (después de la presentación) todo el trabajo va en la rama `post-presentacion`. `main` es la versión entregada y presentada: no se toca (ni commits, ni PR, ni fusiones).
+- Antes de esa fecha: rama `feature/…`, `fix/…`, `docs/…` o `data/…` desde `main`, nunca sobre `main`.
 - No subas secretos (`.env`), datos raw grandes ni `.venv/`.
 - No cambies código de otros módulos si no hace falta para la tarea.
 

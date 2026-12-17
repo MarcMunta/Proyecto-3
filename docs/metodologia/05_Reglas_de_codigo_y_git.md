@@ -15,6 +15,8 @@ en las prácticas de clase [C1 p.6-13] y en recomendaciones marcadas como tales.
 
 **Rama principal:** `main`. Está protegida en la práctica: nadie hace commits directos en `main` (recomendación, no viene de clase).
 
+> **Desde el 16/12/2026:** `main` queda congelada como la versión entregada y presentada. Todo lo nuevo va en la rama `post-presentacion` y no se fusiona en `main`.
+
 **Nombres de rama** (como en la clase [C1 p.10-11]):
 
 | Tipo | Patrón | Ejemplo |
